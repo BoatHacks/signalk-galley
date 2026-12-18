@@ -1,0 +1,94 @@
+// SPEC 2.4, 2.5 and 2.18: shopping list from computed requirements, and its
+// plain-text rendering.
+const { EPSILON } = require('./plan')
+const { formatAmount } = require('./units')
+
+// Mapping used for pack rounding: the preferred one, else the largest pack.
+// Opened mappings never count.
+function packMapping (ingredientId, mappings) {
+  const candidates = mappings.filter(m => m.ingredientId === ingredientId && !m.opened)
+  if (!candidates.length) return null
+  const preferred = candidates.filter(m => m.preferred)
+  const pool = preferred.length ? preferred : candidates
+  return pool.reduce((best, m) => (m.packSize > best.packSize ? m : best))
+}
+
+// requirements: computeRequirements() result. stock (optional) supplies item
+// names for the pack lines.
+function buildShoppingList (requirements, snapshot, stock) {
+  const lines = []
+  for (const r of requirements.ingredients) {
+    if (r.untracked) {
+      // SPEC 2.18: listed without an amount when no mapped item has stock or
+      // there is no mapping. With stock unknown, every untracked one is listed.
+      if (r.mapped && r.inStock === true) continue
+      lines.push({
+        ingredientId: r.ingredientId,
+        name: r.name,
+        category: r.category,
+        untracked: true,
+        notMapped: !r.mapped
+      })
+      continue
+    }
+    if (!(r.shortfall > EPSILON)) continue
+    const mapping = packMapping(r.ingredientId, snapshot.mappings)
+    const line = {
+      ingredientId: r.ingredientId,
+      name: r.name,
+      category: r.category,
+      unit: r.unit,
+      untracked: false,
+      amount: r.shortfall,
+      notMapped: !mapping
+    }
+    if (mapping) {
+      line.itemId = mapping.itemId
+      line.packSize = mapping.packSize
+      line.packs = Math.ceil(r.shortfall / mapping.packSize - EPSILON)
+      const item = stock && stock.items[mapping.itemId]
+      line.itemName = item && item.name ? item.name : null
+    }
+    lines.push(line)
+  }
+  lines.sort((a, b) => (a.category || '').localeCompare(b.category || '') || a.name.localeCompare(b.name))
+  return {
+    stockKnown: requirements.stockKnown,
+    lines,
+    unresolved: requirements.unresolved
+  }
+}
+
+function renderLine (l) {
+  if (l.untracked) return `- ${l.name}${l.notMapped ? ' (not mapped)' : ''}`
+  if (l.notMapped) return `- ${l.name}: ${formatAmount(l.amount, l.unit)} (not mapped)`
+  const pack = `${l.packs} x ${formatAmount(l.packSize, l.unit)}`
+  return `- ${l.name}: ${pack}${l.itemName ? ` (${l.itemName})` : ''}`
+}
+
+// Plain text for printing or sharing (GET /plans/:id/shopping-list.txt).
+function renderShoppingListText (list, opts) {
+  const o = opts || {}
+  const out = []
+  if (o.title) out.push(o.title, '')
+  if (!list.stockKnown) out.push('Stock unknown: stowage-mgmt is not available. Full amounts listed.', '')
+  let category
+  for (const l of list.lines) {
+    if (l.category !== category) {
+      if (category !== undefined) out.push('')
+      category = l.category
+      out.push((category || 'other').toUpperCase())
+    }
+    out.push(renderLine(l))
+  }
+  if (!list.lines.length) out.push('Nothing to buy.')
+  if (list.unresolved.length) {
+    out.push('', 'Not counted (unresolved recipe lines):')
+    for (const u of list.unresolved) {
+      for (const text of u.lines) out.push(`- ${u.recipeName}: ${text}`)
+    }
+  }
+  return out.join('\n') + '\n'
+}
+
+module.exports = { buildShoppingList, renderShoppingListText, packMapping }
