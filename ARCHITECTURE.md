@@ -1,6 +1,6 @@
 # signalk-galley Architecture
 
-Draft 1, 2026-12-18. Requirements are in SPEC.md; section numbers like "SPEC 2.8" refer to it.
+Draft 2, 2026-12-18. Requirements are in SPEC.md; section numbers like "SPEC 2.8" refer to it.
 
 ## 1. Overview
 
@@ -92,7 +92,46 @@ Seeding runs on first start and on plugin upgrade: entries carry stable ids, new
 
 ### 2.8 Webapp (`public/`)
 
-Buildless Preact + htm, `public/vendor/preact-htm-standalone.js` vendored (same file as stowage-mgmt). ES2018 syntax only, no optional chaining or `??`, so it runs on Chromium 69. Hash router, one module per tab: `app-recipes-tab.js`, `app-ingredients-tab.js`, `app-crew-tab.js`, `app-plan-tab.js`, `app-portions-tab.js`, `app-shopping-tab.js`. `api.js` wraps fetch and the flat error shape. Recipe steps and imported text are rendered as text, never as HTML. A `GET /webapp-config` route (not `/config`, which signalk-server reserves) returns stowage-mgmt availability, configured categories, diet tags, allergens and default meals.
+Follows the BoatHacks `signalk-visuals` skill (BoatHacks/claude-skills, 44bbc34), with two deviations: buildless Preact instead of vanilla custom elements (the exception the skill allows for form- and table-heavy apps), and a light mode, because a dark screen is not always wanted in the galley.
+
+- **Stack**: Preact 10, htm, @preact/signals with a polling layer, a small hash router (`#/plan/<id>`, `#/recipes?q=`), Bootstrap Icons. All vendored under `public/vendor/` as pinned ESM files with their licence files, imported by relative path; all EUPL-1.2-compatible (MIT). Nothing is loaded from the internet. Recipe steps are plain text with line breaks; no Markdown library.
+- **Browser floor**: Chromium 69 (Navico/B&G MFDs). Own code is ES2017: no `?.`, `??`, logical assignment, private fields; no `structuredClone`, `Array.prototype.at`, `Object.fromEntries`, `Promise.allSettled` or `globalThis` without a polyfill. CSS avoids flexbox `gap`, `:is()`, `aspect-ratio`, `:has()`; every `clamp()` has a plain declaration before it.
+- **Day and night**: `public/js/mode.js` polls `GET /signalk/v1/api/vessels/self/environment/mode` every 30 s and sets `data-mode` on `<html>`; `index.html` ships `data-mode="day"`, and anything other than the literal `night` means day. Colours come only from CSS variables, each with an `-rgb` triplet.
+- **Appearance setting** (per browser, in `localStorage` inside `try/catch`, default Console):
+  - Console: the skill's palette, `--bg-base: #080a0c`, dark in day and night.
+  - Light: `data-theme="light"` on `<html>`, used while `data-mode` is day: `--bg-base #f2f3f0`, `--bg-panel #ffffff`, `--bg-panel-muted #e8e9e5`, `--text-main #111417`, `--text-muted #555a60`, `--color-green #1a7f4b`, `--color-teal #16697a`, `--color-orange #a35400`, `--color-red #c62828`, `--color-grey #6b6b6b`. Each colour has at least 4.5:1 contrast on `#ffffff` and on `#f2f3f0` (lowest: green on `#f2f3f0`, 4.51:1). When `environment.mode` is night, the skill's night palette applies in both settings.
+  - `theme-color` meta is set by `mode.js` to the active `--bg-base`.
+- **Panels and state**: flat, `border-radius: 0`, corner brackets, `.theme-*` classes setting `--theme-color`. Thin guideline borders (nav-station density). State colours: green for a stock line fully covered, orange for a shortfall or warning (diet conflict, unresolved lines, planned portion over-allocated), red for a failed cook awaiting retry or an expired portion still assigned, grey when stowage-mgmt is unavailable or a value is unknown. On-hand amounts without stowage-mgmt show `-`, never `0`.
+- **Typography**: `--font-ui` for text, `--font-data` with tabular numbers for amounts, servings and times; uppercase tracked labels.
+- **Amounts**: stored in g, ml or pc (SPEC 4). Displayed with SI prefixes to about three significant figures (`1200 g` → `1.2 kg`, `2500 ml` → `2.5 l`). No Signal K paths are involved, so `meta.displayUnits` does not apply.
+- **Dates and times**: plan and expiry dates are `YYYY-MM-DD`. "Today" and meal times use ship local time from `environment.time.timezoneOffset` (polled with the mode); without it, UTC, and times carry a trailing `Z`. The browser's own timezone is never used. The backend uses the same rule for cook dates (2.5) via `app.getSelfPath('environment.time.timezoneOffset')`.
+- **Polling**: plan, requirements and shopping list refetch every 30 s while the tab is visible, paused while `document.hidden`. No WebSocket: galley publishes no Signal K data and needs only `environment.mode` and the timezone offset.
+- **Layout**: below 900 px a bottom tab bar (Plan, Shopping, Recipes, Portions, More → Ingredients, Crew, Settings) shows one view at a time, single column, 48 x 48 px targets. From 900 px the plan grid shows days as columns and meals as rows with the prep row on top, and the selected slot's detail beside it. Long lists are capped at about 60 % of the viewport height.
+- **Forms**: `appearance: none`, transparent inputs with a 2px bottom border, bracket-style toggles, visible `outline: 2px solid var(--color-teal)` focus. Amounts use `type="text"` with `inputmode="decimal"`, servings `inputmode="numeric"`, parsed in JavaScript. `confirm()` before deleting a recipe, ingredient, crew member or plan, and before cooking (it writes to stowage-mgmt). After the first 403 on a write, write controls are hidden for that session.
+- **Print**: a `@media print` stylesheet for the Shopping list prints black text on white with no chrome, panels or brackets, in both appearance settings.
+- **Chrome**: a muted top band with the plan name, an "updated Ns ago" age, a stowage-mgmt link indicator (dot plus text, grey and labelled when unavailable) and the ship clock.
+- **Branding**: `signalk.appIcon` is `public/icon.png` (512 x 512), linked as the favicon. Icon in the skill's house style; prompt kept in `docs/icon-prompt.md`:
+
+  ```
+  New app icon, flat vector style, for a SignalK plugin called "signalk-galley", which plans
+  meals and provisioning for a boat trip and tracks what the galley uses from the stores.
+
+  Subject: a golden squirrel in a white chef's hat, stirring a gold cooking pot with a brown
+  wooden spoon.
+
+  Style: 4 colors only: navy blue background (#002058), gold (#FDBB15), white for the hat,
+  brown for the spoon. Flat colors, no shading, no gradients, no shadows, thick simple shapes.
+  No text, no letters, no numbers.
+
+  Composition: square canvas, background fills the whole square, no rounded corners, no border.
+  The squirrel is centered and fills about 70 percent of the frame. It must stay readable when
+  scaled down to 72 x 72 pixels, so leave out small details. Make sure it looks like a squirrel
+  (bushy tail, ear tufts).
+
+  Output: 1024 x 1024 PNG.
+  ```
+
+- **Other**: `<meta name="viewport" content="width=device-width, initial-scale=1">`, a `<noscript>` line, `prefers-reduced-motion` disables the pulse on red panels. Imported text is rendered as text, never as HTML. A `GET /webapp-config` route (not `/config`, which signalk-server reserves) returns stowage-mgmt availability, categories, diet tags, allergens and default meals.
 
 ## 3. Data Models
 
@@ -108,12 +147,12 @@ Config lists (categories with expiry windows, diet tags, allergens, default meal
 | Storage | SQLite via `node:sqlite` | No native module, no runtime dependency |
 | HTTP | signalk-server's plugin router | No `express` at runtime; `express` as devDependency for the test harness only |
 | Cross-plugin | signalk-server PropertyValues | Documented in `packages/server-api/src/propertyvalues.ts`; unaffected by per-plugin `app` copies |
-| Frontend | Preact + htm, vendored | Buildless, Chromium 69 |
-| Tests | `node --test` | Planner modules unit-tested; routes tested against a fake StowageClient |
+| Frontend | Preact 10 + htm + @preact/signals, Bootstrap Icons, vendored | Buildless, Chromium 69; signalk-visuals skill with its Preact exception |
+| Tests | `node --test` | Planner modules, amount formatting, ship-date and hash-route helpers unit-tested; routes tested against a fake StowageClient; headless screenshots of the webapp in day, night, phone and desktop width, and with stowage-mgmt unavailable |
 | CI | SignalK `plugin-ci.yml` reusable workflow | Same as every BoatHacks plugin |
 | Release | npm with OIDC trusted publishing | Same as stowage-mgmt |
 
-Runtime dependencies: none.
+Runtime dependencies: none. Licence: EUPL-1.2 for the code; vendored frontend libraries are MIT; `data/ingredients.odbl.json` is ODbL 1.0.
 
 ## 5. Integration Points
 
@@ -128,6 +167,7 @@ Runtime dependencies: none.
 - **URL import**: the server fetches a URL the user typed. Only `http:` and `https:`, 10 s timeout, 2 MB response limit, at most 3 redirects, HTML parsed only for JSON-LD. No other blocking of private addresses: the server is on the boat's LAN, and Read/Write permission is required.
 - **File import**: request body limit 5 MB; JSON parsed with size and depth checks; unknown fields ignored.
 - **Rendering**: imported names, steps and notes are rendered as text in the webapp; no `dangerouslySetInnerHTML`.
+- **Write controls**: hidden in the webapp after the first 403, so a Read Only user doesn't see buttons that fail.
 
 ## 7. File Structure
 
@@ -149,12 +189,14 @@ signalk-galley/
 │   ├── index.html
 │   ├── style.css
 │   ├── js/
-│   └── vendor/preact-htm-standalone.js
+│   ├── icon.png
+│   └── vendor/
 ├── data/
 │   ├── ingredients.odbl.json
 │   ├── starter-recipes.json
 │   ├── LICENSE-ODbL.txt
 │   └── ATTRIBUTION.md
+├── docs/icon-prompt.md
 ├── scripts/extract-off-ingredients.js   (not published)
 ├── test/
 │   ├── planner/
@@ -164,12 +206,24 @@ signalk-galley/
 ├── SPEC.md
 ├── ARCHITECTURE.md
 ├── CHANGELOG.md
-└── README.md
+├── README.md
+└── LICENSE                  (EUPL-1.2)
 ```
 
 ## 8. Deployment
 
 Installed from the Signal K App Store or npm as `signalk-galley`, keywords `signalk-node-server-plugin` and `signalk-webapp`. The webapp is served at `/signalk-galley/`, the API at `/plugins/signalk-galley/api/`. Data: `galley.sqlite` in the plugin's data directory; config in the plugin's options file. Requires Node.js ≥22.5.0 and signalk-server ≥2.31.0 (for `router.access()`; older servers make every route admin-only). Stock features need a stowage-mgmt release with the SPEC 1.4 changes, running in the same server.
+
+### 8.1 Package and registry
+
+Per the `signalk-plugin` and `signalk-registry` skills; target registry score 100.
+
+- `package.json`: `name: signalk-galley`, `license: EUPL-1.2`, `main: plugin/index.js`, `engines.node: >=22.5.0`, keywords `signalk-node-server-plugin`, `signalk-webapp`, `signalk-category-utility`. `files`: `plugin/`, `public/`, `data/`, `docs/screenshots/`, `openApi.json`, `LICENSE`, `CHANGELOG.md` (not `scripts/`, `test/`, `docs/plans/`). No runtime dependencies; `package-lock.json` committed so `npm ci` and `npm audit --omit=dev` work.
+- `signalk` object: `displayName: "Galley"`, `appIcon: "./public/icon.png"`, `screenshots` (Plan grid, Shopping list, Recipe, Portions, phone Plan view, each in `docs/screenshots/`), `recommends: ["signalk-stowage-mgmt"]`. stowage-mgmt goes in `recommends`, not `requires`, because galley runs without it (SPEC 5).
+- Registry harness: the plugin must install, load, activate and pass `npm test` in a server without stowage-mgmt and without network access, so `start()` makes no outbound requests and treats a missing stowage-mgmt API as normal.
+- CI: `.github/workflows/plugin-ci.yml` using `SignalK/signalk-server/.github/workflows/plugin-ci.yml@c8f0dddf76c64c1c6ace083a40a34db839817850 # v2.38.0`, pinned to a release commit, not `@master`.
+- Release: `cut-release.yml` as in stowage-mgmt (checks version and CHANGELOG entry, runs tests, tags, creates the GitHub release, publishes to npm with OIDC trusted publishing). The first npm publish is manual with OTP, then the trusted publisher is configured (`npm-oidc-publish` skill).
+- GitHub repo metadata at creation: description "Recipe database and provisioning planner for Signal K", homepage `https://www.npmjs.com/package/signalk-galley`, topics `signalk`, `signalk-plugin`, `marine`, `galley`, `provisioning`, `recipes`.
 
 ## 9. Future Considerations
 

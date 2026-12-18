@@ -138,7 +138,11 @@ None in MVP.
 
 ## 7. User Interface
 
-Webapp tabs: Recipes, Ingredients (with mappings), Crew, Plan (day x meal grid with conflict and cooked markers, a prep row per day including pre-departure days, and portion suggestions to confirm; passage days marked per day, with the prep offer shown above the grid when rule 2.17 applies), Portions (cooked food in stock), Shopping list (view, print, copy as text; it never changes stowage-mgmt). Same constraints as stowage-mgmt: buildless, works on Chromium 69 for MFD use, vendored JS dependencies.
+Webapp tabs: Recipes, Ingredients (with mappings), Crew, Plan (day x meal grid with conflict and cooked markers, a prep row per day including pre-departure days, and portion suggestions to confirm; passage days marked per day, with the prep offer shown above the grid when rule 2.17 applies), Portions (cooked food in stock), Shopping list (view, print, copy as text; it never changes stowage-mgmt). Visual style and constraints follow the BoatHacks signalk-visuals skill: dark console look in day and night (`environment.mode`) with a per-browser light mode for daytime, buildless, Chromium 69 for MFD use, vendored dependencies, 48 px touch targets on phones, light print stylesheet for the shopping list.
+
+### 7.1 Dates
+
+The current date for cooking, expiry checks and "today" in the plan is the ship's local date from `environment.time.timezoneOffset`, or the UTC date when that path is absent.
 
 ## 8. Persistence
 
@@ -193,6 +197,9 @@ All items chosen in the brainstorm: manual recipe entry, URL import, Mealie/Tand
 - **No undo for cooked meals.** Dropped as not useful. Rejected: reversing entries in stowage-mgmt's item log.
 - **Fixed diet and allergen lists, extendable in config.** Exact-match conflict checks need a shared vocabulary between crew and ingredients. Rejected: free tags.
 - **Starter recipes are own recipes only.** Rejected: USDA MyPlate Kitchen, Wikibooks Cookbook (CC BY-SA 4.0 would force share-alike on the recipe file), pre-1929 public-domain cookbooks.
+- **EUPL-1.2 for the code.** Vendored libraries must be EUPL-1.2-compatible (signalk-visuals); the ODbL catalog file keeps its own licence.
+- **Light mode in addition to the dark console look.** A per-browser appearance setting; a deviation from signalk-visuals, which keeps the screen dark in both modes, because a dark screen is not always wanted in the galley. At night (`environment.mode`) the night palette applies regardless.
+- **Buildless Preact for the webapp.** A deviation from the signalk-visuals guideline default (vanilla custom elements), taken under its exception for form- and table-heavy apps.
 - **AI-generated recipes are marked.** The recipe's AI-generated flag is shown in the UI and kept in exports.
 - **Portions as stowage items.** Leftovers and prepped food appear in stowage-mgmt's Expiring tab and floorplan like any stowed item, using the same mechanism as opened packs. Rejected: tracking cooked food only inside signalk-galley.
 - **Ingredient catalog from Open Food Facts under ODbL.** Their taxonomy already has allergen and vegan/vegetarian properties. ODbL's share-alike applies to the catalog data file only. Rejected: writing the catalog ourselves.
