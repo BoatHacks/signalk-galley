@@ -58,6 +58,7 @@ Pure functions with no I/O, given a plan snapshot (plan, slots, prep sessions, r
 | `portions.js` | 2.11 to 2.16 (validity of planned portions, suggestions) |
 | `prepOffer.js` | 2.17, including galley-minute totals |
 | `expiring.js` | expiry suggestions, using each ingredient category's window |
+| `deduction.js` | 2.7 to 2.10, 2.14: the list of stowage writes for one cook, used by the cook executor (2.5) |
 
 `requirements.js` walks slots and prep sessions in date order and allocates stock to each one: opened items and portion items first by earliest expiry, skipping any whose `expires_at` is before the slot's date, then unopened items by earliest expiry.
 
@@ -213,7 +214,9 @@ signalk-galley/
 │   ├── starter-recipes.json
 │   ├── LICENSE-ODbL.txt
 │   └── ATTRIBUTION.md
-├── docs/icon-prompt.md
+├── docs/
+│   ├── icon-prompt.md
+│   └── plans/               (implementation plans, not published)
 ├── scripts/extract-off-ingredients.js   (not published)
 ├── test/
 │   ├── planner/
@@ -222,6 +225,7 @@ signalk-galley/
 ├── openApi.json
 ├── SPEC.md
 ├── ARCHITECTURE.md
+├── IMPLEMENTATION_CHECKLIST.md
 ├── CHANGELOG.md
 ├── README.md
 └── LICENSE                  (EUPL-1.2)
