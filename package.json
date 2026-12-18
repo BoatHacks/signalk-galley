@@ -16,6 +16,10 @@
   "main": "plugin/index.js",
   "files": [
     "plugin/",
+    "data/ingredients.odbl.json",
+    "data/starter-recipes.json",
+    "data/LICENSE-ODbL.txt",
+    "data/ATTRIBUTION.md",
     "LICENSE",
     "CHANGELOG.md"
   ],

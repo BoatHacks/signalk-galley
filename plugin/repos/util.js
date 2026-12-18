@@ -16,7 +16,6 @@ function strOrNull (v) {
   return typeof v === 'string' && v !== '' ? v : null
 }
 
-class NotFoundError extends Error {}
-class ConflictError extends Error {}
+const { NotFoundError, ConflictError } = require('../errors')
 
 module.exports = { newId, bool, numOrNull, strOrNull, NotFoundError, ConflictError }

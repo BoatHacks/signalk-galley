@@ -81,15 +81,19 @@ Diet tags added in config are a name plus excluded classes.
 
 ### 3.1 Plan
 
-`draft` → `active` → `archived`. Only one plan is `active` at a time. Shopping lists and expiry suggestions default to the active plan.
+`draft` → `active` → `archived`. Only one plan is `active` at a time: activating a plan while another is active is refused (409). Shopping lists and expiry suggestions default to the active plan. Shortening a plan's days or removing a meal from its meal list deletes the slots there, cooked ones included.
 
 ### 3.2 Meal slot
 
-`empty` → `planned` (recipe or portion source assigned) → `cooked` (stock deducted or portions eaten) or `skipped`. `cooked` is final; there is no undo.
+`empty` → `planned` (recipe or portion source assigned) → `cooked` (stock deducted or portions eaten) or `skipped`. `cooked` is final; there is no undo. A `skipped` slot becomes `planned` again when a recipe or portion source is assigned.
 
 ### 3.3 Prep session
 
-`planned` → `cooked` (ingredients deducted, portion item created) or `skipped`. `cooked` is final.
+`planned` → `cooked` (ingredients deducted, portion item created) or `skipped`. `cooked` is final. A `skipped` prep session can be planned again.
+
+### 3.4 Deleting records in use
+
+Deleting an ingredient that recipe lines or mappings use, a recipe that slots or prep sessions use, or a crew member who is on board in a plan is refused (409), naming what still uses it.
 
 ## 4. Data Model
 

@@ -11,4 +11,9 @@ All notable changes to this project are documented in this file. The format foll
 - Route access levels: `GET` routes at Read Only, all other routes at Read/Write.
 - `GET /api/webapp-config`: categories, diet tags, allergens and default meals.
 - Plugin configuration (SPEC 9). Default diet tags and allergens can be removed while unused; a removed default that crew or ingredients still use is restored on start and named in the plugin status.
+- Ingredient catalog of 58 ingredients from the Open Food Facts taxonomy (ODbL 1.0, `data/`), built by `scripts/extract-off-ingredients.js`; seeded on start without overwriting user edits.
+- REST API under `/plugins/signalk-galley/api` for ingredients, mappings, recipes, crew, plans, slots and prep sessions, with requirements, shopping list (JSON and text), portion suggestions, prep offer, portions and expiry suggestions.
+- Recipe import from a URL (schema.org JSON-LD), Mealie and Tandoor exports (JSON or ZIP) and signalk-galley JSON; `GET /api/export`. Ingredient lines that don't match the catalog are kept as unresolved lines.
+- StowageClient for signalk-stowage-mgmt's in-process API (1.x, stowage-mgmt 1.4.3 or later).
+- Cooking a meal slot or prep session deducts stock earliest expiry first, creates opened-pack items and portion items, and resumes from a journal after a failed write.
 - Planner modules (SPEC section 2): requirements with date-ordered stock allocation, shopping list with plain-text rendering, diet and allergen conflicts, planned portions and portion suggestions, prep offer for passage days, expiry suggestions.
