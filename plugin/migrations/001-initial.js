@@ -83,6 +83,12 @@ module.exports = {
         text TEXT NOT NULL
       );
 
+      CREATE TABLE recipe_tags (
+        recipe_id TEXT NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+        tag TEXT NOT NULL,
+        PRIMARY KEY (recipe_id, tag)
+      );
+
       CREATE TABLE crew (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
@@ -202,6 +208,7 @@ module.exports = {
       CREATE INDEX idx_mappings_item ON mappings(item_id);
       CREATE INDEX idx_recipe_lines_recipe ON recipe_lines(recipe_id);
       CREATE INDEX idx_recipe_lines_ingredient ON recipe_lines(ingredient_id);
+      CREATE INDEX idx_recipe_tags_tag ON recipe_tags(tag);
       CREATE INDEX idx_slots_plan ON slots(plan_id);
       CREATE INDEX idx_prep_plan ON prep_sessions(plan_id);
       CREATE INDEX idx_cook_journal_target ON cook_journal(target_kind, target_id);

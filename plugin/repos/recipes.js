@@ -16,6 +16,10 @@ function createRecipesRepo (db) {
       .all(recipeId).map(r => r.text)
   }
 
+  function tags (recipeId) {
+    return db.prepare('SELECT tag FROM recipe_tags WHERE recipe_id = ? ORDER BY tag').all(recipeId).map(r => r.tag)
+  }
+
   function toObject (row) {
     return {
       id: row.id,
@@ -28,6 +32,7 @@ function createRecipesRepo (db) {
       frozenShelfLifeDays: row.frozen_shelf_life_days,
       steps: row.steps,
       heavyWeather: row.heavy_weather === 1,
+      tags: tags(row.id),
       sourceUrl: row.source_url,
       provenance: {
         source: PROVENANCE_API[row.provenance_source],
@@ -41,6 +46,13 @@ function createRecipesRepo (db) {
   }
 
   function writeLines (id, data) {
+    if (Array.isArray(data.tags)) {
+      db.prepare('DELETE FROM recipe_tags WHERE recipe_id = ?').run(id)
+      const ins = db.prepare('INSERT OR IGNORE INTO recipe_tags (recipe_id, tag) VALUES (?, ?)')
+      for (const t of data.tags) {
+        if (typeof t === 'string' && t.trim()) ins.run(id, t.trim())
+      }
+    }
     if (Array.isArray(data.lines)) {
       db.prepare('DELETE FROM recipe_lines WHERE recipe_id = ?').run(id)
       const ins = db.prepare('INSERT INTO recipe_lines (id, recipe_id, position, ingredient_id, amount, note) VALUES (?, ?, ?, ?, ?, ?)')
@@ -53,7 +65,8 @@ function createRecipesRepo (db) {
     }
   }
 
-  // Filters: q (name substring, case-insensitive), heavyWeather (true only).
+  // Filters: q (name substring, case-insensitive), tag (exact), heavyWeather
+  // (true only).
   // The noFridge filter needs ingredient storage classes and is applied by
   // the caller.
   function list (filters) {
@@ -63,6 +76,10 @@ function createRecipesRepo (db) {
     if (f.q) {
       where.push("name LIKE ? ESCAPE '\\'")
       params.push('%' + String(f.q).replace(/[\\%_]/g, c => '\\' + c) + '%')
+    }
+    if (f.tag) {
+      where.push('id IN (SELECT recipe_id FROM recipe_tags WHERE tag = ?)')
+      params.push(String(f.tag))
     }
     if (f.heavyWeather) where.push('heavy_weather = 1')
     const sql = 'SELECT * FROM recipes' + (where.length ? ' WHERE ' + where.join(' AND ') : '') + ' ORDER BY name'

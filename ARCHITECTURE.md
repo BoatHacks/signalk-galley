@@ -92,7 +92,7 @@ stowage-mgmt and galley.sqlite cannot share a transaction. If a write fails in s
 
 ### 2.6 Importers (`plugin/importers/`)
 
-- `schemaOrg.js`: fetches a URL with Node's global `fetch`, extracts `application/ld+json` blocks, finds the `Recipe` object (including inside `@graph`), maps `recipeYield`, `prepTime`/`cookTime` (ISO 8601 durations), `recipeIngredient`, `recipeInstructions`, `name`, `url`, `license`, `author`.
+- `schemaOrg.js`: fetches a URL with Node's global `fetch`, extracts `application/ld+json` blocks, finds the `Recipe` object (including inside `@graph`), maps `keywords` and `recipeCategory` to tags, `recipeYield`, `prepTime`/`cookTime` (ISO 8601 durations), `recipeIngredient`, `recipeInstructions`, `name`, `url`, `license`, `author`.
 - `mealie.js`, `tandoor.js`: parse the respective export files.
 - `galleyJson.js`: signalk-galley's own export, round-trip complete (recipes, ingredients, mappings are not exported because item ids are local to one stowage-mgmt).
 - `ingredientLine.js`: parses free-text lines ("400 g chopped tomatoes") into amount, unit and name, converts to the base units g, ml or pc, and matches the name against catalog names and aliases. Lines without a confident match are stored on the recipe as unresolved text; the Recipes tab lists them for the user to map to an ingredient. A recipe with unresolved lines can be planned, and its requirements warn that those lines are not counted.
@@ -152,7 +152,7 @@ Follows the BoatHacks `signalk-visuals` skill (BoatHacks/claude-skills, 44bbc34)
 
 ## 3. Data Models
 
-Tables follow SPEC 4 one to one: `ingredients` (+ `ingredient_aliases`, `ingredient_allergens`, `ingredient_classes`), `mappings`, `recipes` (+ `recipe_lines`, `recipe_unresolved_lines`), `crew` (+ `crew_diet_tags`, `crew_allergens`), `plans` (+ `plan_meals`, `plan_days` holding crew-on-board and passage flag), `plan_day_crew`, `slots`, `prep_sessions`, `portions`, `cook_journal` (+ `cook_journal_entries`, one row per stowage write). Ids are UUIDs, except bundled ingredients and starter recipes, which use stable string ids (`off:en:chopped-tomatoes`, `starter:chili-sin-carne`). Amounts are stored in the ingredient's base unit as REAL. Dates are ISO 8601 strings; day indices are integers relative to the plan's start date, negative for pre-departure prep.
+Tables follow SPEC 4 one to one: `ingredients` (+ `ingredient_aliases`, `ingredient_allergens`, `ingredient_classes`), `mappings`, `recipes` (+ `recipe_lines`, `recipe_unresolved_lines`, `recipe_tags`), `crew` (+ `crew_diet_tags`, `crew_allergens`), `plans` (+ `plan_meals`, `plan_days` holding crew-on-board and passage flag), `plan_day_crew`, `slots`, `prep_sessions`, `portions`, `cook_journal` (+ `cook_journal_entries`, one row per stowage write). Ids are UUIDs, except bundled ingredients and starter recipes, which use stable string ids (`off:en:chopped-tomatoes`, `starter:chili-sin-carne`). Amounts are stored in the ingredient's base unit as REAL. Dates are ISO 8601 strings; day indices are integers relative to the plan's start date, negative for pre-departure prep.
 
 Config lists (categories with expiry windows, diet tags, allergens, default meals, storage locations per site) live in the plugin configuration via `app.savePluginOptions`, not in the database. The default diet tags and allergens are constants in `plugin/constants.js`; the configuration holds only additions (`extraDietTags`, `extraAllergens`), so a default can't be removed.
 

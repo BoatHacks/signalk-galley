@@ -38,6 +38,7 @@ test('ingredients, recipes and crew round-trip with their child lists', (t) => {
     yield: 4,
     lines: [{ ingredientId: flour.id, amount: 300 }, { ingredientId: rice.id, amount: 100, note: 'cooked' }],
     unresolvedLines: ['a pinch of love'],
+    tags: ['bread', 'quick', 'bread'],
     provenance: { source: 'starter', aiGenerated: true }
   })
   assert.deepStrictEqual(r.lines.map(l => [l.ingredientId, l.amount]), [[flour.id, 300], [rice.id, 100]])
@@ -45,6 +46,9 @@ test('ingredients, recipes and crew round-trip with their child lists', (t) => {
   assert.deepStrictEqual(r.provenance, { source: 'starter', license: null, attribution: null, aiGenerated: true })
   assert.deepStrictEqual(repos.recipes.list({ q: 'flat' }).map(x => x.id), [r.id])
   assert.deepStrictEqual(repos.recipes.list({ q: '%' }), [])
+  assert.deepStrictEqual(r.tags, ['bread', 'quick'])
+  assert.deepStrictEqual(repos.recipes.list({ tag: 'quick' }).map(x => x.id), [r.id])
+  assert.deepStrictEqual(repos.recipes.list({ tag: 'soup' }), [])
 
   assert.throws(() => repos.ingredients.remove(flour.id))
 
