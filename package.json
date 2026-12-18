@@ -1,0 +1,41 @@
+{
+  "name": "signalk-galley",
+  "version": "0.0.0",
+  "description": "Recipe database and provisioning planner for Signal K",
+  "keywords": [
+    "signalk-node-server-plugin",
+    "signalk-category-utility"
+  ],
+  "signalk-plugin-enabled-by-default": false,
+  "signalk": {
+    "displayName": "Galley",
+    "recommends": [
+      "signalk-stowage-mgmt"
+    ]
+  },
+  "main": "plugin/index.js",
+  "files": [
+    "plugin/",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "author": "Tobias C. Rosenstock",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BoatHacks/signalk-galley.git"
+  },
+  "homepage": "https://github.com/BoatHacks/signalk-galley#readme",
+  "bugs": {
+    "url": "https://github.com/BoatHacks/signalk-galley/issues"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "EUPL-1.2",
+  "devDependencies": {
+    "express": "^5.2.1"
+  }
+}
