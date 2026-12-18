@@ -8,7 +8,8 @@ Requirements are in `SPEC.md`, implementation design in `ARCHITECTURE.md`, the p
 
 ## Current state (2026-12-18)
 
-- The repo holds `SPEC.md`, `ARCHITECTURE.md`, this file, `CLAUDE.md`, `no-slop.md`, `IMPLEMENTATION_CHECKLIST.md` and `docs/plans/` (`mvp-implementation.md` with the phases and five open questions for Tobi, `stowage-mgmt-90-dependency.md`). No code, no `package.json`, no CI.
+- Build steps 1, 2 and 6 are done: scaffold, database with migration 001 and repos, `GET /api/webapp-config`, planner modules with tests. Other routes, bundled data, StowageClient, cook executor and webapp are not started. `package.json` leaves out the `signalk-webapp` keyword, `public/`, `appIcon` and `screenshots` until the webapp and assets exist.
+- `IMPLEMENTATION_CHECKLIST.md` and `docs/plans/` (`mvp-implementation.md` with the phases and open questions for Tobi, `stowage-mgmt-90-dependency.md`) hold the implementation plan.
 - Issue #1: regional ingredient availability, post-MVP. Do not build it.
 - BoatHacks/signalk-stowage-mgmt#90 lists the four stowage-mgmt changes galley depends on (SPEC.md 1.4): the PropertyValues API `signalk-stowage-mgmt.api.v1`, the `transient` item flag, `DELETE /items/:id` at Read/Write, no out-of-stock alarm at quantity 0 without a target. None is implemented. stowage-mgmt 1.4.2 (commit d789313) is the latest state that was read.
 
