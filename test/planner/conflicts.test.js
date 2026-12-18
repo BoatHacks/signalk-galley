@@ -44,7 +44,7 @@ test('2.1: vegetarian excludes gelatin, vegan excludes honey, pescatarian allows
 
 test('2.1: diet tags added in config exclude their classes', () => {
   const c = run(['wine', 'bacon'], [crew('h', ['no alcohol'])], {
-    config: { extraDietTags: [{ name: 'no alcohol', excludedClasses: ['alcohol'] }] }
+    config: { dietTags: [{ name: 'no alcohol', excludedClasses: ['alcohol'] }] }
   })
   assert.deepStrictEqual(c.map(x => [x.dietTag, x.ingredientId]), [['no alcohol', 'wine']])
 })

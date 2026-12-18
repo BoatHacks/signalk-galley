@@ -19,15 +19,27 @@ module.exports = function (app) {
   let repos = null
   let config = resolveConfig({})
 
+  // Diet tags and allergens that crew members and ingredients use.
+  function valuesInUse () {
+    return {
+      dietTags: new Set(db.prepare('SELECT DISTINCT diet_tag AS v FROM crew_diet_tags').all().map(r => r.v)),
+      allergens: new Set(db.prepare(
+        'SELECT allergen AS v FROM crew_allergens UNION SELECT allergen FROM ingredient_allergens'
+      ).all().map(r => r.v))
+    }
+  }
+
   plugin.start = function (options) {
-    config = resolveConfig(options)
     const dataDir = typeof app.getDataDirPath === 'function'
       ? app.getDataDirPath()
       : path.join(__dirname, '..', 'data-dir')
     db = openDb(dataDir)
     repos = createRepos(db)
+    config = resolveConfig(options, valuesInUse())
     app.debug(`${PLUGIN_ID}: database ready in ${dataDir}`)
-    if (typeof app.setPluginStatus === 'function') app.setPluginStatus('Started')
+    const kept = config.restored.dietTags.concat(config.restored.allergens)
+    const status = kept.length ? `Started; kept defaults still in use: ${kept.join(', ')}` : 'Started'
+    if (typeof app.setPluginStatus === 'function') app.setPluginStatus(status)
   }
 
   plugin.stop = function () {

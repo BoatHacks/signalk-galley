@@ -60,18 +60,20 @@ test('GET routes are readonly and no route is admin-only', async (t) => {
   assert.strictEqual(levels['GET /config'], undefined)
 })
 
-test('GET /api/webapp-config returns defaults merged with configured additions', async (t) => {
+test('GET /api/webapp-config returns the configured lists', async (t) => {
   const { base } = await startServer(t, {
-    extraAllergens: ['kiwi'],
-    extraDietTags: [{ name: 'no pork', excludedClasses: ['pork'] }],
+    allergens: ['kiwi', 'milk'],
+    dietTags: [{ name: 'vegan', excludedClasses: ['meat'] }, { name: 'no pork', excludedClasses: ['pork'] }],
     categories: [{ name: 'dairy', expiryWindowDays: 5 }, { name: 'other' }]
   })
   const res = await fetch(base + '/api/webapp-config')
   assert.strictEqual(res.status, 200)
   const body = await res.json()
-  assert.strictEqual(body.allergens.length, 15)
-  assert.ok(body.allergens.includes('kiwi'))
-  assert.deepStrictEqual(body.dietTags.map(d => d.name), ['vegetarian', 'vegan', 'pescatarian', 'no pork'])
+  assert.deepStrictEqual(body.allergens, ['kiwi', 'milk'])
+  assert.deepStrictEqual(body.dietTags, [
+    { name: 'vegan', excludedClasses: ['meat'] },
+    { name: 'no pork', excludedClasses: ['pork'] }
+  ])
   assert.deepStrictEqual(body.categories, [{ name: 'dairy', expiryWindowDays: 5 }, { name: 'other', expiryWindowDays: null }])
   assert.deepStrictEqual(body.defaultMeals.map(m => m.name), ['breakfast', 'lunch', 'snack', 'dinner', 'night snack'])
   assert.deepStrictEqual(body.portionShelfLife, { chilled: 3, frozen: 90 })
