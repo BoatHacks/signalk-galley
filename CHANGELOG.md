@@ -22,3 +22,7 @@ All notable changes to this project are documented in this file. The format foll
 - 20 starter recipes (`data/starter-recipes.json`), written with AI assistance and marked as such.
 - `openApi.json` and `getOpenApi()`; app icon and screenshots.
 - Mapping the same stowage-mgmt item to an ingredient twice is refused with 409.
+- `PUT /api/plans/{id}/slots` plans several slots in one transaction and answers with the plan view and its warnings.
+- `GET /api/stock`: on hand per mapped ingredient, with items and expiry dates.
+- `GET /api/recipes?crew=<ids>` adds allergen, diet and dislike conflicts to each recipe; `excludeConflicts=true` leaves out recipes with an allergen or diet conflict.
+- `openApi.json` has an `operationId`, a description and request and response schemas for every route, security schemes, and a planning walkthrough for LLM clients.
