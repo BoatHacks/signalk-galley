@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Item slots (SPEC 2.2): a meal slot can hold stowage-mgmt items with whole-unit quantities instead of a recipe, e.g. a snack of trail mix and 2 apples. Eating the slot deducts the items; requirements and the shopping list count them in stowage units; diet checks use the ingredients the items are mapped to. Migration 003 adds `slot_items`.
 - Crew members have a list of disliked ingredients (`dislikes`). Plan slots whose recipe contains one get a `dislike` note, which does not colour the slot as a conflict.
 - Plugin scaffold: package metadata, EUPL-1.2 licence, Plugin CI and Cut Release workflows.
 - SQLite database (`galley.sqlite`, `node:sqlite`) with numbered migrations and repos for ingredients, mappings, recipes (with free-text tags), crew, plans, meal slots, prep sessions and portion records.

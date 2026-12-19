@@ -151,6 +151,7 @@ export function warningText (w, names) {
     case 'dislike': return crew + ' does not like ' + ing
     case 'diet': return crew + ' (' + w.dietTag + '): ' + ing + ' is ' + w.foodClass
     case 'portion-missing': return 'portion item is no longer in stock'
+    case 'item-missing': return (w.itemName || w.itemId) + ' is no longer in stowage-mgmt'
     case 'portion-expired': return 'portion expires ' + w.expiresAt + ', before this meal'
     case 'source-missing': return 'portion source was removed'
     case 'source-skipped': return 'portion source was skipped'

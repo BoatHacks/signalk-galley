@@ -1,13 +1,13 @@
 // Plan tab: plan picker and settings, day x meal grid with a prep row, slot
 // and prep editors, prep offer, portion suggestions, expiry suggestions.
 import { html, useState, useEffect, signal } from '../lib.js'
-import { api, enc, canWrite } from '../api.js'
+import { api, enc, canWrite, searchStowageItems } from '../api.js'
 import {
   plans, currentPlan, planView, recipes, recipesById, crew, config, names, today, lastUpdated,
   selectPlan, refreshPlans, refreshPlan, reportError, showToast, stowageAvailable
 } from '../store.js'
 import { addDays, weekday, daysBetween, parseInteger, parseDecimal, slotTheme, warningText, byName } from '../helpers.js'
-import { Panel, Field, TextInput, Select, Btn, WriteBtn, Toggle, Tag, Empty } from '../components.js'
+import { Panel, Field, TextInput, Select, Btn, WriteBtn, Toggle, Choice, Tag, Empty } from '../components.js'
 
 const wide = signal(window.matchMedia('(min-width: 900px)').matches)
 window.matchMedia('(min-width: 900px)').addListener(e => { wide.value = e.matches })
@@ -34,6 +34,9 @@ function recipeName (id) {
 function slotLabel (slot, view) {
   if (!slot || slot.state === 'empty') return ''
   if (slot.recipeId) return recipeName(slot.recipeId)
+  if (slot.items && slot.items.length) {
+    return slot.items.map(i => i.quantity + ' x ' + (i.name || i.itemId)).join(', ')
+  }
   const ps = slot.portionSource
   if (!ps) return slot.state
   if (ps.slotId) {
@@ -307,7 +310,8 @@ function SlotEditor ({ view, day, mealId, onClose }) {
   const meal = plan.meals.find(m => m.id === mealId)
   const slot = view.slots.find(s => s.day === day && s.mealId === mealId)
   const locked = slot && (slot.state === 'cooked' || slot.state === 'cooking')
-  const [mode, setMode] = useState(slot && slot.portionSource ? 'portion' : 'recipe')
+  const [mode, setMode] = useState(slot && slot.portionSource ? 'portion' : slot && slot.items && slot.items.length ? 'items' : 'recipe')
+  const [items, setItems] = useState(slot && slot.items ? slot.items.map(i => ({ itemId: i.itemId, name: i.name, quantity: String(i.quantity) })) : [])
   const [recipeId, setRecipeId] = useState(slot && slot.recipeId ? slot.recipeId : '')
   const [filter, setFilter] = useState('')
   const [servings, setServings] = useState(slot && slot.cookedServings !== null && slot.cookedServings !== undefined ? String(slot.cookedServings) : '')
@@ -346,7 +350,16 @@ function SlotEditor ({ view, day, mealId, onClose }) {
     const e = parseDecimal(eaten)
     if (Number.isNaN(e)) return reportError('Eaten servings must be a number')
     let body
-    if (mode === 'recipe') {
+    if (mode === 'items') {
+      if (!items.length) return reportError('Add at least one stowage item')
+      const list = []
+      for (const it of items) {
+        const q = parseInteger(it.quantity)
+        if (!(q >= 1)) return reportError('Quantity of ' + (it.name || it.itemId) + ' must be a whole number of at least 1')
+        list.push({ itemId: it.itemId, name: it.name, quantity: q })
+      }
+      body = { items: list }
+    } else if (mode === 'recipe') {
       if (!recipeId) return reportError('Choose a recipe')
       const s = parseDecimal(servings)
       if (Number.isNaN(s)) return reportError('Servings must be a number')
@@ -368,7 +381,9 @@ function SlotEditor ({ view, day, mealId, onClose }) {
   async function clear () { await act(() => api.put(path, {}), 'Cleared') }
   async function skip () { await act(() => api.post(path + '/skip'), 'Skipped') }
   async function cook () {
-    if (!window.confirm('Cook ' + slotLabel(slot, view) + '? This takes the ingredients out of stowage-mgmt.')) return
+    const what = slot.items && slot.items.length ? 'Eat ' + slotLabel(slot, view) + '? This takes the items out of stowage-mgmt.'
+      : 'Cook ' + slotLabel(slot, view) + '? This takes the ingredients out of stowage-mgmt.'
+    if (!window.confirm(what)) return
     const r = await act(() => api.post(path + '/cook'))
     if (r) showToast(r.warnings && r.warnings.length ? 'Cooked. ' + r.warnings.join('; ') : 'Cooked', r.warnings && r.warnings.length ? 'orange' : 'green')
   }
@@ -379,10 +394,12 @@ function SlotEditor ({ view, day, mealId, onClose }) {
     ${warnings.length ? html`<ul class="warnings">${warnings.map((w, i) => html`<li key=${i}><i class=${w.kind === 'dislike' ? 'bi bi-hand-thumbs-down' : 'bi bi-exclamation-triangle'}></i> ${warningText(w, names.value)}</li>`)}</ul>` : null}
     ${slot && slot.state === 'cooked' ? html`<p class="sub">Cooked on ${slot.cookedAt}.</p>` : null}
     ${slot && slot.state === 'cooking' ? html`<p class="warn">The cook stopped part-way. Cook again to finish the remaining stock changes.</p>` : null}
-    ${slot && slot.state === 'skipped' ? html`<p class="sub">Skipped. Save a recipe or portion to plan it again.</p>` : null}
+    ${slot && slot.state === 'skipped' ? html`<p class="sub">Skipped. Save a recipe, portion or items to plan it again.</p>` : null}
+    ${locked && slot.items && slot.items.length ? html`<ul class="plain">${slot.items.map(i => html`<li key=${i.itemId}>${i.quantity} x ${i.name || i.itemId}</li>`)}</ul>` : null}
     ${locked ? null : html`
-      <div class="field"><${Toggle} value=${mode === 'recipe'} onChange=${on => setMode(on ? 'recipe' : 'portion')} labels=${['RECIPE', 'PORTION']} disabled=${!canWrite.value} /></div>
-      ${mode === 'recipe' ? html`
+      <div class="field"><${Choice} value=${mode} onChange=${setMode} disabled=${!canWrite.value}
+        options=${[{ value: 'recipe', label: 'RECIPE' }, { value: 'portion', label: 'PORTION' }, { value: 'items', label: 'ITEMS' }]} /></div>
+      ${mode === 'items' ? html`<${SlotItems} items=${items} onChange=${setItems} />` : mode === 'recipe' ? html`
         <${Field} label="Find recipe"><${TextInput} value=${filter} onInput=${setFilter} placeholder="name" /><//>
         <${Field} label="Recipe"><${Select} value=${recipeId} onChange=${setRecipeId} options=${recipeOptions} empty="-" /><//>
         <div class="form-grid">
@@ -403,6 +420,52 @@ function SlotEditor ({ view, day, mealId, onClose }) {
       ${slot && !locked && slot.state !== 'empty' ? html`<${WriteBtn} theme="red" onClick=${clear}>Clear<//>` : null}
     </div>
   <//>`
+}
+
+// Item slot editor (SPEC 2.2): stowage items with whole-unit quantities.
+// Search goes to stowage-mgmt's REST API from the browser, like the mapping
+// item picker.
+function SlotItems ({ items, onChange }) {
+  const [q, setQ] = useState('')
+  const [results, setResults] = useState([])
+  const [portionIds, setPortionIds] = useState({})
+  useEffect(() => {
+    // Portion items are eaten through a portion source; keep them out.
+    if (!stowageAvailable.value) return
+    api.get('/portions').then(r => {
+      const ids = {}
+      ;(r.portions || []).forEach(p => { ids[p.itemId] = true })
+      setPortionIds(ids)
+    }).catch(() => {})
+  }, [])
+  useEffect(() => {
+    if (!q.trim() || !stowageAvailable.value) { setResults([]); return }
+    let live = true
+    const t = setTimeout(() => {
+      searchStowageItems(q.trim()).then(r => { if (live) setResults(r.filter(it => !portionIds[it.id]).slice(0, 20)) }).catch(() => { if (live) setResults([]) })
+    }, 300)
+    return () => { live = false; clearTimeout(t) }
+  }, [q, portionIds])
+  function add (it) {
+    if (items.some(x => x.itemId === it.id)) return
+    onChange(items.concat([{ itemId: it.id, name: it.name, quantity: '1' }]))
+  }
+  function setQty (i, value) {
+    onChange(items.map((x, j) => j === i ? Object.assign({}, x, { quantity: value }) : x))
+  }
+  return html`<div class="slot-items">
+    ${items.length ? html`<table class="kv">${items.map((it, i) => html`<tr key=${it.itemId}>
+      <td>${it.name || it.itemId}</td>
+      <td><input type="text" inputmode="numeric" class="qty" value=${it.quantity} onInput=${e => setQty(i, e.target.value)} aria-label=${'Quantity of ' + (it.name || it.itemId)} />
+        <${Btn} small theme="red" onClick=${() => onChange(items.filter((x, j) => j !== i))} title="Remove"><i class="bi bi-x-lg"></i><//></td>
+    </tr>`)}</table>` : html`<p class="sub">No items yet. Quantities count whole stowage units.</p>`}
+    ${stowageAvailable.value ? html`
+      <${Field} label="Search stowage-mgmt"><${TextInput} value=${q} onInput=${setQ} placeholder="trail mix, apples" /><//>
+      <ul class="pick">${results.map(it => html`<li key=${it.id}>
+        <button type="button" class="chip" aria-pressed=${items.some(x => x.itemId === it.id) ? 'true' : 'false'} onClick=${() => add(it)}>
+          ${it.name} <span class="sub mono">x${it.actual_quantity}</span></button></li>`)}</ul>
+    ` : html`<p class="sub">Adding items needs stowage-mgmt.</p>`}
+  </div>`
 }
 
 function PrepEditor ({ view, prepId, day, onClose }) {
