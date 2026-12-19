@@ -106,12 +106,25 @@ function createSlotsRepo (db) {
     return get(id)
   }
 
+  // Moves slot `a` to the day and meal of slot `b`, or swaps the two when `b`
+  // holds anything. Rows keep their ids, so leftover sources and base prep
+  // sessions follow the food. An empty `b` row is deleted.
+  function swapPositions (a, b, to) {
+    if (b && b.state === 'empty') db.prepare('DELETE FROM slots WHERE id = ?').run(b.id)
+    else if (b) db.prepare('UPDATE slots SET day = -1 WHERE id = ?').run(b.id)
+    const set = db.prepare('UPDATE slots SET day = ?, meal_id = ? WHERE id = ?')
+    const aFrom = { day: a.day, mealId: a.mealId }
+    set.run(to.day, to.mealId, a.id)
+    if (b && b.state !== 'empty') set.run(aFrom.day, aFrom.mealId, b.id)
+    return { moved: get(a.id), other: b && b.state !== 'empty' ? get(b.id) : null }
+  }
+
   function setState (id, state, cookedAt) {
     db.prepare('UPDATE slots SET state = ?, cooked_at = COALESCE(?, cooked_at) WHERE id = ?').run(state, cookedAt || null, id)
     return get(id)
   }
 
-  return { listForPlan, get, getAt, assign, setState }
+  return { listForPlan, get, getAt, assign, setState, swapPositions }
 }
 
 module.exports = { createSlotsRepo }

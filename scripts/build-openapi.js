@@ -250,6 +250,7 @@ const schemas = Object.assign({
       required: ['day', 'meal']
     })))
   }, ['slots']),
+  SlotPosition: obj({ day: d('0-based plan day', I), meal: d('meal id', S) }, ['day', 'meal']),
   Slot: obj({
     id: S,
     planId: S,
@@ -545,6 +546,9 @@ const ROUTES = [
   ['put', '/api/plans/{id}/slots', 'Plans', 'setSlots', 'Plan several slots at once',
     'Each entry is a SlotInput with day and meal. All entries are applied in one transaction, in list order, or none is: an error names the failing entry as slots[i]. Answers with the plan view including its warnings. 409 for a cooked slot or a slot with a cook in progress.',
     { params: [PLAN], body: ref('SlotBatch'), response: ref('PlanView') }],
+  ['post', '/api/plans/{id}/slots/move', 'Plans', 'moveSlot', 'Move or swap planned slots',
+    'Moves the slot at from to the day and meal of to. When to holds a planned or skipped slot, the two swap places. Leftover sources and base prep sessions follow the food. 404 when from is empty, 409 when either slot is cooked or has a cook in progress. Answers with the plan view including its warnings.',
+    { params: [PLAN], body: { type: 'object', required: ['from', 'to'], properties: { from: ref('SlotPosition'), to: ref('SlotPosition') } }, response: ref('PlanView') }],
   ['put', '/api/plans/{id}/slots/{day}/{meal}', 'Plans', 'setSlot', 'Plan one slot',
     'A recipe, a portion source, stowage items, or {} to empty the slot. Re-planning a skipped slot is allowed; a cooked slot gives 409.',
     { params: [PLAN, DAY, MEAL], body: ref('SlotInput'), response: ref('Slot') }],

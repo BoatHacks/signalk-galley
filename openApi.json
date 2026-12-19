@@ -1520,6 +1520,72 @@
         "x-signalk-access": "readwrite"
       }
     },
+    "/api/plans/{id}/slots/move": {
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "operationId": "moveSlot",
+        "summary": "Move or swap planned slots",
+        "description": "Moves the slot at from to the day and meal of to. When to holds a planned or skipped slot, the two swap places. Leftover sources and base prep sessions follow the food. 404 when from is empty, 409 when either slot is cooked or has a cook in progress. Answers with the plan view including its warnings.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanView"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "from": {
+                    "$ref": "#/components/schemas/SlotPosition"
+                  },
+                  "to": {
+                    "$ref": "#/components/schemas/SlotPosition"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-signalk-access": "readwrite"
+      }
+    },
     "/api/plans/{id}/slots/{day}/{meal}": {
       "put": {
         "tags": [
@@ -4073,6 +4139,23 @@
         },
         "required": [
           "slots"
+        ]
+      },
+      "SlotPosition": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "description": "0-based plan day",
+            "type": "integer"
+          },
+          "meal": {
+            "description": "meal id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "meal"
         ]
       },
       "Slot": {

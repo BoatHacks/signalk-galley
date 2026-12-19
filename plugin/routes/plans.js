@@ -362,6 +362,36 @@ module.exports = function registerPlanRoutes (router, ctx) {
     res.json(assignSlot(repos, plan, day, mealId, req.body, itemData))
   }))
 
+  // SPEC 6.1: move a planned slot to another day and meal, or swap two.
+  router.post('/api/plans/:id/slots/move', h(async (req, res) => {
+    const repos = ctx.repos()
+    const plan = repos.plans.get(req.params.id)
+    if (!plan) throw new NotFoundError('plan not found')
+    if (!v.isObject(req.body) || !v.isObject(req.body.from) || !v.isObject(req.body.to)) v.fail('from and to must be { day, meal }')
+    const pos = (o, name) => {
+      if (!Number.isInteger(o.day) || o.day < 0 || o.day >= plan.days) v.fail(`${name}.day must be an integer from 0 to ${plan.days - 1}`)
+      if (typeof o.meal !== 'string' || !plan.meals.some(m => m.id === o.meal)) v.fail(`${name}.meal must be a meal id of this plan`)
+      return { day: o.day, mealId: o.meal }
+    }
+    const from = pos(req.body.from, 'from')
+    const to = pos(req.body.to, 'to')
+    if (from.day === to.day && from.mealId === to.mealId) v.fail('from and to are the same slot')
+    runInTransaction(ctx.db(), () => {
+      const a = repos.slots.getAt(plan.id, from.day, from.mealId)
+      if (!a || a.state === 'empty') throw new NotFoundError('the slot to move is empty')
+      const b = repos.slots.getAt(plan.id, to.day, to.mealId)
+      for (const s of [a, b]) {
+        if (s && (s.state === 'cooked' || s.state === 'cooking')) {
+          throw new ConflictError(s.state === 'cooked' ? 'a cooked slot cannot be moved' : 'a slot with a cook in progress cannot be moved; retry the cook')
+        }
+      }
+      repos.slots.swapPositions(a, b, to)
+    })
+    const snapshot = snapshotOr404(plan.id)
+    const stock = await stockFor(snapshot).catch(() => null)
+    res.json(planView(snapshot, stock))
+  }))
+
   // Several slots in one transaction (SPEC 6.1): all are assigned or none.
   // Answers with the plan view, so the caller sees the conflicts at once.
   router.put('/api/plans/:id/slots', h(async (req, res) => {
