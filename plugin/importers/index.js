@@ -145,13 +145,14 @@ function insertIngredient (db, ing) {
   const units = ['g', 'ml', 'pc']
   const storage = ['ambient', 'chilled', 'frozen']
   db.prepare(`INSERT INTO ingredients
-    (id, name, category, untracked, base_unit, storage_class, opened_shelf_life_days, opened_storage_class)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(
+    (id, name, category, untracked, base_unit, storage_class, opened_shelf_life_days, opened_storage_class, piece_weight)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
     String(ing.id), String(ing.name || ing.id), typeof ing.category === 'string' ? ing.category : 'other',
     ing.untracked ? 1 : 0, units.includes(ing.baseUnit) ? ing.baseUnit : 'g',
     storage.includes(ing.storageClass) ? ing.storageClass : 'ambient',
     Number.isInteger(ing.openedShelfLifeDays) && ing.openedShelfLifeDays >= 0 ? ing.openedShelfLifeDays : null,
-    storage.includes(ing.openedStorageClass) ? ing.openedStorageClass : null
+    storage.includes(ing.openedStorageClass) ? ing.openedStorageClass : null,
+    typeof ing.pieceWeight === 'number' && ing.pieceWeight > 0 ? ing.pieceWeight : null
   )
   const ins = (table, col, values) => {
     for (const v of Array.isArray(values) ? values : []) {

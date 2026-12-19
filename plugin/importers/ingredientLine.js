@@ -34,6 +34,8 @@ const DESCRIPTORS = ['chopped', 'diced', 'minced', 'sliced', 'grated', 'crushed'
   'large', 'small', 'medium', 'finely', 'roughly', 'whole', 'peeled', 'of', 'a', 'an', 'the',
   'about', 'some', 'cooked', 'raw', 'frozen', 'drained', 'rinsed', 'optional']
 
+const WATER = ['water', 'wasser', 'hot water', 'cold water', 'warm water', 'heißes wasser', 'kaltes wasser', 'warmes wasser', 'lauwarmes wasser']
+
 function parseNumber (s) {
   let total = 0
   let found = false
@@ -177,10 +179,18 @@ function parseIngredientLine (text, index) {
   if (amount === null) return { unresolved: raw, reason: `no amount for ${ing.name}` }
   if (unit === null) {
     if (ing.baseUnit === 'pc') return { ingredientId: ing.id, amount, note: raw }
+    if (ing.pieceWeight) return { ingredientId: ing.id, amount: Math.round(amount * ing.pieceWeight * 100) / 100, note: raw }
     return { unresolved: raw, reason: `no unit for ${ing.name} (${ing.baseUnit})` }
   }
   if (VAGUE_UNITS.includes(unit)) return { unresolved: raw, reason: `"${unit}" has no fixed size` }
   const [base, factor] = UNITS[unit]
+  if (base === 'pc' && ing.baseUnit !== 'pc' && ing.pieceWeight) {
+    return { ingredientId: ing.id, amount: Math.round(amount * factor * ing.pieceWeight * 100) / 100, note: raw }
+  }
+  // A mass for a liquid counted in ml ("150 g Kochsahne") is taken as 1 g = 1 ml.
+  if (base === 'g' && ing.baseUnit === 'ml') {
+    return { ingredientId: ing.id, amount: Math.round(amount * factor * 100) / 100, note: raw }
+  }
   if (base !== ing.baseUnit) return { unresolved: raw, reason: `${unit} does not convert to ${ing.baseUnit} for ${ing.name}` }
   return { ingredientId: ing.id, amount: Math.round(amount * factor * 100) / 100, note: raw }
 }
@@ -191,6 +201,8 @@ function resolveLines (texts, ingredients) {
   const lines = []
   const unresolvedLines = []
   for (const t of texts) {
+    // Plain water ("400 ml Wasser") is not stock; the step text covers it.
+    if (WATER.includes(normalizeName(splitLine(String(t || '')).rest))) continue
     const r = parseIngredientLine(t, index)
     if (r.unresolved !== undefined) {
       if (r.unresolved) unresolvedLines.push(r.unresolved)

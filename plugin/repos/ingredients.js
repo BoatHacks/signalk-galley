@@ -41,6 +41,7 @@ function createIngredientsRepo (db) {
       storageClass: row.storage_class,
       openedShelfLifeDays: row.opened_shelf_life_days,
       openedStorageClass: row.opened_storage_class,
+      pieceWeight: row.piece_weight,
       basePrep: basePrepFromRow(row)
     }
     for (const [table, column, key] of children) o[key] = childValues(table, column, row.id)
@@ -70,11 +71,11 @@ function createIngredientsRepo (db) {
     runInTransaction(db, () => {
       db.prepare(`INSERT INTO ingredients
         (id, name, category, untracked, base_unit, storage_class, opened_shelf_life_days, opened_storage_class,
-         base_prep_label, base_prep_ref_amount, base_prep_active_minutes, base_prep_cook_minutes, base_prep_chilled_days, base_prep_frozen_days)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+         base_prep_label, base_prep_ref_amount, base_prep_active_minutes, base_prep_cook_minutes, base_prep_chilled_days, base_prep_frozen_days, piece_weight)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
         id, data.name, data.category || 'other', bool(data.untracked), data.baseUnit,
         data.storageClass || 'ambient', numOrNull(data.openedShelfLifeDays), strOrNull(data.openedStorageClass),
-        ...basePrepValues(data.basePrep)
+        ...basePrepValues(data.basePrep), numOrNull(data.pieceWeight)
       )
       writeChildren(id, data)
     })
@@ -89,10 +90,10 @@ function createIngredientsRepo (db) {
       db.prepare(`UPDATE ingredients SET name = ?, category = ?, untracked = ?, base_unit = ?,
         storage_class = ?, opened_shelf_life_days = ?, opened_storage_class = ?,
         base_prep_label = ?, base_prep_ref_amount = ?, base_prep_active_minutes = ?, base_prep_cook_minutes = ?,
-        base_prep_chilled_days = ?, base_prep_frozen_days = ?, updated_at = datetime('now')
+        base_prep_chilled_days = ?, base_prep_frozen_days = ?, piece_weight = ?, updated_at = datetime('now')
         WHERE id = ?`).run(
         merged.name, merged.category, bool(merged.untracked), merged.baseUnit, merged.storageClass,
-        numOrNull(merged.openedShelfLifeDays), strOrNull(merged.openedStorageClass), ...basePrepValues(merged.basePrep), id
+        numOrNull(merged.openedShelfLifeDays), strOrNull(merged.openedStorageClass), ...basePrepValues(merged.basePrep), numOrNull(merged.pieceWeight), id
       )
       writeChildren(id, data)
     })

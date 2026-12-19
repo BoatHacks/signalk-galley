@@ -22,7 +22,12 @@ function seedBundledData (db, data) {
   const inserted = { ingredients: 0, recipes: 0 }
   runInTransaction(db, () => {
     for (const ing of ingredients) {
-      if (db.prepare('SELECT 1 FROM ingredients WHERE id = ?').get(ing.id)) continue
+      if (db.prepare('SELECT 1 FROM ingredients WHERE id = ?').get(ing.id)) {
+        // Bundled aliases and piece weights added by a later release reach installed ingredients.
+        for (const a of ing.aliases || []) db.prepare('INSERT OR IGNORE INTO ingredient_aliases (ingredient_id, alias) VALUES (?, ?)').run(ing.id, a)
+        if (ing.pieceWeight != null) db.prepare('UPDATE ingredients SET piece_weight = ? WHERE id = ? AND piece_weight IS NULL').run(ing.pieceWeight, ing.id)
+        continue
+      }
       insertIngredient(db, ing)
       inserted.ingredients++
     }
@@ -40,11 +45,11 @@ function seedBundledData (db, data) {
   function insertIngredient (db, ing) {
     db.prepare(`INSERT INTO ingredients
       (id, name, category, untracked, base_unit, storage_class, opened_shelf_life_days, opened_storage_class,
-       base_prep_label, base_prep_ref_amount, base_prep_active_minutes, base_prep_cook_minutes, base_prep_chilled_days, base_prep_frozen_days)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+       base_prep_label, base_prep_ref_amount, base_prep_active_minutes, base_prep_cook_minutes, base_prep_chilled_days, base_prep_frozen_days, piece_weight)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
       ing.id, ing.name, ing.category, ing.untracked ? 1 : 0, ing.baseUnit, ing.storageClass,
       ing.openedShelfLifeDays == null ? null : ing.openedShelfLifeDays, ing.openedStorageClass || null,
-      ...basePrepValues(ing.basePrep)
+      ...basePrepValues(ing.basePrep), ing.pieceWeight == null ? null : ing.pieceWeight
     )
     for (const a of ing.aliases || []) db.prepare('INSERT OR IGNORE INTO ingredient_aliases (ingredient_id, alias) VALUES (?, ?)').run(ing.id, a)
     for (const a of ing.allergens || []) db.prepare('INSERT OR IGNORE INTO ingredient_allergens (ingredient_id, allergen) VALUES (?, ?)').run(ing.id, a)

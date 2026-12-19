@@ -21,7 +21,12 @@
         "frozenShelfLifeDays": null
       },
       "aliases": [
-        "reis"
+        "reis",
+        "jasminreis",
+        "basmatireis",
+        "jasmine rice",
+        "basmati rice",
+        "wildreis"
       ]
     },
     {
@@ -42,7 +47,10 @@
         "penne",
         "spaghetti",
         "nudeln",
-        "makkaroni"
+        "makkaroni",
+        "fettuccine",
+        "tagliatelle",
+        "linguine"
       ],
       "basePrep": {
         "label": "cooked",
@@ -367,7 +375,9 @@
       "aliases": [
         "weizentortilla",
         "tortilla",
-        "wrap"
+        "wrap",
+        "tortilla-wraps",
+        "tortilla wraps"
       ]
     },
     {
@@ -430,7 +440,8 @@
         "karotte",
         "möhre",
         "mohrrübe"
-      ]
+      ],
+      "pieceWeight": 80
     },
     {
       "offId": "en:celery",
@@ -444,7 +455,8 @@
       "aliases": [
         "sellerie",
         "staudensellerie"
-      ]
+      ],
+      "pieceWeight": 60
     },
     {
       "offId": "en:potato",
@@ -463,7 +475,8 @@
       "aliases": [
         "kartoffel",
         "kartoffeln"
-      ]
+      ],
+      "pieceWeight": 120
     },
     {
       "offId": "en:cucumber",
@@ -483,8 +496,12 @@
       "storageClass": "ambient",
       "aliases": [
         "tomate",
-        "tomaten"
-      ]
+        "tomaten",
+        "kirschtomaten",
+        "kirschtomate",
+        "cherry tomatoes"
+      ],
+      "pieceWeight": 120
     },
     {
       "offId": "en:lemon",
@@ -807,6 +824,370 @@
       ],
       "aliases": [
         "senf"
+      ]
+    },
+    {
+      "offId": "en:chicken-breast",
+      "name": "chicken breast",
+      "category": "meat and fish",
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "foodClasses": [
+        "poultry"
+      ],
+      "aliases": [
+        "hähnchenbrust",
+        "hähnchenbrustfilet",
+        "hähncheninnenfilet",
+        "hähncheninnenfilets",
+        "hühnerbrust",
+        "chicken breast fillet"
+      ]
+    },
+    {
+      "offId": "en:pork-fillet",
+      "name": "pork tenderloin",
+      "category": "meat and fish",
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "foodClasses": [
+        "pork"
+      ],
+      "aliases": [
+        "pork fillet",
+        "schweinefilet",
+        "schweinemedaillons"
+      ]
+    },
+    {
+      "offId": "en:minced-beef",
+      "name": "mixed minced meat",
+      "category": "meat and fish",
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "foodClasses": [
+        "meat",
+        "pork"
+      ],
+      "aliases": [
+        "minced meat",
+        "ground meat",
+        "hackfleisch",
+        "gemischtes hackfleisch",
+        "minced beef",
+        "ground beef",
+        "rinderhack"
+      ]
+    },
+    {
+      "offId": "en:salmon",
+      "name": "salmon",
+      "category": "meat and fish",
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "foodClasses": [
+        "fish"
+      ],
+      "aliases": [
+        "lachs",
+        "lachsfilet",
+        "salmon fillet"
+      ],
+      "expectAllergens": [
+        "fish"
+      ]
+    },
+    {
+      "offId": "en:cream",
+      "name": "cream",
+      "category": "dairy",
+      "baseUnit": "ml",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": 3,
+      "openedStorageClass": "chilled",
+      "foodClasses": [
+        "dairy"
+      ],
+      "aliases": [
+        "sahne",
+        "kochsahne",
+        "schlagsahne",
+        "kochcreme"
+      ],
+      "expectAllergens": [
+        "milk"
+      ]
+    },
+    {
+      "offId": "en:sour-cream",
+      "name": "sour cream",
+      "category": "dairy",
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": 5,
+      "openedStorageClass": "chilled",
+      "foodClasses": [
+        "dairy"
+      ],
+      "aliases": [
+        "soured cream",
+        "schmand",
+        "saure sahne",
+        "crème fraîche",
+        "creme fraiche"
+      ],
+      "expectAllergens": [
+        "milk"
+      ]
+    },
+    {
+      "offId": "en:chicken-broth",
+      "name": "chicken broth",
+      "category": "canned and jarred",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "foodClasses": [
+        "poultry"
+      ],
+      "aliases": [
+        "chicken stock",
+        "hühnerbrühe",
+        "hühnerbrühe",
+        "hühnerfond"
+      ]
+    },
+    {
+      "offId": "en:corn-starch",
+      "name": "corn starch",
+      "category": "dry goods",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "cornstarch",
+        "maisstärke",
+        "speisestärke"
+      ]
+    },
+    {
+      "offId": "en:leek",
+      "name": "leek",
+      "category": "fresh produce",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "pieceWeight": 200,
+      "aliases": [
+        "porree",
+        "lauch"
+      ]
+    },
+    {
+      "offId": "en:courgette",
+      "name": "zucchini",
+      "category": "fresh produce",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "pieceWeight": 200,
+      "aliases": [
+        "courgette",
+        "zucchini"
+      ]
+    },
+    {
+      "offId": "en:sweet-potato",
+      "name": "sweet potato",
+      "category": "fresh produce",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "pieceWeight": 300,
+      "aliases": [
+        "sweet potatoes",
+        "süßkartoffel",
+        "süßkartoffeln"
+      ]
+    },
+    {
+      "offId": "en:mushroom",
+      "name": "mushrooms",
+      "category": "fresh produce",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "champignons",
+        "pilze",
+        "champignon"
+      ]
+    },
+    {
+      "offId": "en:spinach",
+      "name": "spinach",
+      "category": "fresh produce",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "spinat",
+        "babyspinat",
+        "baby spinach"
+      ]
+    },
+    {
+      "offId": "en:broccoli",
+      "name": "broccoli",
+      "category": "fresh produce",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "brokkoli",
+        "brokkolini"
+      ]
+    },
+    {
+      "offId": "en:asparagus",
+      "name": "asparagus",
+      "category": "fresh produce",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "spargel",
+        "grüner spargel"
+      ]
+    },
+    {
+      "offId": "en:green-bean",
+      "name": "green beans",
+      "category": "fresh produce",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "french beans",
+        "grüne bohnen",
+        "prinzessbohnen",
+        "buschbohnen",
+        "bohnen"
+      ]
+    },
+    {
+      "offId": "en:avocado",
+      "name": "avocado",
+      "category": "fresh produce",
+      "baseUnit": "pc",
+      "storageClass": "ambient",
+      "aliases": [
+        "avocados"
+      ]
+    },
+    {
+      "offId": "en:chili-pepper",
+      "name": "chili pepper",
+      "category": "fresh produce",
+      "baseUnit": "pc",
+      "storageClass": "ambient",
+      "aliases": [
+        "chilli",
+        "chile",
+        "chilischote",
+        "rote chilischote",
+        "chili"
+      ]
+    },
+    {
+      "offId": "en:parsley",
+      "name": "parsley",
+      "category": "fresh produce",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "petersilie",
+        "petersilie glatt"
+      ]
+    },
+    {
+      "offId": "en:basil",
+      "name": "basil",
+      "category": "fresh produce",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "basilikum"
+      ]
+    },
+    {
+      "offId": "en:peanut",
+      "name": "peanuts",
+      "category": "dry goods",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "peanut",
+        "erdnüsse",
+        "erdnuss"
+      ],
+      "expectAllergens": [
+        "peanuts"
+      ]
+    },
+    {
+      "offId": "en:almond",
+      "name": "almonds",
+      "category": "dry goods",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "almond",
+        "mandeln",
+        "mandel"
+      ],
+      "expectAllergens": [
+        "nuts"
+      ]
+    },
+    {
+      "offId": "en:pine-nuts",
+      "name": "pine nuts",
+      "category": "dry goods",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "pinienkerne"
+      ],
+      "extraAllergens": [
+        "nuts"
+      ]
+    },
+    {
+      "offId": "en:sesame",
+      "name": "sesame seeds",
+      "category": "dry goods",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "sesame",
+        "sesam"
+      ],
+      "expectAllergens": [
+        "sesame"
+      ]
+    },
+    {
+      "offId": "en:pumpkin-seed",
+      "name": "pumpkin seeds",
+      "category": "dry goods",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "pumpkin seed",
+        "pepitas",
+        "kürbiskerne"
+      ]
+    },
+    {
+      "offId": "en:sunflower-seed",
+      "name": "sunflower seeds",
+      "category": "dry goods",
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "aliases": [
+        "sunflower seed",
+        "sonnenblumenkerne"
       ]
     }
   ]

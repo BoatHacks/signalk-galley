@@ -33,13 +33,14 @@ function ingredientBody (body, config, creating) {
   v.str(body, 'storageClass', { oneOf: STORAGE_CLASSES })
   v.num(body, 'openedShelfLifeDays', { integer: true, min: 0 })
   v.str(body, 'openedStorageClass', { oneOf: STORAGE_CLASSES })
+  v.num(body, 'pieceWeight', { min: 0 })
   v.strList(body, 'aliases')
   v.strList(body, 'allergens', { oneOf: config.allergens })
   v.strList(body, 'foodClasses', { oneOf: FOOD_CLASSES })
   basePrepBody(body.basePrep)
   const out = {}
   for (const k of ['name', 'baseUnit', 'category', 'untracked', 'storageClass', 'openedShelfLifeDays',
-    'openedStorageClass', 'aliases', 'allergens', 'foodClasses', 'basePrep']) {
+    'openedStorageClass', 'pieceWeight', 'aliases', 'allergens', 'foodClasses', 'basePrep']) {
     if (body[k] !== undefined) out[k] = body[k]
   }
   if (out.name) out.name = out.name.trim()

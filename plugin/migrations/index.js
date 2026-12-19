@@ -5,5 +5,6 @@ module.exports = [
   require('./002-crew-dislikes'),
   require('./003-base-prep'),
   require('./004-slot-items'),
-  require('./005-cook-now')
+  require('./005-cook-now'),
+  require('./006-piece-weight')
 ]

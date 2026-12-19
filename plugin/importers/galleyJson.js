@@ -24,6 +24,7 @@ function exportData (recipes, ingredients) {
       storageClass: i.storageClass,
       openedShelfLifeDays: i.openedShelfLifeDays,
       openedStorageClass: i.openedStorageClass,
+      pieceWeight: i.pieceWeight,
       allergens: i.allergens,
       foodClasses: i.foodClasses
     })),

@@ -122,7 +122,8 @@ function build (entries, source, warn) {
       allergens,
       foodClasses: classes.slice().sort(),
       off: { vegan: vegan || null, vegetarian: vegetarian || null },
-      ...(s.basePrep ? { basePrep: s.basePrep } : {})
+      ...(s.basePrep ? { basePrep: s.basePrep } : {}),
+      ...(s.pieceWeight ? { pieceWeight: s.pieceWeight } : {})
     })
   }
   return out

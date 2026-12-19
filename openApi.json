@@ -3248,6 +3248,11 @@
               "frozen"
             ]
           },
+          "pieceWeight": {
+            "description": "g or ml of one piece (SPEC 2.23), so \"2 Stück\" converts to the base unit; null for none",
+            "nullable": true,
+            "type": "number"
+          },
           "aliases": {
             "type": "array",
             "items": {
@@ -5442,6 +5447,11 @@
               "frozen"
             ]
           },
+          "pieceWeight": {
+            "description": "g or ml of one piece (SPEC 2.23), so \"2 Stück\" converts to the base unit; null for none",
+            "nullable": true,
+            "type": "number"
+          },
           "aliases": {
             "type": "array",
             "items": {
@@ -5557,6 +5567,11 @@
               "chilled",
               "frozen"
             ]
+          },
+          "pieceWeight": {
+            "description": "g or ml of one piece (SPEC 2.23), so \"2 Stück\" converts to the base unit; null for none",
+            "nullable": true,
+            "type": "number"
           },
           "aliases": {
             "type": "array",

@@ -85,6 +85,7 @@ const ingredientProps = {
   storageClass: en(STORAGE_CLASSES),
   openedShelfLifeDays: d('days an opened pack keeps', nul(I)),
   openedStorageClass: nul(en(STORAGE_CLASSES)),
+  pieceWeight: d('g or ml of one piece (SPEC 2.23), so "2 Stück" converts to the base unit; null for none', nul(N)),
   aliases: SA,
   allergens: d('from the configured allergen list', SA),
   foodClasses: arr(en(FOOD_CLASSES)),

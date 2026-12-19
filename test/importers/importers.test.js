@@ -180,3 +180,13 @@ test('German lines, units and HelloFresh step markup', () => {
   const r = parseHtml('<script type="application/ld+json">' + JSON.stringify(ld) + '</script>', 'https://example.org/r')
   assert.strictEqual(r.steps, '2 EL Butter erhitzen.')
 })
+
+test('piece weight converts pieces to the base unit; plain water is dropped', () => {
+  const { resolveLines } = require('../../plugin/importers/ingredientLine')
+  assert.deepStrictEqual(parseIngredientLine('2 Stück Karotte', index), { ingredientId: 'off:en:carrot', amount: 160, note: '2 Stück Karotte' })
+  assert.strictEqual(parseIngredientLine('3 carrots', index).amount, 240)
+  assert.strictEqual(parseIngredientLine('1 Stück Porree', index).amount, 200)
+  const r = resolveLines(['400 ml Wasser', '250 g Hähnchenbrustfilet', '150 g Kochsahne leicht'], catalog)
+  assert.deepStrictEqual(r.unresolvedLines, [])
+  assert.deepStrictEqual(r.lines.map(l => l.ingredientId), ['off:en:chicken-breast', 'off:en:cream'])
+})

@@ -78,6 +78,7 @@ function IngredientDetail ({ ingredient }) {
           <tr><td>storage</td><td>${i.storageClass}</td></tr>
           <tr><td>tracked</td><td>${i.untracked ? 'no' : 'yes'}</td></tr>
           <tr><td>opened keeps</td><td>${i.openedShelfLifeDays === null ? '-' : i.openedShelfLifeDays + ' d ' + (i.openedStorageClass || '')}</td></tr>
+          <tr><td>one piece</td><td>${i.pieceWeight ? i.pieceWeight + ' ' + i.baseUnit : '-'}</td></tr>
           <tr><td>base prep</td><td>${i.basePrep ? basePrepSummary(i) : '-'}</td></tr>
           <tr><td>allergens</td><td>${i.allergens.join(', ') || '-'}</td></tr>
           <tr><td>food classes</td><td>${i.foodClasses.join(', ') || '-'}</td></tr>
@@ -190,7 +191,7 @@ const numText = v => (v === null || v === undefined ? '' : String(v))
 
 function IngredientForm ({ ingredient, onDone }) {
   const cfg = config.value || { categories: [], allergens: [], foodClasses: [] }
-  const i = ingredient || { name: '', baseUnit: 'g', category: 'other', untracked: false, storageClass: 'ambient', openedShelfLifeDays: null, openedStorageClass: null, aliases: [], allergens: [], foodClasses: [] }
+  const i = ingredient || { name: '', baseUnit: 'g', category: 'other', untracked: false, storageClass: 'ambient', openedShelfLifeDays: null, openedStorageClass: null, pieceWeight: null, aliases: [], allergens: [], foodClasses: [] }
   const [f, setF] = useState({
     name: i.name,
     baseUnit: i.baseUnit,
@@ -199,6 +200,7 @@ function IngredientForm ({ ingredient, onDone }) {
     storageClass: i.storageClass,
     openedShelfLifeDays: i.openedShelfLifeDays === null ? '' : String(i.openedShelfLifeDays),
     openedStorageClass: i.openedStorageClass || '',
+    pieceWeight: numText(i.pieceWeight),
     aliases: i.aliases.join(', '),
     allergens: i.allergens,
     foodClasses: i.foodClasses,
@@ -213,8 +215,10 @@ function IngredientForm ({ ingredient, onDone }) {
   async function save (e) {
     e.preventDefault()
     const days = parseInteger(f.openedShelfLifeDays)
+    const pieceWeight = parseDecimal(f.pieceWeight)
     if (!f.name.trim()) return reportError('Name is required')
     if (Number.isNaN(days)) return reportError('Opened shelf life must be a whole number of days')
+    if (Number.isNaN(pieceWeight) || (pieceWeight !== null && pieceWeight <= 0)) return reportError('Piece weight must be a positive number')
     let basePrep = null
     if (f.bpLabel.trim()) {
       const ref = parseDecimal(f.bpRef)
@@ -230,6 +234,7 @@ function IngredientForm ({ ingredient, onDone }) {
       storageClass: f.storageClass,
       openedShelfLifeDays: days,
       openedStorageClass: f.openedStorageClass || null,
+      pieceWeight: f.baseUnit === 'pc' ? null : pieceWeight,
       aliases: f.aliases.split(',').map(a => a.trim()).filter(Boolean),
       allergens: f.allergens,
       foodClasses: f.foodClasses,
@@ -253,6 +258,7 @@ function IngredientForm ({ ingredient, onDone }) {
         <${Field} label="Storage"><${Select} value=${f.storageClass} onChange=${v => set('storageClass', v)} options=${STORAGE} /><//>
         <${Field} label="Opened keeps, days"><${TextInput} value=${f.openedShelfLifeDays} onInput=${v => set('openedShelfLifeDays', v)} inputmode="numeric" /><//>
         <${Field} label="Opened storage"><${Select} value=${f.openedStorageClass} onChange=${v => set('openedStorageClass', v)} options=${STORAGE} empty="-" /><//>
+        ${f.baseUnit === 'pc' ? null : html`<${Field} label=${'One piece, ' + f.baseUnit} hint="turns '2 pieces' in an imported recipe into this unit"><${TextInput} value=${f.pieceWeight} onInput=${v => set('pieceWeight', v)} inputmode="decimal" /><//>`}
       </div>
       <${Field} label="Tracked in stock" hint="untracked: salt, water and the like; only checked for presence"><${Toggle} value=${!f.untracked} onChange=${v => set('untracked', !v)} labels=${['TRACKED', 'UNTRACKED']} /><//>
       <${Field} label="Aliases, comma separated"><${TextInput} value=${f.aliases} onInput=${v => set('aliases', v)} /><//>

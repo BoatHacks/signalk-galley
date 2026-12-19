@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Piece weight on ingredients (SPEC 2.23): "2 Stück Karotte" and "2 carrots" convert to grams on import. Editable on the ingredient, bundled for carrot, celery, potato and tomato. Plain water lines are dropped on import.
+- 26 more bundled ingredients (chicken breast, leek, cream, sour cream, salmon, zucchini, mushrooms, nuts and seeds and others) with German names.
 - Recipe import understands German ingredient lines: German aliases on the bundled ingredients and German units. Steps from hellofresh.de lose the bracketed amounts for other serving counts and the `\*` marks.
 - Day editor: apply the changed crew and passage flag to this day only, the next N days, or all following days. `PUT /api/plans/:id` accepts `through` in a `dayInfo` entry.
 
