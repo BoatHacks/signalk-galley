@@ -76,6 +76,21 @@ test('slots: validation, skip, re-plan after skip (SPEC 3.2), and day info', asy
   assert.strictEqual(r.status, 400)
 })
 
+test('dayInfo through applies the given values to the following days', async (t) => {
+  const s = await server(t)
+  const a = (await s.post('/crew', { name: 'A' })).body
+  await s.post('/crew', { name: 'B' })
+  const plan = (await s.post('/plans', { name: 'W', startDate: '2026-06-01', days: 5 })).body
+  let r = await s.put('/plans/' + plan.id, { dayInfo: { 1: { passage: true, through: 3 } } })
+  assert.deepStrictEqual(r.body.dayInfo[0].passage, false)
+  assert.deepStrictEqual([1, 2, 3, 4].map(d => r.body.dayInfo[d].passage), [true, true, true, false])
+  r = await s.put('/plans/' + plan.id, { dayInfo: { 2: { crew: [a.id], through: 99 } } })
+  assert.deepStrictEqual([1, 2, 3, 4].map(d => r.body.dayInfo[d].crew.length), [2, 1, 1, 1])
+  assert.strictEqual(r.body.dayInfo[3].passage, true)
+  r = await s.put('/plans/' + plan.id, { dayInfo: { 2: { passage: true, through: 1 } } })
+  assert.strictEqual(r.status, 400)
+})
+
 test('requirements and shopping list without stowage-mgmt list full amounts; conflicts come with the plan', async (t) => {
   const s = await server(t)
   const { plan, meal } = await crewAndPlan(s)

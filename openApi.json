@@ -3707,6 +3707,10 @@
                 "passage": {
                   "description": "a passage day (prep offer, SPEC 2.17)",
                   "type": "boolean"
+                },
+                "through": {
+                  "description": "on PUT: also apply crew and passage to every day up to and including this one; days past the plan end are ignored",
+                  "type": "integer"
                 }
               }
             }
@@ -3855,6 +3859,10 @@
                 "passage": {
                   "description": "a passage day (prep offer, SPEC 2.17)",
                   "type": "boolean"
+                },
+                "through": {
+                  "description": "on PUT: also apply crew and passage to every day up to and including this one; days past the plan end are ignored",
+                  "type": "integer"
                 }
               }
             }

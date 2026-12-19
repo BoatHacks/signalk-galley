@@ -64,6 +64,9 @@ module.exports = function registerPlanRoutes (router, ctx) {
       for (const [day, info] of Object.entries(body.dayInfo)) {
         v.intParam(day, 'dayInfo day')
         if (!v.isObject(info)) v.fail(`dayInfo.${day} must be an object`)
+        if (info.through !== undefined && (!Number.isInteger(info.through) || info.through < Number(day))) {
+          v.fail(`dayInfo.${day}.through must be an integer day at or after ${day}`)
+        }
         v.strList(info, 'crew')
         v.bool(info, 'passage')
       }
@@ -143,7 +146,9 @@ module.exports = function registerPlanRoutes (router, ctx) {
     for (const [day, info] of Object.entries(body.dayInfo || {})) {
       const d = Number(day)
       if (d < 0 || d >= plan.days) v.fail(`dayInfo day ${d} is outside the plan`)
-      repos.plans.setDay(plan.id, d, info)
+      // through: the same crew and passage values also go to the days after d, up to and including through
+      const last = Math.min(info.through === undefined ? d : info.through, plan.days - 1)
+      for (let t = d; t <= last; t++) repos.plans.setDay(plan.id, t, info)
     }
     plan = repos.plans.get(plan.id)
     res.json(plan)

@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- Day editor: apply the changed crew and passage flag to this day only, the next N days, or all following days. `PUT /api/plans/:id` accepts `through` in a `dayInfo` entry.
+
 ### Changed
 
 - Recipe search matches ingredient names and aliases as well as the recipe name, tags and unresolved lines: "spr" finds recipes with spring onions or bamboo sprouts. `GET /api/recipes?q=` matches the recipe name or an ingredient name or alias.

@@ -809,9 +809,21 @@ function DayEditor ({ view, day, onClose }) {
   const info = plan.dayInfo[day] || { crew: [], passage: false }
   const [onBoard, setOnBoard] = useState(info.crew)
   const [passage, setPassage] = useState(info.passage)
+  const [range, setRange] = useState('this')
+  const [count, setCount] = useState('1')
+  const left = plan.days - 1 - day
   async function save () {
     const body = { dayInfo: {} }
-    body.dayInfo[day] = { crew: onBoard, passage }
+    const entry = { crew: onBoard, passage }
+    if (range !== 'this' && left > 0) {
+      // Following days only get what was changed here, so their other setting stays.
+      const sameCrew = onBoard.length === info.crew.length && onBoard.every(c => info.crew.indexOf(c) >= 0)
+      const next = range === 'all' ? left : Math.min(left, parseInteger(count) || 1)
+      if (sameCrew) delete entry.crew
+      if (passage === info.passage) delete entry.passage
+      entry.through = day + next
+    }
+    body.dayInfo[day] = entry
     await act(() => api.put('/plans/' + enc(plan.id), body), 'Day saved')
   }
   const date = addDays(plan.startDate, day)
@@ -824,6 +836,9 @@ function DayEditor ({ view, day, onClose }) {
         onClick=${() => setOnBoard(on ? onBoard.filter(x => x !== c.id) : onBoard.concat([c.id]))}>${c.name}</button>`
     })}</div>` : html`<${Empty}>No crew yet. Add them in the Crew tab.<//>`}
     <${Field} label="Passage day"><${Toggle} value=${passage} onChange=${setPassage} labels=${['PASSAGE', 'HARBOUR']} /><//>
+    ${left > 0 ? html`<${Field} label="Apply to"><${Choice} value=${range} onChange=${setRange}
+      options=${[{ value: 'this', label: 'THIS DAY' }, { value: 'next', label: 'NEXT DAYS' }, { value: 'all', label: 'ALL FOLLOWING' }]} /><//>
+    ${range === 'next' ? html`<${Field} label=${'Number of following days (at most ' + left + ')'}><${TextInput} value=${count} onInput=${setCount} inputmode="numeric" /><//>` : null}` : null}
     <div class="row"><${WriteBtn} theme="green" onClick=${save}>Save<//></div>
   <//>`
 }

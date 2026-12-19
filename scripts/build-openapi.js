@@ -136,7 +136,7 @@ const crewProps = {
 }
 
 const mealProps = { id: d('on PUT: keep an existing meal by its id; meals without an id are added, meals left out are deleted with their slots', S), name: S, time: d('HH:MM', nul(S)) }
-const dayInfoEntry = obj({ crew: d('crew member ids on board that day', SA), passage: d('a passage day (prep offer, SPEC 2.17)', B) })
+const dayInfoEntry = obj({ crew: d('crew member ids on board that day', SA), passage: d('a passage day (prep offer, SPEC 2.17)', B), through: d('on PUT: also apply crew and passage to every day up to and including this one; days past the plan end are ignored', I) })
 const dayInfo = Object.assign(obj({}), { description: 'keyed by 0-based day', additionalProperties: dayInfoEntry })
 
 const planProps = {
