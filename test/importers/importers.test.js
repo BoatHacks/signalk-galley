@@ -190,3 +190,19 @@ test('piece weight converts pieces to the base unit; plain water is dropped', ()
   assert.deepStrictEqual(r.unresolvedLines, [])
   assert.deepStrictEqual(r.lines.map(l => l.ingredientId), ['off:en:chicken-breast', 'off:en:cream'])
 })
+
+test('a captured HelloFresh page: every ingredient row and step on the page is imported', () => {
+  const { resolveLines } = require('../../plugin/importers/ingredientLine')
+  const fx = require('../fixtures/hellofresh-capture.json')
+  const r = parseHtml('<script type="application/ld+json">' + JSON.stringify(fx.jsonLd) + '</script>', fx.source)
+  assert.deepStrictEqual(r.ingredientTexts, fx.pageIngredients.map(([a, b]) => a + ' ' + b))
+  // the page prints "[3 EL | 4 EL]" for other serving counts and "*" for items not in the box
+  const norm = x => x.replace(/\s+/g, ' ').trim()
+  assert.deepStrictEqual(r.steps.split('\n').map(norm),
+    fx.pageSteps.map(x => norm(x.replace(/\s*\[[^\]|]*\|[^\]]*\]/g, '').replace(/\*/g, ''))))
+  assert.strictEqual(r.yield, 2)
+  assert.strictEqual(r.cookMinutes, 30)
+  const res = resolveLines(r.ingredientTexts, catalog)
+  assert.deepStrictEqual(res.unresolvedLines, ['2 Esslöffel Butter'])
+  assert.strictEqual(res.lines.length, 11)
+})
