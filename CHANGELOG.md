@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- Shopping tab, "all needed" view: each row shows an icon per state (check for enough, warning triangle for short, question mark for stock unknown) instead of a coloured square, with a legend above the panels. Enough is teal instead of green, so the states can be told apart with red/green colour vision deficiency and on a black-and-white printout.
+
 ### Added
 
 - Crew members have a list of disliked ingredients (`dislikes`). Plan slots whose recipe contains one get a `dislike` note, which does not colour the slot as a conflict.

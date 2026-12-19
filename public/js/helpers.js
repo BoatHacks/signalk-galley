@@ -112,9 +112,18 @@ export function ageText (ms) {
 
 // Theme class for a requirements line: green when fully covered, orange on a
 // shortfall, grey when stock is unknown or the ingredient is untracked.
-export function requirementTheme (line, stockKnown) {
-  if (!stockKnown || line.untracked || line.required === null || line.required === undefined) return 'offline'
-  return line.shortfall > 0 ? 'orange' : 'green'
+// State of a requirements row: theme class, icon and label. Enough is teal,
+// not green, and each state has its own icon shape, so the states stay apart
+// with red/green colour vision deficiency and in black-and-white print.
+const REQUIREMENT_STATES = {
+  enough: { theme: 'teal', icon: 'bi-check-square-fill', label: 'enough on hand' },
+  short: { theme: 'orange', icon: 'bi-exclamation-triangle-fill', label: 'short' },
+  unknown: { theme: 'offline', icon: 'bi-question-square', label: 'stock unknown' }
+}
+
+export function requirementState (line, stockKnown) {
+  if (!stockKnown || line.untracked || line.required === null || line.required === undefined) return REQUIREMENT_STATES.unknown
+  return line.shortfall > 0 ? REQUIREMENT_STATES.short : REQUIREMENT_STATES.enough
 }
 
 // Theme class for a plan slot. 'cooking' is a cook that failed part-way and

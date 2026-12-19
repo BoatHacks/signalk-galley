@@ -63,10 +63,14 @@ test('hash routes round-trip', async () => {
 
 test('state colours: unknown stock is grey, never green', async () => {
   const h = await load()
-  assert.strictEqual(h.requirementTheme({ required: 100, shortfall: 0 }, true), 'green')
-  assert.strictEqual(h.requirementTheme({ required: 100, shortfall: 5 }, true), 'orange')
-  assert.strictEqual(h.requirementTheme({ required: 100, shortfall: 0 }, false), 'offline')
-  assert.strictEqual(h.requirementTheme({ untracked: true, required: null }, true), 'offline')
+  const enough = h.requirementState({ required: 100, shortfall: 0 }, true)
+  const short = h.requirementState({ required: 100, shortfall: 5 }, true)
+  const unknown = h.requirementState({ required: 100, shortfall: 0 }, false)
+  assert.strictEqual(enough.theme, 'teal')
+  assert.strictEqual(short.theme, 'orange')
+  assert.strictEqual(unknown.theme, 'offline')
+  assert.strictEqual(h.requirementState({ untracked: true, required: null }, true), unknown)
+  assert.strictEqual(new Set([enough.icon, short.icon, unknown.icon]).size, 3)
   assert.strictEqual(h.slotTheme(null, []), 'offline')
   assert.strictEqual(h.slotTheme({ state: 'cooking' }, []), 'red')
   assert.strictEqual(h.slotTheme({ state: 'planned' }, [{}]), 'orange')
