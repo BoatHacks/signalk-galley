@@ -2,8 +2,9 @@
 // planned-portion warnings of 2.14 and 2.15. Conflicts are warnings; nothing
 // here blocks planning.
 const { isoDate } = require('./dates')
-const { dayDate, dayInfo, isPortionSlot } = require('./plan')
+const { dayDate, dayInfo, isPortionSlot, isItemSlot } = require('./plan')
 const { plannedSourceIssues, sourceRef } = require('./portions')
+const { basePrepIssues, basePrepStockIssues } = require('./basePrep')
 
 // Recipe a slot serves: its own, or the recipe of its portion source.
 function slotRecipeId (snapshot, slot) {
@@ -60,6 +61,20 @@ function recipeDietConflicts (recipe, crewIds, snapshot, dietTags) {
   return out
 }
 
+// SPEC 2.2.5: an item slot is checked against the ingredients its items are
+// mapped to, as if they were the lines of a recipe.
+function itemSlotLines (snapshot, slot) {
+  const ids = new Set(slot.items.map(i => i.itemId))
+  const seen = new Set()
+  const lines = []
+  for (const m of snapshot.mappings) {
+    if (!ids.has(m.itemId) || seen.has(m.ingredientId)) continue
+    seen.add(m.ingredientId)
+    lines.push({ ingredientId: m.ingredientId })
+  }
+  return lines
+}
+
 // snapshot: plan snapshot. stock: { items } or null. Returns a flat list of
 // warnings, each with slotId, day and mealId.
 function findConflicts (snapshot, config, stock) {
@@ -69,11 +84,17 @@ function findConflicts (snapshot, config, stock) {
     if (slot.state !== 'planned' && slot.state !== 'cooking') continue
     const base = { slotId: slot.id, day: slot.day, mealId: slot.mealId }
     const recipeId = slotRecipeId(snapshot, slot)
-    const recipe = recipeId && snapshot.recipes[recipeId]
+    const recipe = isItemSlot(slot) ? { lines: itemSlotLines(snapshot, slot) } : recipeId && snapshot.recipes[recipeId]
     if (recipe) {
       const crewIds = dayInfo(plan, slot.day).crew
       for (const c of recipeDietConflicts(recipe, crewIds, snapshot, config.dietTags)) {
         out.push(Object.assign({}, base, c))
+      }
+    }
+    // Items of an item slot that stowage-mgmt no longer knows (SPEC 2.2).
+    if (stock && slot.state === 'planned' && isItemSlot(slot)) {
+      for (const it of slot.items) {
+        if (!stock.items[it.itemId]) out.push(Object.assign({ kind: 'item-missing', itemId: it.itemId, itemName: it.name }, base))
       }
     }
     // Existing portion items (SPEC 2.14): gone from stock, or expired before
@@ -90,7 +111,7 @@ function findConflicts (snapshot, config, stock) {
       }
     }
   }
-  return out.concat(plannedSourceIssues(snapshot, config))
+  return out.concat(plannedSourceIssues(snapshot, config), basePrepIssues(snapshot, config), basePrepStockIssues(snapshot, stock))
 }
 
 module.exports = { findConflicts, recipeDietConflicts, slotRecipeId }

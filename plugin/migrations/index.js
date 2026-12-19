@@ -2,5 +2,7 @@
 // one that has been released.
 module.exports = [
   require('./001-initial'),
-  require('./002-crew-dislikes')
+  require('./002-crew-dislikes'),
+  require('./003-base-prep'),
+  require('./004-slot-items')
 ]

@@ -46,12 +46,17 @@ function slot (id, day, mealId, extra) {
     cookedServings: null,
     eatenServings: null,
     leftoverStorage: null,
-    portionSource: null
+    portionSource: null,
+    items: []
   }, extra)
 }
 
 function prep (id, day, recipeId, servings, extra) {
   return Object.assign({ id, day, recipeId, servings, storage: 'chilled', state: 'planned' }, extra)
+}
+
+function basePrep (id, day, ingredientId, amount, slotIds, extra) {
+  return Object.assign({ id, day, ingredientId, amount, storage: 'chilled', state: 'planned', slotIds }, extra)
 }
 
 function byId (list) {
@@ -75,6 +80,7 @@ function snapshot (opts) {
     plan: { id: 'p1', name: 'Test plan', siteId: 's1', startDate: o.startDate || '2027-06-01', days, state: 'draft', meals, dayInfo },
     slots: o.slots || [],
     prep: o.prep || [],
+    basePrep: o.basePrep || [],
     recipes: byId(o.recipes || []),
     ingredients: byId(o.ingredients || []),
     mappings: o.mappings || [],
@@ -94,4 +100,4 @@ function config (options) {
   return resolveConfig(options || {})
 }
 
-module.exports = { ingredient, recipe, mapping, slot, prep, snapshot, stock, config }
+module.exports = { ingredient, recipe, mapping, slot, prep, basePrep, snapshot, stock, config }

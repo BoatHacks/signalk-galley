@@ -292,3 +292,7 @@ button.slot.sel { background: rgba(var(--theme-color-rgb), 0.22); border-color: 
   a { color: #000; text-decoration: none; }
 }
 .offer-head { margin: 0 -4px; } .offer-head .sub { flex: 1 1 260px; }
+
+/* Item slot editor (SPEC 2.2) */
+.toggle.choice button { white-space: nowrap; padding: 0 8px; min-width: 0; letter-spacing: 0.05em; }
+.slot-items input.qty { width: 4.5rem; display: inline-block; vertical-align: middle; margin-right: 8px; text-align: right; }

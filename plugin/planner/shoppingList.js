@@ -1,4 +1,4 @@
-// SPEC 2.4, 2.5 and 2.18: shopping list from computed requirements, and its
+// SPEC 2.4, 2.5, 2.18 and 2.2.3: shopping list from computed requirements, and its
 // plain-text rendering.
 const { EPSILON } = require('./plan')
 const { formatAmount } = require('./units')
@@ -6,7 +6,7 @@ const { formatAmount } = require('./units')
 // Mapping used for pack rounding: the preferred one, else the largest pack.
 // Opened mappings never count.
 function packMapping (ingredientId, mappings) {
-  const candidates = mappings.filter(m => m.ingredientId === ingredientId && !m.opened)
+  const candidates = mappings.filter(m => m.ingredientId === ingredientId && !m.opened && !m.prepared)
   if (!candidates.length) return null
   const preferred = candidates.filter(m => m.preferred)
   const pool = preferred.length ? preferred : candidates
@@ -51,6 +51,19 @@ function buildShoppingList (requirements, snapshot, stock) {
     }
     lines.push(line)
   }
+  // SPEC 2.2.3: items planned in item slots, in stowage units.
+  for (const r of requirements.items || []) {
+    if (!(r.shortfall > EPSILON)) continue
+    lines.push({
+      itemId: r.itemId,
+      name: r.name,
+      category: r.category,
+      untracked: false,
+      item: true,
+      units: r.shortfall,
+      notMapped: false
+    })
+  }
   lines.sort((a, b) => (a.category || '').localeCompare(b.category || '') || a.name.localeCompare(b.name))
   return {
     stockKnown: requirements.stockKnown,
@@ -60,6 +73,7 @@ function buildShoppingList (requirements, snapshot, stock) {
 }
 
 function renderLine (l) {
+  if (l.item) return `- ${l.name}: ${l.units} x`
   if (l.untracked) return `- ${l.name}${l.notMapped ? ' (not mapped)' : ''}`
   if (l.notMapped) return `- ${l.name}: ${formatAmount(l.amount, l.unit)} (not mapped)`
   const pack = `${l.packs} x ${formatAmount(l.packSize, l.unit)}`
@@ -91,4 +105,22 @@ function renderShoppingListText (list, opts) {
   return out.join('\n') + '\n'
 }
 
-module.exports = { buildShoppingList, renderShoppingListText, packMapping }
+// List document for signalk-checklist's POST /plugins/signalk-checklist/lists/import
+// (GET /plans/:id/shopping-list.checklist.json): one section per category,
+// one unchecked item per line, labelled like the text rendering. Unresolved
+// recipe lines are left out because they are not counted.
+function renderShoppingListChecklist (list, opts) {
+  const o = opts || {}
+  const items = []
+  let category
+  for (const l of list.lines) {
+    if (l.category !== category) {
+      category = l.category
+      items.push({ type: 'section', label: category || 'other' })
+    }
+    items.push({ type: 'item', label: renderLine(l).slice(2), checked: false })
+  }
+  return { name: o.name || 'Shopping list', items }
+}
+
+module.exports = { buildShoppingList, renderShoppingListText, renderShoppingListChecklist, packMapping }

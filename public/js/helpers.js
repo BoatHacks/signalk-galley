@@ -160,11 +160,15 @@ export function warningText (w, names) {
     case 'dislike': return crew + ' does not like ' + ing
     case 'diet': return crew + ' (' + w.dietTag + '): ' + ing + ' is ' + w.foodClass
     case 'portion-missing': return 'portion item is no longer in stock'
+    case 'item-missing': return (w.itemName || w.itemId) + ' is no longer in stowage-mgmt'
     case 'portion-expired': return 'portion expires ' + w.expiresAt + ', before this meal'
     case 'source-missing': return 'portion source was removed'
     case 'source-skipped': return 'portion source was skipped'
     case 'source-window': return 'portion source keeps only until day ' + (w.lastDay + 1)
     case 'source-over-allocated': return 'source makes ' + w.produced + ' servings, ' + w.allocated + ' planned'
+    case 'base-prep-window': return 'prepared ' + ing + ' keeps from day ' + (w.prepDay + 1) + ' until day ' + (w.lastDay + 1)
+    case 'base-prep-stock': return 'base prep counts on ' + formatAmount(w.claimed, '') + ' prepared ' + ing + ' in stock, ' + formatAmount(w.onHand, '') + ' on board'
+    case 'base-prep-short': return 'base prep of ' + ing + ' makes ' + formatAmount(w.amount, '') + ', served meals need ' + formatAmount(w.needed, '')
     default: return w.kind
   }
 }

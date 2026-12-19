@@ -11,7 +11,15 @@
       "name": "rice",
       "category": "dry goods",
       "baseUnit": "g",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "basePrep": {
+        "label": "cooked",
+        "refAmount": 500,
+        "activeMinutes": 2,
+        "cookMinutes": 20,
+        "chilledShelfLifeDays": 1,
+        "frozenShelfLifeDays": null
+      }
     },
     {
       "offId": "en:pasta",
@@ -30,7 +38,15 @@
         "macaroni",
         "penne",
         "spaghetti"
-      ]
+      ],
+      "basePrep": {
+        "label": "cooked",
+        "refAmount": 500,
+        "activeMinutes": 2,
+        "cookMinutes": 12,
+        "chilledShelfLifeDays": 3,
+        "frozenShelfLifeDays": null
+      }
     },
     {
       "offId": "en:red-lentils",
@@ -343,7 +359,15 @@
       "name": "potatoes",
       "category": "fresh produce",
       "baseUnit": "g",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "basePrep": {
+        "label": "peeled and boiled",
+        "refAmount": 1000,
+        "activeMinutes": 15,
+        "cookMinutes": 25,
+        "chilledShelfLifeDays": 3,
+        "frozenShelfLifeDays": null
+      }
     },
     {
       "offId": "en:cucumber",

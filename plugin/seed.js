@@ -39,10 +39,12 @@ function seedBundledData (db, data) {
 
   function insertIngredient (db, ing) {
     db.prepare(`INSERT INTO ingredients
-      (id, name, category, untracked, base_unit, storage_class, opened_shelf_life_days, opened_storage_class)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      (id, name, category, untracked, base_unit, storage_class, opened_shelf_life_days, opened_storage_class,
+       base_prep_label, base_prep_ref_amount, base_prep_active_minutes, base_prep_cook_minutes, base_prep_chilled_days, base_prep_frozen_days)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
       ing.id, ing.name, ing.category, ing.untracked ? 1 : 0, ing.baseUnit, ing.storageClass,
-      ing.openedShelfLifeDays == null ? null : ing.openedShelfLifeDays, ing.openedStorageClass || null
+      ing.openedShelfLifeDays == null ? null : ing.openedShelfLifeDays, ing.openedStorageClass || null,
+      ...basePrepValues(ing.basePrep)
     )
     for (const a of ing.aliases || []) db.prepare('INSERT OR IGNORE INTO ingredient_aliases (ingredient_id, alias) VALUES (?, ?)').run(ing.id, a)
     for (const a of ing.allergens || []) db.prepare('INSERT OR IGNORE INTO ingredient_allergens (ingredient_id, allergen) VALUES (?, ?)').run(ing.id, a)
@@ -69,6 +71,12 @@ function seedBundledData (db, data) {
     })
     for (const t of r.tags || []) db.prepare('INSERT OR IGNORE INTO recipe_tags (recipe_id, tag) VALUES (?, ?)').run(r.id, t)
   }
+}
+
+function basePrepValues (bp) {
+  if (!bp || !bp.label) return [null, null, null, null, null, null]
+  const n = v => (v == null ? null : v)
+  return [bp.label, n(bp.refAmount), n(bp.activeMinutes), n(bp.cookMinutes), n(bp.chilledShelfLifeDays), n(bp.frozenShelfLifeDays)]
 }
 
 module.exports = { seedBundledData }

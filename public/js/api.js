@@ -24,7 +24,8 @@ async function request (method, path, body, opts) {
     }
   }
   const res = await fetch((opts && opts.absolute ? '' : BASE) + path, init)
-  if (res.status === 403 && method !== 'GET') canWrite.value = false
+  // A 403 from another plugin's route says nothing about galley access.
+  if (res.status === 403 && method !== 'GET' && !(opts && opts.absolute)) canWrite.value = false
   if (res.status === 204) return null
   const text = await res.text()
   let data = null
@@ -48,4 +49,19 @@ export function enc (s) { return encodeURIComponent(s) }
 // The browser calls it directly; galley has no proxy route for it.
 export function searchStowageItems (q) {
   return api.get('/plugins/signalk-stowage-mgmt/items?q=' + enc(q), { absolute: true })
+}
+
+// Shopping list export to signalk-checklist: galley renders the list
+// document, the browser posts it to signalk-checklist's own import route with
+// the user's session, so galley needs no token for checklist. Each export
+// creates a new list; checklist adds -2, -3 to the id on a name clash.
+export async function exportShoppingListToChecklist (planId) {
+  const doc = await api.get('/plans/' + enc(planId) + '/shopping-list.checklist.json')
+  try {
+    return await api.post('/plugins/signalk-checklist/lists/import', doc, { absolute: true })
+  } catch (err) {
+    if (err.status === 404) throw new ApiError(404, 'signalk-checklist is not installed or not running')
+    if (err.status === 401 || err.status === 403) throw new ApiError(err.status, 'No write access to signalk-checklist')
+    throw err
+  }
 }
