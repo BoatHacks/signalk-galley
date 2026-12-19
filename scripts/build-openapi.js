@@ -301,6 +301,19 @@ const schemas = Object.assign({
     conflicts: arr(ref('PlanWarning')),
     stockKnown: d('false when stowage-mgmt is not available; portion stock warnings are then left out', B)
   }),
+  CookNow: obj({
+    servings: d('servings made, above 0', N),
+    eaten: d('servings eaten now, 0 to servings', N),
+    leftoverStorage: en(PORTION_STORAGE, 'storage for the servings not eaten; default chilled')
+  }, ['servings', 'eaten']),
+  CookNowResult: obj({
+    state: en(['cooked']),
+    warnings: d('e.g. ingredients not in stock; the cook still completes', SA),
+    journalId: S,
+    resumed: B,
+    stored: d('servings stowed as a portion item (servings minus eaten, rounded)', I)
+  }),
+  PendingCookNow: obj({ id: d('journal id for POST /api/cook-now/{journalId}/resume', S), recipeId: S, cookDate: date('ship date of the cook') }),
   CookResult: obj({
     state: en(['cooked']),
     warnings: d('e.g. ingredients or portions not in stock; the cook still completes', SA),
@@ -480,6 +493,13 @@ const ROUTES = [
   ['post', '/api/recipes', 'Recipes', 'createRecipe', 'Create a recipe',
     'Line amounts are in each ingredient\'s base unit for the recipe\'s yield. Set provenance.aiGenerated on recipes an AI wrote.',
     { body: ref('RecipeCreate'), response: ref('Recipe'), status: 201 }],
+  ['post', '/api/recipes/{id}/cook', 'Cooking', 'cookRecipeNow', 'Cook a recipe now',
+    'Cooks a recipe outside any plan. Deducts the ingredients at the vessel site as a slot cook does, and stows servings minus eaten as one portion item. Changes stock. 503 without stowage-mgmt; a 502 leaves an unfinished cook (GET /api/cook-now/pending) to resume.',
+    { params: [p('id', 'recipe id')], body: ref('CookNow'), response: ref('CookNowResult') }],
+  ['get', '/api/cook-now/pending', 'Cooking', 'listPendingCookNow', 'List unfinished cook-now cooks', 'Cooks of recipes outside a plan that stopped part-way because stowage-mgmt failed.',
+    { response: arr(ref('PendingCookNow')) }],
+  ['post', '/api/cook-now/{journalId}/resume', 'Cooking', 'resumeCookNow', 'Finish an unfinished cook-now cook', 'Runs the stowage writes not yet done. 404 when there is none with this id.',
+    { params: [p('journalId', 'journal id from GET /api/cook-now/pending')], response: ref('CookNowResult') }],
   ['get', '/api/recipes/{id}', 'Recipes', 'getRecipe', 'Get a recipe', 'One recipe by id.',
     { params: [p('id', 'recipe id')], response: ref('Recipe') }],
   ['put', '/api/recipes/{id}', 'Recipes', 'updateRecipe', 'Update a recipe', 'Fields left out keep their value; lines replaces all lines.',

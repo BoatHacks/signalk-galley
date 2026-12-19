@@ -421,6 +421,27 @@ module.exports = function registerPlanRoutes (router, ctx) {
     res.json(Object.assign({ slot: repos.slots.get(slot.id) }, result))
   }))
 
+  // Cook now (SPEC 2.22): a recipe cooked outside any plan.
+  router.post('/api/recipes/:id/cook', h(async (req, res) => {
+    const body = req.body
+    if (!v.isObject(body)) v.fail('body must be an object')
+    v.num(body, 'servings', { required: true })
+    v.num(body, 'eaten', { required: true, min: 0 })
+    v.str(body, 'leftoverStorage', { oneOf: PORTION_STORAGE })
+    if (!(body.servings > 0)) v.fail('servings must be above 0')
+    if (body.eaten > body.servings) v.fail('eaten must not exceed servings')
+    const result = await ctx.cook().cookNow({ recipeId: req.params.id, servings: body.servings, eaten: body.eaten, storage: body.leftoverStorage })
+    res.json(result)
+  }))
+
+  router.get('/api/cook-now/pending', h((req, res) => {
+    res.json(ctx.cook().pendingCookNow())
+  }))
+
+  router.post('/api/cook-now/:journalId/resume', h(async (req, res) => {
+    res.json(await ctx.cook().resumeCookNow(req.params.journalId))
+  }))
+
   // Prep sessions
   function prepBody (body, plan, creating) {
     if (!v.isObject(body)) v.fail('body must be an object')

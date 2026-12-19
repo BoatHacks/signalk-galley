@@ -645,6 +645,140 @@
         "x-signalk-access": "readwrite"
       }
     },
+    "/api/recipes/{id}/cook": {
+      "post": {
+        "tags": [
+          "Cooking"
+        ],
+        "operationId": "cookRecipeNow",
+        "summary": "Cook a recipe now",
+        "description": "Cooks a recipe outside any plan. Deducts the ingredients at the vessel site as a slot cook does, and stows servings minus eaten as one portion item. Changes stock. 503 without stowage-mgmt; a 502 leaves an unfinished cook (GET /api/cook-now/pending) to resume.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookNowResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "recipe id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CookNow"
+              }
+            }
+          }
+        },
+        "x-signalk-access": "readwrite"
+      }
+    },
+    "/api/cook-now/pending": {
+      "get": {
+        "tags": [
+          "Cooking"
+        ],
+        "operationId": "listPendingCookNow",
+        "summary": "List unfinished cook-now cooks",
+        "description": "Cooks of recipes outside a plan that stopped part-way because stowage-mgmt failed.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingCookNow"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "x-signalk-access": "readonly"
+      }
+    },
+    "/api/cook-now/{journalId}/resume": {
+      "post": {
+        "tags": [
+          "Cooking"
+        ],
+        "operationId": "resumeCookNow",
+        "summary": "Finish an unfinished cook-now cook",
+        "description": "Runs the stowage writes not yet done. 404 when there is none with this id.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookNowResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "journalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "journal id from GET /api/cook-now/pending"
+          }
+        ],
+        "x-signalk-access": "readwrite"
+      }
+    },
     "/api/recipes/{id}": {
       "get": {
         "tags": [
@@ -4453,6 +4587,76 @@
           "stockKnown": {
             "description": "false when stowage-mgmt is not available; portion stock warnings are then left out",
             "type": "boolean"
+          }
+        }
+      },
+      "CookNow": {
+        "type": "object",
+        "properties": {
+          "servings": {
+            "description": "servings made, above 0",
+            "type": "number"
+          },
+          "eaten": {
+            "description": "servings eaten now, 0 to servings",
+            "type": "number"
+          },
+          "leftoverStorage": {
+            "type": "string",
+            "enum": [
+              "chilled",
+              "frozen"
+            ],
+            "description": "storage for the servings not eaten; default chilled"
+          }
+        },
+        "required": [
+          "servings",
+          "eaten"
+        ]
+      },
+      "CookNowResult": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "cooked"
+            ]
+          },
+          "warnings": {
+            "description": "e.g. ingredients not in stock; the cook still completes",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "journalId": {
+            "type": "string"
+          },
+          "resumed": {
+            "type": "boolean"
+          },
+          "stored": {
+            "description": "servings stowed as a portion item (servings minus eaten, rounded)",
+            "type": "integer"
+          }
+        }
+      },
+      "PendingCookNow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "journal id for POST /api/cook-now/{journalId}/resume",
+            "type": "string"
+          },
+          "recipeId": {
+            "type": "string"
+          },
+          "cookDate": {
+            "type": "string",
+            "format": "date",
+            "description": "ship date of the cook"
           }
         }
       },

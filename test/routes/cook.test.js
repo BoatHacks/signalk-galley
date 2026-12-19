@@ -92,3 +92,46 @@ test('cooking without stowage-mgmt is refused with 503', async (t) => {
   const r = await s.post(`/plans/${plan.id}/slots/0/${plan.meals[0].id}/cook`)
   assert.strictEqual(r.status, 503)
 })
+
+test('cook now deducts stock outside a plan and stores the servings not eaten', async (t) => {
+  const { s, fake } = await setup(t)
+  // Chili yields 4: 600 g tomatoes, 400 g beans, 1 onion. Make 6, eat 2 now.
+  const r = await s.post('/recipes/starter:chili/cook', { servings: 6, eaten: 2 })
+  assert.strictEqual(r.status, 200, r.text)
+  assert.strictEqual(r.body.stored, 4)
+  assert.ok(fake.items.get('onion').actual_quantity < 5, 'onion deducted')
+  const portions = (await s.get('/portions')).body.portions
+  assert.deepStrictEqual(portions.map(p => [p.recipeName, p.servingsLeft, p.storage]), [['Chili', 4, 'chilled']])
+  assert.ok(fake.log.every(l => l.caller === 'signalk-galley'))
+  assert.deepStrictEqual((await s.get('/cook-now/pending')).body, [])
+})
+
+test('cook now with everything eaten stows nothing and rejects bad numbers', async (t) => {
+  const { s, fake } = await setup(t)
+  const before = fake.items.size
+  assert.strictEqual((await s.post('/recipes/starter:chili/cook', { servings: 2, eaten: 3 })).status, 400)
+  assert.strictEqual((await s.post('/recipes/starter:chili/cook', { servings: 0, eaten: 0 })).status, 400)
+  assert.strictEqual((await s.post('/recipes/nope/cook', { servings: 2, eaten: 2 })).status, 404)
+  const r = await s.post('/recipes/starter:chili/cook', { servings: 2, eaten: 2 })
+  assert.strictEqual(r.status, 200, r.text)
+  assert.strictEqual(r.body.stored, 0)
+  assert.deepStrictEqual((await s.get('/portions')).body.portions, [])
+  assert.ok(fake.items.size >= before)
+})
+
+test('a failed cook now can be resumed without deducting twice', async (t) => {
+  let fail = true
+  const { s, fake } = await setup(t, { failOn: (method, args) => fail && method === 'setQuantity' && args[0] === 'bean' })
+  let r = await s.post('/recipes/starter:chili/cook', { servings: 4, eaten: 3 })
+  assert.strictEqual(r.status, 502)
+  const pending = (await s.get('/cook-now/pending')).body
+  assert.strictEqual(pending.length, 1)
+  assert.strictEqual(pending[0].recipeId, 'starter:chili')
+  fail = false
+  r = await s.post(`/cook-now/${pending[0].id}/resume`)
+  assert.strictEqual(r.status, 200, r.text)
+  assert.strictEqual(fake.items.get('can').actual_quantity, 2)
+  assert.strictEqual(fake.items.get('bean').actual_quantity, 1)
+  assert.deepStrictEqual((await s.get('/portions')).body.portions.map(p => p.servingsLeft), [1])
+  assert.strictEqual((await s.post(`/cook-now/${pending[0].id}/resume`)).status, 404)
+})

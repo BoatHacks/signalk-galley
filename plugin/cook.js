@@ -1,5 +1,5 @@
 // Cook executor (ARCHITECTURE.md 2.5) for one meal slot, prep session or
-// base prep session.
+// base prep session, and for a recipe cooked outside a plan (cookNow).
 //   1. fresh stock from StowageClient
 //   2. stowage writes computed by planner/deduction.js
 //   3. writes stored in cook_journal as pending; target state 'cooking'
@@ -16,6 +16,12 @@ const { deductIngredients, portionOp, eatPortions, basePrepItemOp } = require('.
 const { basePrepShelfLife } = require('./planner/basePrep')
 const { applyItemUnits } = require('./planner/units')
 const { eatenServings, cookedServings, dayDate, isItemSlot } = require('./planner/plan')
+
+function byIdMap (list) {
+  const out = {}
+  for (const x of list) out[x.id] = x
+  return out
+}
 
 function mealName (plan, mealId) {
   const m = plan.meals.find(x => x.id === mealId)
@@ -159,6 +165,7 @@ function createCookExecutor (ctx) {
   }
 
   function setTargetState (kind, id, state, cookedAt) {
+    if (kind === 'recipe') return
     if (kind === 'slot') repos().slots.setState(id, state, cookedAt)
     else if (kind === 'prep') repos().prep.setState(id, state, cookedAt)
     else repos().basePrep.setState(id, state, cookedAt)
@@ -292,7 +299,52 @@ function createCookExecutor (ctx) {
     return { state: 'cooked', warnings, journalId, resumed: false }
   }
 
-  return { cook, computeOps }
+  // SPEC 2.22: cooks a recipe outside any plan. servings are made, eaten are
+  // eaten now; the rest becomes one portion item. Stock is read at the vessel
+  // site. Returns { state, warnings, journalId, resumed, stored }.
+  async function cookNow (input) {
+    const { recipeId, servings, eaten, storage } = input
+    const recipe = repos().recipes.get(recipeId)
+    if (!recipe) throw new NotFoundError('recipe not found')
+    if (!stowage() || !stowage().isAvailable()) throw new StowageUnavailableError()
+    const siteId = await stowage().vesselSiteId()
+    const cookDate = ctx.today()
+    const ingredients = byIdMap(repos().ingredients.list())
+    const mappings = repos().mappings.list()
+    const itemIds = mappings.filter(m => recipe.lines.some(l => l.ingredientId === m.ingredientId)).map(m => m.itemId)
+    const stock = await stowage().stockSnapshot(itemIds, siteId)
+    const d = deductIngredients({ recipe, servings, ingredients, mappings: applyItemUnits(mappings, stock, ingredients), stock, cookDate, config: ctx.config(), siteId, servedBy: {}, label: `${recipe.name}, cooked now` })
+    const ops = d.ops.slice()
+    const p = portionOp({ kind: 'slot', recipe, quantity: servings - eaten, storage: storage || 'chilled', cookDate, config: ctx.config(), siteId, createdBy: {} })
+    if (p) ops.push(p)
+    const warnings = d.shortfalls.map(s => {
+      const ing = ingredients[s.ingredientId]
+      return `${ing ? ing.name : s.ingredientId}: ${Math.round(s.missing * 100) / 100} ${ing ? ing.baseUnit : ''} not in stock`
+    })
+    const journalId = newId()
+    runInTransaction(db(), () => {
+      db().prepare('INSERT INTO cook_journal (id, target_kind, target_id, status, cook_date) VALUES (?, ?, ?, ?, ?)').run(journalId, 'recipe', recipeId, 'pending', cookDate)
+      const ins = db().prepare('INSERT INTO cook_journal_entries (journal_id, seq, action, payload) VALUES (?, ?, ?, ?)')
+      ops.forEach((op, seq) => ins.run(journalId, seq, op.op, JSON.stringify(op)))
+    })
+    await execute(journalId, 'recipe', recipeId, siteId, cookDate)
+    return { state: 'cooked', warnings, journalId, resumed: false, stored: p ? p.quantity : 0 }
+  }
+
+  // Cook-now journals that stopped part-way.
+  function pendingCookNow () {
+    return db().prepare("SELECT id, target_id AS recipeId, cook_date AS cookDate FROM cook_journal WHERE target_kind = 'recipe' AND status = 'pending' ORDER BY created_at").all()
+  }
+
+  async function resumeCookNow (journalId) {
+    const j = db().prepare("SELECT id, target_id, cook_date FROM cook_journal WHERE id = ? AND target_kind = 'recipe' AND status = 'pending'").get(journalId)
+    if (!j) throw new NotFoundError('no unfinished cook with this id')
+    if (!stowage() || !stowage().isAvailable()) throw new StowageUnavailableError()
+    await execute(j.id, 'recipe', j.target_id, await stowage().vesselSiteId(), j.cook_date)
+    return { state: 'cooked', warnings: [], journalId: j.id, resumed: true }
+  }
+
+  return { cook, computeOps, cookNow, pendingCookNow, resumeCookNow }
 }
 
 module.exports = { createCookExecutor, dayDate }

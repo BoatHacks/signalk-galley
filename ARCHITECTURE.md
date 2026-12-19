@@ -88,7 +88,7 @@ Implementation rules the SPEC leaves open:
 
 ### 2.5 Cook executor (`plugin/cook.js`)
 
-Runs SPEC 2.7 to 2.14 and 2.19 for one meal slot, prep session or base prep session (journal `target_kind` `slot`, `prep` or `basePrep`). A base prep cook is a deduction of one line (the ingredient and its amount) followed by a `createOpened` write carrying `basePrepId`.
+Runs SPEC 2.7 to 2.14 and 2.19 for one meal slot, prep session or base prep session (journal `target_kind` `slot`, `prep` or `basePrep`). `cookNow` (SPEC 2.22) cooks a recipe with no plan: journal `target_kind` `recipe` with the recipe id as `target_id`, no state to set, and `resumeCookNow(journalId)` finishes an unfinished journal. A base prep cook is a deduction of one line (the ingredient and its amount) followed by a `createOpened` write carrying `basePrepId`.
 
 1. Read fresh stock for the mapped items from StowageClient.
 2. Compute the full list of stowage writes (quantity sets, opened-item creates, portion-item creates, deletes) with planner functions, without writing anything.

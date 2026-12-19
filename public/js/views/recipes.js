@@ -4,7 +4,7 @@ import { html, useState, useRef, useEffect } from '../lib.js'
 import { api, enc, BASE, canWrite } from '../api.js'
 import { recipes, recipesById, stowageAvailable, ingredients, ingredientsById, refreshRecipes, refreshIngredients, reportError, showToast } from '../store.js'
 import { formatAmount, parseDecimal, parseInteger, buildHash, byName, recipeMatches } from '../helpers.js'
-import { Panel, Field, TextInput, Btn, WriteBtn, Toggle, Tag, Empty } from '../components.js'
+import { Panel, Field, TextInput, Select, Btn, WriteBtn, Toggle, Tag, Empty } from '../components.js'
 
 export function RecipesView ({ route }) {
   const id = route.path[1]
@@ -119,6 +119,7 @@ function RecipeDetail ({ id }) {
   const r = recipesById.value[id]
   if (!r) return html`<${Empty}>Recipe not found. <a href="#/recipes">All recipes</a><//>`
   const ing = ingredientsById.value
+  const [cooking, setCooking] = useState(false)
   async function remove () {
     if (!window.confirm('Delete recipe "' + r.name + '"?')) return
     try {
@@ -132,11 +133,13 @@ function RecipeDetail ({ id }) {
     <div class="toolbar">
       <div class="toolbar-main"><a href="#/recipes" class="btn"><i class="bi bi-arrow-left"></i> Recipes</a></div>
       <div class="row">
+        <${WriteBtn} theme="orange" onClick=${() => setCooking(!cooking)} disabled=${!stowageAvailable.value} title=${stowageAvailable.value ? '' : 'needs stowage-mgmt'}>Cook now<//>
         <${WriteBtn} onClick=${() => { window.location.hash = '#/recipes/' + enc(r.id) + '/edit' }}>Edit<//>
         <${WriteBtn} theme="red" onClick=${remove}>Delete<//>
       </div>
     </div>
     <h2 class="page-title">${r.name}</h2>
+    ${cooking ? html`<${CookNowPanel} recipe=${r} onDone=${() => setCooking(false)} />` : null}
     <div class="tags">
       ${r.heavyWeather ? html`<${Tag} theme="teal">heavy weather<//>` : null}
       ${r.needsFridge ? html`<${Tag} theme="offline">needs fridge<//>` : null}
@@ -173,6 +176,60 @@ function RecipeDetail ({ id }) {
       <//>
     </div>
   </div>`
+}
+
+// SPEC 2.22: cook a recipe outside any plan. Servings made split into eaten
+// now and stored as a portion item.
+function CookNowPanel ({ recipe, onDone }) {
+  const [made, setMade] = useState(String(recipe.yield))
+  const [eaten, setEaten] = useState(String(recipe.yield))
+  const [storage, setStorage] = useState('chilled')
+  const [pending, setPending] = useState([])
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    api.get('/cook-now/pending').then(list => setPending(list.filter(j => j.recipeId === recipe.id))).catch(() => {})
+  }, [recipe.id])
+  const m = parseDecimal(made)
+  const e = parseDecimal(eaten)
+  const valid = m !== null && e !== null && m > 0 && e >= 0 && e <= m
+  const stored = valid ? Math.round(m - e) : 0
+  function setMadeKeepingStored (text) {
+    // Eating everything stays the default until the eaten field is edited.
+    if (eaten === made) setEaten(text)
+    setMade(text)
+  }
+  async function run (fn) {
+    setBusy(true)
+    try {
+      const r = await fn()
+      const warn = r.warnings && r.warnings.length
+      showToast(warn ? 'Cooked. ' + r.warnings.join('; ') : 'Cooked', warn ? 'orange' : 'green')
+      onDone()
+    } catch (err) {
+      reportError(err)
+      api.get('/cook-now/pending').then(list => setPending(list.filter(j => j.recipeId === recipe.id))).catch(() => {})
+    } finally { setBusy(false) }
+  }
+  function cook () {
+    const what = 'Cook ' + recipe.name + ' now? This takes the ingredients out of stowage-mgmt' + (stored > 0 ? ' and stows ' + stored + ' serving(s) as a portion item.' : '.')
+    if (!window.confirm(what)) return
+    run(() => api.post('/recipes/' + enc(recipe.id) + '/cook', { servings: m, eaten: e, leftoverStorage: storage }))
+  }
+  return html`<${Panel} label="Cook now" theme="orange">
+    ${pending.map(j => html`<p class="warn" key=${j.id}>An earlier cook of this recipe (${j.cookDate}) stopped part-way.
+      <${WriteBtn} theme="orange" onClick=${() => run(() => api.post('/cook-now/' + enc(j.id) + '/resume'))} disabled=${busy}>Finish it<//></p>`)}
+    <div class="row">
+      <${Field} label="Servings made"><${TextInput} value=${made} onInput=${setMadeKeepingStored} inputmode="decimal" /><//>
+      <${Field} label="Eaten now"><${TextInput} value=${eaten} onInput=${setEaten} inputmode="decimal" /><//>
+      <${Field} label="Stored servings"><span class="mono">${valid ? stored : '-'}</span><//>
+      ${stored > 0 ? html`<${Field} label="Stored"><${Select} value=${storage} onChange=${setStorage} options=${['chilled', 'frozen']} /><//>` : null}
+    </div>
+    ${!valid ? html`<p class="warn">Eaten must be between 0 and servings made.</p>` : null}
+    <div class="row">
+      <${WriteBtn} theme="orange" onClick=${cook} disabled=${!valid || busy || !stowageAvailable.value}>Cook<//>
+      <${Btn} onClick=${onDone}>Cancel<//>
+    </div>
+  <//>`
 }
 
 function numText (n) { return n === null || n === undefined ? '' : String(n) }
