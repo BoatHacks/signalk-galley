@@ -4,6 +4,8 @@ const v = require('../validate')
 const { NotFoundError, ConflictError, ValidationError, StowageRequestError } = require('../errors')
 const { BASE_UNITS, STORAGE_CLASSES, FOOD_CLASSES } = require('../constants')
 const { recipeDietConflicts } = require('../planner/conflicts')
+const { recipeMakeable } = require('../planner/makeable')
+const { applyItemUnits } = require('../planner/units')
 
 const PROVENANCE = ['own', 'importedUrl', 'importedFile', 'starter']
 
@@ -224,13 +226,25 @@ module.exports = function registerCatalogRoutes (router, ctx) {
   }))
 
   // Recipes
-  router.get('/api/recipes', h((req, res) => {
+  router.get('/api/recipes', h(async (req, res) => {
     const repos = ctx.repos()
     const q = req.query || {}
     const ingredients = ingredientMap(repos)
     let list = repos.recipes.list({ q: q.q, tag: q.tag, heavyWeather: q.heavyWeather === 'true' })
       .map(r => withDerived(r, ingredients))
     if (q.noFridge === 'true') list = list.filter(r => !r.needsFridge)
+    // makeable=true keeps recipes whose lines current stock at the vessel
+    // site covers at the recipe's own yield (SPEC 2.22).
+    if (q.makeable === 'true') {
+      const s = ctx.stowage()
+      if (!s || !s.isAvailable()) throw new ConflictError('makeable needs stowage-mgmt')
+      const mappings = repos.mappings.list()
+      const ingMap = Object.fromEntries(ingredients)
+      const siteId = await s.vesselSiteId()
+      const stock = await s.stockSnapshot(mappings.map(m => m.itemId), siteId)
+      const withUnits = applyItemUnits(mappings, stock, ingMap)
+      list = list.filter(r => recipeMakeable(r, ingMap, withUnits, stock))
+    }
     // crew=id,id adds each recipe's allergen, diet and dislike conflicts for
     // those crew members; excludeConflicts=true drops recipes with an
     // allergen or diet conflict (a dislike alone keeps the recipe, as it

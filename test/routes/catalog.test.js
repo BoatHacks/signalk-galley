@@ -100,3 +100,26 @@ test('webapp-config reports stowage-mgmt availability and the ship date', async 
   assert.strictEqual(r.body.stowageAvailable, false)
   assert.strictEqual(r.body.shipDate, '2027-06-02')
 })
+
+test('makeable=true keeps recipes that current stock covers (SPEC 2.22)', async (t) => {
+  let r = await (await server(t)).get('/recipes?makeable=true')
+  assert.strictEqual(r.status, 409)
+  const fake = createFakeStowage()
+  const tomatoes = fake.addItem({ name: 'Tomatoes 400 g', quantity: 1 })
+  const beans = fake.addItem({ name: 'Beans 400 g', quantity: 1 })
+  const onion = fake.addItem({ name: 'Onion', quantity: 2 })
+  const salt = fake.addItem({ name: 'Salt', quantity: 1 })
+  const s = await server(t, { stowage: fake })
+  await s.post('/ingredients/ing:tomatoes/mappings', { itemId: tomatoes, packSize: 400 })
+  await s.post('/ingredients/ing:beans/mappings', { itemId: beans, packSize: 400 })
+  await s.post('/ingredients/ing:onion/mappings', { itemId: onion, packSize: 1 })
+  await s.post('/ingredients/ing:salt/mappings', { itemId: salt, packSize: 1 })
+  r = await s.get('/recipes?makeable=true')
+  assert.strictEqual(r.body.length, 0) // 600 g tomatoes needed, 400 g in stock
+  fake.items.get(tomatoes).actual_quantity = 2
+  r = await s.get('/recipes?makeable=true')
+  assert.deepStrictEqual(r.body.map(x => x.id), ['starter:chili'])
+  fake.items.get(salt).actual_quantity = 0
+  r = await s.get('/recipes?makeable=true')
+  assert.strictEqual(r.body.length, 0)
+})

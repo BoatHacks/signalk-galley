@@ -471,6 +471,7 @@ const ROUTES = [
         q('tag', 'has this tag'),
         q('heavyWeather', 'true: heavy-weather recipes only', en(['true', 'false'])),
         q('noFridge', 'true: recipes without chilled or frozen ingredients', en(['true', 'false'])),
+        q('makeable', 'true: only recipes current stock covers at their yield (needs stowage-mgmt)', en(['true', 'false'])),
         q('crew', 'comma-separated crew member ids; adds conflicts to each recipe'),
         q('excludeConflicts', 'true: drop recipes with an allergen or diet conflict for crew (needs crew)', en(['true', 'false']))
       ],

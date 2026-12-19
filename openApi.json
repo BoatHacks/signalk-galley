@@ -566,6 +566,19 @@
             "description": "true: recipes without chilled or frozen ingredients"
           },
           {
+            "name": "makeable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "true: only recipes current stock covers at their yield (needs stowage-mgmt)"
+          },
+          {
             "name": "crew",
             "in": "query",
             "required": false,

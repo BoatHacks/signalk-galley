@@ -9,5 +9,6 @@ module.exports = Object.assign(
   require('./prepOffer'),
   require('./basePrep'),
   require('./expiring'),
-  require('./deduction')
+  require('./deduction'),
+  require('./makeable')
 )

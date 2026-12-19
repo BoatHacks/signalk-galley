@@ -1,8 +1,8 @@
 // Recipes tab: list with search, tag, heavy-weather and fridge filters;
 // recipe detail; editor; import and export.
-import { html, useState, useRef } from '../lib.js'
+import { html, useState, useRef, useEffect } from '../lib.js'
 import { api, enc, BASE, canWrite } from '../api.js'
-import { recipes, recipesById, ingredients, ingredientsById, refreshRecipes, refreshIngredients, reportError, showToast } from '../store.js'
+import { recipes, recipesById, stowageAvailable, ingredients, ingredientsById, refreshRecipes, refreshIngredients, reportError, showToast } from '../store.js'
 import { formatAmount, parseDecimal, parseInteger, buildHash, byName, recipeMatches } from '../helpers.js'
 import { Panel, Field, TextInput, Btn, WriteBtn, Toggle, Tag, Empty } from '../components.js'
 
@@ -22,14 +22,23 @@ function RecipeList ({ query }) {
   const tag = query.tag || ''
   const heavy = query.heavy === '1'
   const noFridge = query.nofridge === '1'
-  const set = patch => { window.location.hash = buildHash(['recipes'], Object.assign({ q, tag, heavy: heavy ? '1' : '', nofridge: noFridge ? '1' : '' }, patch)) }
+  const inStock = query.instock === '1' && stowageAvailable.value
+  const set = patch => { window.location.hash = buildHash(['recipes'], Object.assign({ q, tag, heavy: heavy ? '1' : '', nofridge: noFridge ? '1' : '', instock: query.instock === '1' ? '1' : '' }, patch)) }
+  const [makeable, setMakeable] = useState(null)
+  useEffect(() => {
+    if (!inStock) { setMakeable(null); return undefined }
+    let live = true
+    api.get('/recipes?makeable=true').then(l => { if (live) setMakeable(new Set(l.map(r => r.id))) }, err => { if (live) { setMakeable(null); reportError(err) } })
+    return () => { live = false }
+  }, [inStock, recipes.value])
   const tags = {}
   recipes.value.forEach(r => r.tags.forEach(t => { tags[t] = true }))
   const list = recipes.value.filter(r =>
     recipeMatches(r, q, ingredientsById.value) &&
     (!tag || r.tags.indexOf(tag) >= 0) &&
     (!heavy || r.heavyWeather) &&
-    (!noFridge || !r.needsFridge)
+    (!noFridge || !r.needsFridge) &&
+    (!inStock || (makeable && makeable.has(r.id)))
   ).sort(byName)
 
   return html`<div>
@@ -42,6 +51,7 @@ function RecipeList ({ query }) {
     <div class="filters row">
       <button type="button" class="chip" aria-pressed=${heavy ? 'true' : 'false'} onClick=${() => set({ heavy: heavy ? '' : '1' })}><i class="bi bi-tsunami"></i> heavy weather</button>
       <button type="button" class="chip" aria-pressed=${noFridge ? 'true' : 'false'} onClick=${() => set({ nofridge: noFridge ? '' : '1' })}><i class="bi bi-snow"></i> no fridge</button>
+      ${stowageAvailable.value ? html`<button type="button" class="chip" aria-pressed=${inStock ? 'true' : 'false'} onClick=${() => set({ instock: inStock ? '' : '1' })}><i class="bi bi-box-seam"></i> in stock</button>` : null}
       ${Object.keys(tags).sort().map(t => html`<button type="button" class="chip" key=${t} aria-pressed=${tag === t ? 'true' : 'false'} onClick=${() => set({ tag: tag === t ? '' : t })}>${t}</button>`)}
     </div>
     ${list.length ? html`<ul class="list">${list.map(r => html`<li key=${r.id}>
