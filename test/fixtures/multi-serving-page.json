@@ -1,0 +1,433 @@
+{
+  "source": "https://example.org/rezepte/huehnchen-reispfanne-mit-lauch",
+  "captured": "Invented test recipe in the shape of a hellofresh.de page: a JSON-LD Recipe block, the yields data of the page's __NEXT_DATA__ script, and the ingredient rows and step texts as a page renders them. The shape was checked against real pages on 2026-12-19; the text is not from any site.",
+  "jsonLd": {
+    "@context": "http://schema.org/",
+    "@type": "Recipe",
+    "name": "Hähnchen-Reispfanne mit Lauch (Testrezept)",
+    "author": "Testautor",
+    "totalTime": "PT30M",
+    "recipeInstructions": [
+      {
+        "@type": "HowToStep",
+        "text": "Koche 300 ml [450 ml | 600 ml] Wasser auf.  Gib den Reis in einen Topf mit 300 ml [450 ml | 600 ml] heißem Wasser\\*, salze\\* und lasse ihn 10 Min. zugedeckt quellen."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Schneide Karotte und Lauch in dünne Scheiben.  Würfle das Fleisch und hacke die Petersilie."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Brate das Fleisch mit dem Gemüse in 2 EL [3 EL | 4 EL] Butter\\* an, bis es Farbe nimmt.  Würze mit Salz\\* und Pfeffer\\*."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Rühre Tomatenmark, Brühe und Gewürz ein und röste alles 1 Min. mit.  Gieße 100 ml [150 ml | 200 ml] Wasser\\* und die Sahne zu und lasse es 6 Min. köcheln."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Hebe zum Schluss die Petersilie unter den Reis."
+      },
+      {
+        "@type": "HowToStep",
+        "text": "Verteile den Reis auf Teller und gib das Fleisch dazu.  Guten Appetit!"
+      }
+    ],
+    "recipeIngredient": [
+      "250 g Hähnchenbrustfilet",
+      "150 g Basmati-Wildreis-Mischung",
+      "1 Stück Porree",
+      "150 g Kochsahne",
+      "1 Stück Karotte",
+      "10 g Petersilie",
+      "70 g Tomatenmark",
+      "4 g Gewürzmischung Paprika",
+      "4 g Hühnerbrühe",
+      "400 ml Wasser",
+      "nach Geschmack Salz",
+      "nach Geschmack Pfeffer",
+      "2 Esslöffel Butter"
+    ],
+    "recipeYield": 2,
+    "recipeCategory": "Hauptgericht",
+    "recipeCuisine": "Deutsch"
+  },
+  "pageIngredients": [
+    [
+      "250 g",
+      "Hähnchenbrustfilet"
+    ],
+    [
+      "150 g",
+      "Basmati-Wildreis-Mischung"
+    ],
+    [
+      "1 Stück",
+      "Porree"
+    ],
+    [
+      "150 g",
+      "Kochsahne"
+    ],
+    [
+      "1 Stück",
+      "Karotte"
+    ],
+    [
+      "10 g",
+      "Petersilie"
+    ],
+    [
+      "70 g",
+      "Tomatenmark"
+    ],
+    [
+      "4 g",
+      "Gewürzmischung Paprika"
+    ],
+    [
+      "4 g",
+      "Hühnerbrühe"
+    ],
+    [
+      "400 ml",
+      "Wasser"
+    ],
+    [
+      "nach Geschmack",
+      "Salz"
+    ],
+    [
+      "nach Geschmack",
+      "Pfeffer"
+    ],
+    [
+      "2 Esslöffel",
+      "Butter"
+    ]
+  ],
+  "pageSteps": [
+    "Koche 300 ml [450 ml | 600 ml] Wasser auf. Gib den Reis in einen Topf mit 300 ml [450 ml | 600 ml] heißem Wasser*, salze* und lasse ihn 10 Min. zugedeckt quellen.",
+    "Schneide Karotte und Lauch in dünne Scheiben. Würfle das Fleisch und hacke die Petersilie.",
+    "Brate das Fleisch mit dem Gemüse in 2 EL [3 EL | 4 EL] Butter* an, bis es Farbe nimmt. Würze mit Salz* und Pfeffer*.",
+    "Rühre Tomatenmark, Brühe und Gewürz ein und röste alles 1 Min. mit. Gieße 100 ml [150 ml | 200 ml] Wasser* und die Sahne zu und lasse es 6 Min. köcheln.",
+    "Hebe zum Schluss die Petersilie unter den Reis.",
+    "Verteile den Reis auf Teller und gib das Fleisch dazu. Guten Appetit!"
+  ],
+  "nextData": {
+    "name": "Hähnchen-Reispfanne mit Lauch (Testrezept)",
+    "ingredients": [
+      {
+        "id": "i01",
+        "name": "Hähnchenbrustfilet"
+      },
+      {
+        "id": "i02",
+        "name": "Basmati-Wildreis-Mischung"
+      },
+      {
+        "id": "i03",
+        "name": "Porree"
+      },
+      {
+        "id": "i04",
+        "name": "Kochsahne"
+      },
+      {
+        "id": "i05",
+        "name": "Karotte"
+      },
+      {
+        "id": "i06",
+        "name": "Petersilie"
+      },
+      {
+        "id": "i07",
+        "name": "Tomatenmark"
+      },
+      {
+        "id": "i08",
+        "name": "Gewürzmischung Paprika"
+      },
+      {
+        "id": "i09",
+        "name": "Hühnerbrühe"
+      },
+      {
+        "id": "i10",
+        "name": "Wasser"
+      },
+      {
+        "id": "i11",
+        "name": "Salz"
+      },
+      {
+        "id": "i12",
+        "name": "Pfeffer"
+      },
+      {
+        "id": "i13",
+        "name": "Butter"
+      }
+    ],
+    "yields": [
+      {
+        "yields": 2,
+        "ingredients": [
+          {
+            "id": "i01",
+            "amount": 250,
+            "unit": "g"
+          },
+          {
+            "id": "i02",
+            "amount": 150,
+            "unit": "g"
+          },
+          {
+            "id": "i03",
+            "amount": 1,
+            "unit": "Stück"
+          },
+          {
+            "id": "i04",
+            "amount": 150,
+            "unit": "g"
+          },
+          {
+            "id": "i05",
+            "amount": 1,
+            "unit": "Stück"
+          },
+          {
+            "id": "i06",
+            "amount": 10,
+            "unit": "g"
+          },
+          {
+            "id": "i07",
+            "amount": 70,
+            "unit": "g"
+          },
+          {
+            "id": "i08",
+            "amount": 4,
+            "unit": "g"
+          },
+          {
+            "id": "i09",
+            "amount": 4,
+            "unit": "g"
+          },
+          {
+            "id": "i10",
+            "amount": 400,
+            "unit": "ml"
+          },
+          {
+            "id": "i11",
+            "amount": 0,
+            "unit": "nach Geschmack"
+          },
+          {
+            "id": "i12",
+            "amount": 0,
+            "unit": "nach Geschmack"
+          },
+          {
+            "id": "i13",
+            "amount": 2,
+            "unit": "Esslöffel"
+          }
+        ]
+      },
+      {
+        "yields": 3,
+        "ingredients": [
+          {
+            "id": "i01",
+            "amount": 375,
+            "unit": "g"
+          },
+          {
+            "id": "i02",
+            "amount": 225,
+            "unit": "g"
+          },
+          {
+            "id": "i03",
+            "amount": 1,
+            "unit": "Stück"
+          },
+          {
+            "id": "i04",
+            "amount": 200,
+            "unit": "g"
+          },
+          {
+            "id": "i05",
+            "amount": 2,
+            "unit": "Stück"
+          },
+          {
+            "id": "i06",
+            "amount": 10,
+            "unit": "g"
+          },
+          {
+            "id": "i07",
+            "amount": 105,
+            "unit": "g"
+          },
+          {
+            "id": "i08",
+            "amount": 6,
+            "unit": "g"
+          },
+          {
+            "id": "i09",
+            "amount": 6,
+            "unit": "g"
+          },
+          {
+            "id": "i10",
+            "amount": 600,
+            "unit": "ml"
+          },
+          {
+            "id": "i11",
+            "amount": 0,
+            "unit": "nach Geschmack"
+          },
+          {
+            "id": "i12",
+            "amount": 0,
+            "unit": "nach Geschmack"
+          },
+          {
+            "id": "i13",
+            "amount": 3,
+            "unit": "Esslöffel"
+          }
+        ]
+      },
+      {
+        "yields": 4,
+        "ingredients": [
+          {
+            "id": "i01",
+            "amount": 500,
+            "unit": "g"
+          },
+          {
+            "id": "i02",
+            "amount": 300,
+            "unit": "g"
+          },
+          {
+            "id": "i03",
+            "amount": 2,
+            "unit": "Stück"
+          },
+          {
+            "id": "i04",
+            "amount": 300,
+            "unit": "g"
+          },
+          {
+            "id": "i05",
+            "amount": 2,
+            "unit": "Stück"
+          },
+          {
+            "id": "i06",
+            "amount": 10,
+            "unit": "g"
+          },
+          {
+            "id": "i07",
+            "amount": 140,
+            "unit": "g"
+          },
+          {
+            "id": "i08",
+            "amount": 8,
+            "unit": "g"
+          },
+          {
+            "id": "i09",
+            "amount": 8,
+            "unit": "g"
+          },
+          {
+            "id": "i10",
+            "amount": 800,
+            "unit": "ml"
+          },
+          {
+            "id": "i11",
+            "amount": 0,
+            "unit": "nach Geschmack"
+          },
+          {
+            "id": "i12",
+            "amount": 0,
+            "unit": "nach Geschmack"
+          },
+          {
+            "id": "i13",
+            "amount": 4,
+            "unit": "Esslöffel"
+          }
+        ]
+      }
+    ]
+  },
+  "pageIngredientsByYield": {
+    "2": [
+      "250 g Hähnchenbrustfilet",
+      "150 g Basmati-Wildreis-Mischung",
+      "1 Stück Porree",
+      "150 g Kochsahne",
+      "1 Stück Karotte",
+      "10 g Petersilie",
+      "70 g Tomatenmark",
+      "4 g Gewürzmischung Paprika",
+      "4 g Hühnerbrühe",
+      "400 ml Wasser",
+      "nach Geschmack Salz",
+      "nach Geschmack Pfeffer",
+      "2 Esslöffel Butter"
+    ],
+    "3": [
+      "375 g Hähnchenbrustfilet",
+      "225 g Basmati-Wildreis-Mischung",
+      "1 Stück Porree",
+      "200 g Kochsahne",
+      "2 Stück Karotte",
+      "10 g Petersilie",
+      "105 g Tomatenmark",
+      "6 g Gewürzmischung Paprika",
+      "6 g Hühnerbrühe",
+      "600 ml Wasser",
+      "nach Geschmack Salz",
+      "nach Geschmack Pfeffer",
+      "3 Esslöffel Butter"
+    ],
+    "4": [
+      "500 g Hähnchenbrustfilet",
+      "300 g Basmati-Wildreis-Mischung",
+      "2 Stück Porree",
+      "300 g Kochsahne",
+      "2 Stück Karotte",
+      "10 g Petersilie",
+      "140 g Tomatenmark",
+      "8 g Gewürzmischung Paprika",
+      "8 g Hühnerbrühe",
+      "800 ml Wasser",
+      "nach Geschmack Salz",
+      "nach Geschmack Pfeffer",
+      "4 Esslöffel Butter"
+    ]
+  }
+}

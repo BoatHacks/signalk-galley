@@ -191,9 +191,9 @@ test('piece weight converts pieces to the base unit; plain water is dropped', ()
   assert.deepStrictEqual(r.lines.map(l => l.ingredientId), ['off:en:chicken-breast', 'off:en:cream'])
 })
 
-test('a captured HelloFresh page: every ingredient row and step on the page is imported', () => {
+test('a page with JSON-LD: every ingredient row and step on the page is imported', () => {
   const { resolveLines } = require('../../plugin/importers/ingredientLine')
-  const fx = require('../fixtures/hellofresh-capture.json')
+  const fx = require('../fixtures/multi-serving-page.json')
   const r = parseHtml('<script type="application/ld+json">' + JSON.stringify(fx.jsonLd) + '</script>', fx.source)
   assert.deepStrictEqual(r.ingredientTexts, fx.pageIngredients.map(([a, b]) => a + ' ' + b))
   // the page prints "[3 EL | 4 EL]" for other serving counts and "*" for items not in the box
@@ -209,7 +209,7 @@ test('a captured HelloFresh page: every ingredient row and step on the page is i
 
 test('HelloFresh yields: amounts per serving scale the recipe to the largest serving count', () => {
   const { resolveLines } = require('../../plugin/importers/ingredientLine')
-  const fx = require('../fixtures/hellofresh-capture.json')
+  const fx = require('../fixtures/multi-serving-page.json')
   const html = '<script type="application/ld+json">' + JSON.stringify(fx.jsonLd) + '</script>' +
     '<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { recipe: fx.nextData } } }) + '</script>'
   const r = parseHtml(html, fx.source)
@@ -226,9 +226,9 @@ test('HelloFresh yields: amounts per serving scale the recipe to the largest ser
   assert.strictEqual(perServing[0] * 2, 250)
   assert.strictEqual(perServing[3] * 2, 150)
   // steps use the 4-serving amounts
-  assert.ok(r.steps.includes('4 EL Butter erhitzen'))
-  assert.ok(r.steps.includes('Erhitze 600 ml Wasser'))
-  assert.ok(r.steps.includes('200 ml Wasser und Kochsahne'))
+  assert.ok(r.steps.includes('4 EL Butter an'))
+  assert.ok(r.steps.includes('Koche 600 ml Wasser auf'))
+  assert.ok(r.steps.includes('200 ml Wasser und die Sahne'))
   assert.ok(!r.steps.includes('['))
   const res = resolveLines(got, catalog)
   assert.deepStrictEqual(res.unresolvedLines, ['4 Esslöffel Butter'])
