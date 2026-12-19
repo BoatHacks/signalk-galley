@@ -3,6 +3,7 @@ const { handle } = require('./http')
 const v = require('../validate')
 const { NotFoundError, ConflictError, ValidationError, StowageRequestError } = require('../errors')
 const { BASE_UNITS, STORAGE_CLASSES, FOOD_CLASSES } = require('../constants')
+const { recipeDietConflicts } = require('../planner/conflicts')
 
 const PROVENANCE = ['own', 'importedUrl', 'importedFile', 'starter']
 
@@ -33,13 +34,29 @@ function ingredientBody (body, config, creating) {
   v.strList(body, 'aliases')
   v.strList(body, 'allergens', { oneOf: config.allergens })
   v.strList(body, 'foodClasses', { oneOf: FOOD_CLASSES })
+  basePrepBody(body.basePrep)
   const out = {}
   for (const k of ['name', 'baseUnit', 'category', 'untracked', 'storageClass', 'openedShelfLifeDays',
-    'openedStorageClass', 'aliases', 'allergens', 'foodClasses']) {
+    'openedStorageClass', 'aliases', 'allergens', 'foodClasses', 'basePrep']) {
     if (body[k] !== undefined) out[k] = body[k]
   }
   if (out.name) out.name = out.name.trim()
   return out
+}
+
+// SPEC 2.19: null clears the base prep steps.
+function basePrepBody (bp) {
+  if (bp === undefined || bp === null) return
+  if (!v.isObject(bp)) v.fail('basePrep must be an object or null')
+  v.str(bp, 'label', { required: true, max: 100 })
+  v.num(bp, 'refAmount', { positive: true })
+  v.num(bp, 'activeMinutes', { integer: true, min: 0 })
+  v.num(bp, 'cookMinutes', { integer: true, min: 0 })
+  v.num(bp, 'chilledShelfLifeDays', { integer: true, min: 0 })
+  v.num(bp, 'frozenShelfLifeDays', { integer: true, min: 0 })
+  if (bp.chilledShelfLifeDays == null && bp.frozenShelfLifeDays == null) {
+    v.fail('basePrep needs a chilled or a frozen shelf life')
+  }
 }
 
 function crewBody (body, config, repos, creating) {
@@ -133,6 +150,9 @@ module.exports = function registerCatalogRoutes (router, ctx) {
     if (recipes.length) throw new ConflictError(`ingredient is used by recipes: ${recipes.join(', ')}`)
     const mappings = db.prepare('SELECT COUNT(*) AS n FROM mappings WHERE ingredient_id = ?').get(id).n
     if (mappings) throw new ConflictError(`ingredient has ${mappings} mapping(s); delete them first`)
+    const plans = db.prepare(`SELECT DISTINCT p.name FROM base_prep b JOIN plans p ON p.id = b.plan_id
+      WHERE b.ingredient_id = ? ORDER BY p.name`).all(id).map(r => r.name)
+    if (plans.length) throw new ConflictError(`ingredient has base prep sessions in plans: ${plans.join(', ')}`)
     ctx.repos().ingredients.remove(id)
     res.status(204).end()
   }))
@@ -154,8 +174,9 @@ module.exports = function registerCatalogRoutes (router, ctx) {
     v.str(body, 'itemId', { required: creating })
     v.num(body, 'packSize', { required: creating, positive: true })
     v.bool(body, 'preferred')
+    v.bool(body, 'prepared')
     const out = {}
-    for (const k of ['itemId', 'packSize', 'preferred']) if (body[k] !== undefined) out[k] = body[k]
+    for (const k of ['itemId', 'packSize', 'preferred', 'prepared']) if (body[k] !== undefined) out[k] = body[k]
     return out
   }
 
@@ -210,6 +231,24 @@ module.exports = function registerCatalogRoutes (router, ctx) {
     let list = repos.recipes.list({ q: q.q, tag: q.tag, heavyWeather: q.heavyWeather === 'true' })
       .map(r => withDerived(r, ingredients))
     if (q.noFridge === 'true') list = list.filter(r => !r.needsFridge)
+    // crew=id,id adds each recipe's allergen, diet and dislike conflicts for
+    // those crew members; excludeConflicts=true drops recipes with an
+    // allergen or diet conflict (a dislike alone keeps the recipe, as it
+    // does not mark a plan slot either).
+    if (q.crew !== undefined && q.crew !== '') {
+      const crewIds = String(q.crew).split(',').map(x => x.trim()).filter(Boolean)
+      const crew = {}
+      for (const id of crewIds) {
+        const c = repos.crew.get(id)
+        if (!c) v.fail(`crew: unknown crew member ${id}`)
+        crew[id] = c
+      }
+      const view = { crew, ingredients: Object.fromEntries(ingredients) }
+      list = list.map(r => Object.assign(r, { conflicts: recipeDietConflicts(r, crewIds, view, ctx.config().dietTags) }))
+      if (q.excludeConflicts === 'true') list = list.filter(r => !r.conflicts.some(c => c.kind !== 'dislike'))
+    } else if (q.excludeConflicts === 'true') {
+      v.fail('excludeConflicts needs crew')
+    }
     res.json(list)
   }))
 

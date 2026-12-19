@@ -27,3 +27,20 @@ test('every registered route is in openApi.json', () => {
     assert.ok(doc.paths[key] && doc.paths[key][m], `${m.toUpperCase()} ${p} missing from openApi.json`)
   }
 })
+
+test('every operation has a unique operationId, a description and resolvable schema refs', () => {
+  const doc = require('../../openApi.json')
+  const ids = new Set()
+  for (const [route, ops] of Object.entries(doc.paths)) {
+    for (const [m, op] of Object.entries(ops)) {
+      assert.ok(op.operationId, `${m} ${route} has no operationId`)
+      assert.ok(!ids.has(op.operationId), `duplicate operationId ${op.operationId}`)
+      ids.add(op.operationId)
+      assert.ok(op.description, `${m} ${route} has no description`)
+    }
+  }
+  const text = JSON.stringify(doc)
+  for (const [, name] of text.matchAll(/"#\/components\/schemas\/(\w+)"/g)) {
+    assert.ok(doc.components.schemas[name], `schema ${name} is referenced but not defined`)
+  }
+})

@@ -88,6 +88,10 @@ function createSlotsRepo (db) {
     const state = data && (d.recipeId || d.portionSource || items.length) ? 'planned' : 'empty'
     const existing = getAt(planId, day, mealId)
     let id
+    // SPEC 3.3: a slot that gets a different recipe leaves its base prep sessions.
+    if (existing && existing.recipeId !== (d.recipeId || null)) {
+      db.prepare('DELETE FROM base_prep_slots WHERE slot_id = ?').run(existing.id)
+    }
     if (existing) {
       id = existing.id
       db.prepare(`UPDATE slots SET state = ?, recipe_id = ?, cooked_servings = ?, eaten_servings = ?, leftover_storage = ?,

@@ -2,7 +2,7 @@
 // item_name is the name stowage-mgmt returned when the slot was saved, shown
 // while stowage-mgmt is unavailable.
 module.exports = {
-  version: 3,
+  version: 4,
   up (db) {
     db.exec(`
       CREATE TABLE slot_items (

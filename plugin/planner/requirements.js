@@ -10,6 +10,7 @@ const {
   isItemSlot,
   plannedCookEvents
 } = require('./plan')
+const { servedLines } = require('./basePrep')
 
 // Stock entries for one ingredient: every mapped item with stock at the
 // plan's site, as base-unit amounts.
@@ -19,6 +20,7 @@ function stockEntries (ingredientId, mappings, stock) {
     if (m.ingredientId !== ingredientId) continue
     const item = stock.items[m.itemId]
     if (!item || !(item.quantity > 0)) continue
+    if (m.basePrepId || m.prepared) continue // only for lines a base prep session serves (SPEC 2.19)
     entries.push({
       itemId: m.itemId,
       mappingId: m.id,
@@ -61,21 +63,30 @@ function computeRequirements (snapshot, stock) {
   const itemResult = allocateItemSlots(snapshot, stock)
   stock = itemResult.remainingStock
   const events = plannedCookEvents(snapshot)
+  const served = servedLines(snapshot)
 
   const tracked = new Map() // ingredientId -> { required, needs: [{ date, amount }], usedBy }
   const untracked = new Map() // ingredientId -> usedBy
   const unresolved = new Map() // recipeId -> usedBy
 
   for (const ev of events) {
-    const recipe = recipes[ev.recipeId]
-    if (!recipe) continue
     const ref = { kind: ev.kind, id: ev.id, day: ev.day, mealId: ev.mealId }
-    if (recipe.unresolvedLines && recipe.unresolvedLines.length) {
-      if (!unresolved.has(recipe.id)) unresolved.set(recipe.id, [])
-      unresolved.get(recipe.id).push(ref)
+    let lines
+    let factor = 1
+    if (ev.kind === 'basePrep') {
+      lines = [{ ingredientId: ev.ingredientId, amount: ev.amount }]
+    } else {
+      const recipe = recipes[ev.recipeId]
+      if (!recipe) continue
+      if (recipe.unresolvedLines && recipe.unresolvedLines.length) {
+        if (!unresolved.has(recipe.id)) unresolved.set(recipe.id, [])
+        unresolved.get(recipe.id).push(ref)
+      }
+      factor = ev.servings / recipe.yield
+      const servedHere = ev.kind === 'slot' ? served.get(ev.id) : null
+      lines = servedHere ? recipe.lines.filter(l => !servedHere.has(l.ingredientId)) : recipe.lines
     }
-    const factor = ev.servings / recipe.yield
-    for (const line of recipe.lines) {
+    for (const line of lines) {
       const ing = ingredients[line.ingredientId]
       if (!ing) continue
       if (ing.untracked) {
@@ -95,7 +106,7 @@ function computeRequirements (snapshot, stock) {
   const result = []
   for (const [ingredientId, t] of tracked) {
     const ing = ingredients[ingredientId]
-    const mapped = mappings.some(m => m.ingredientId === ingredientId && !m.opened)
+    const mapped = mappings.some(m => m.ingredientId === ingredientId && !m.opened && !m.prepared)
     const row = {
       ingredientId,
       name: ing.name,
@@ -124,7 +135,7 @@ function computeRequirements (snapshot, stock) {
 
   for (const [ingredientId, usedBy] of untracked) {
     const ing = ingredients[ingredientId]
-    const mapped = mappings.some(m => m.ingredientId === ingredientId && !m.opened)
+    const mapped = mappings.some(m => m.ingredientId === ingredientId && !m.opened && !m.prepared)
     let inStock = null
     if (stockKnown) inStock = stockEntries(ingredientId, mappings, stock).length > 0
     result.push({

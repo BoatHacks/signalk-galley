@@ -24,7 +24,9 @@ ingredients out of stock when a meal is cooked. Stock lives in
   first), tracks opened packs, and stows leftovers and prepped portions as
   items with an expiry date.
 - Suggestions: recipes that use stock that expires soon, empty slots that
-  leftovers can fill, and a prep offer for passage days.
+  leftovers can fill, a prep offer for passage days, and a base prep offer for
+  single ingredients that several meals use (boil 2 kg of potatoes once for
+  three meals).
 
 ## Requirements
 
@@ -65,6 +67,13 @@ Bootstrap Icons are vendored under `public/vendor/`. The display follows
 REST API under `/plugins/signalk-galley/api`, described in
 [`openApi.json`](openApi.json) and shown in the server's OpenAPI viewer.
 Errors are `{ "error": "..." }`.
+
+The document is complete enough for an LLM to build a meal plan: give it
+`openApi.json` and a Signal K access token with read/write access. Its
+`info.description` lists the calls in order: crew and compatible recipes,
+stock and expiring food, plan creation, all slots in one
+`PUT /api/plans/{id}/slots`, then warnings and the shopping list. Planning
+never changes stowage-mgmt stock; only the cook routes do.
 
 ## Development
 

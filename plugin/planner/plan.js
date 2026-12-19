@@ -25,10 +25,10 @@ function mealIndex (plan, mealId) {
   return i === -1 ? plan.meals.length : i
 }
 
-// Sort key for date order. Prep sessions on a day come before that day's
-// meals; meals follow the plan's meal order.
+// Sort key for date order. Prep and base prep sessions on a day come before
+// that day's meals; meals follow the plan's meal order.
 function eventOrder (plan, ev) {
-  return [ev.day, ev.kind === 'prep' ? -1 : mealIndex(plan, ev.mealId)]
+  return [ev.day, ev.kind === 'prep' || ev.kind === 'basePrep' ? -1 : mealIndex(plan, ev.mealId)]
 }
 
 function compareEvents (plan) {
@@ -66,8 +66,9 @@ function isItemSlot (slot) {
   return !slot.recipeId && !slot.portionSource && Array.isArray(slot.items) && slot.items.length > 0
 }
 
-// Planned events that need ingredients (SPEC 2.1): planned recipe slots and
-// planned prep sessions, each with its cooked servings, in date order.
+// Planned events that need ingredients (SPEC 2.1, 2.19): planned recipe
+// slots and planned prep sessions, each with its cooked servings, and planned
+// base prep sessions with their ingredient and amount, in date order.
 function plannedCookEvents (snapshot) {
   const { plan } = snapshot
   const events = []
@@ -91,6 +92,18 @@ function plannedCookEvents (snapshot) {
       mealId: null,
       recipeId: prep.recipeId,
       servings: prep.servings
+    })
+  }
+  for (const bp of snapshot.basePrep || []) {
+    if (bp.state !== 'planned' || !(bp.amount > 0)) continue
+    events.push({
+      kind: 'basePrep',
+      id: bp.id,
+      day: bp.day,
+      mealId: null,
+      recipeId: null,
+      ingredientId: bp.ingredientId,
+      amount: bp.amount
     })
   }
   return events.sort(compareEvents(plan))
