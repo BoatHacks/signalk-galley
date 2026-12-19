@@ -19,7 +19,7 @@ function tempDb (t) {
 
 test('migrations run once and record the schema version', (t) => {
   const { db, dir } = tempDb(t)
-  assert.strictEqual(db.prepare('SELECT version FROM schema_version').get().version, 1)
+  assert.strictEqual(db.prepare('SELECT version FROM schema_version').get().version, 2)
   const again = openDb(dir)
   assert.strictEqual(again.prepare('SELECT COUNT(*) AS n FROM schema_version').get().n, 1)
   again.close()
@@ -55,6 +55,10 @@ test('ingredients, recipes and crew round-trip with their child lists', (t) => {
   const c = repos.crew.create({ name: 'Ana', dietTags: ['vegan'], allergens: ['nuts'] })
   assert.deepStrictEqual(repos.crew.update(c.id, { allergens: [] }).allergens, [])
   assert.deepStrictEqual(repos.crew.get(c.id).dietTags, ['vegan'])
+  const olives = repos.ingredients.create({ name: 'olives', baseUnit: 'g' })
+  assert.deepStrictEqual(repos.crew.update(c.id, { dislikes: [olives.id] }).dislikes, [olives.id])
+  repos.ingredients.remove(olives.id)
+  assert.deepStrictEqual(repos.crew.get(c.id).dislikes, [])
 })
 
 test('plans keep days, meals and crew; slots and prep sessions load into a planner snapshot', (t) => {

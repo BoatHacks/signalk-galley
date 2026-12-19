@@ -71,6 +71,7 @@ test('state colours: unknown stock is grey, never green', async () => {
   assert.strictEqual(h.slotTheme({ state: 'cooking' }, []), 'red')
   assert.strictEqual(h.slotTheme({ state: 'planned' }, [{}]), 'orange')
   assert.strictEqual(h.slotTheme({ state: 'planned' }, []), 'teal')
+  assert.strictEqual(h.slotTheme({ state: 'planned' }, [{ kind: 'dislike' }]), 'teal')
   assert.strictEqual(h.slotTheme({ state: 'cooked' }, []), 'green')
 })
 
@@ -85,4 +86,5 @@ test('warning texts name crew and ingredient', async () => {
   const names = { crew: { c1: 'Ana' }, ingredients: { i1: 'beef' } }
   assert.strictEqual(h.warningText({ kind: 'diet', crewId: 'c1', ingredientId: 'i1', dietTag: 'vegetarian', foodClass: 'meat' }, names), 'Ana (vegetarian): beef is meat')
   assert.strictEqual(h.warningText({ kind: 'allergen', crewId: 'c1', ingredientId: 'i1', allergen: 'milk' }, names), 'Ana: beef contains milk')
+  assert.strictEqual(h.warningText({ kind: 'dislike', crewId: 'c1', ingredientId: 'i1' }, names), 'Ana does not like beef')
 })

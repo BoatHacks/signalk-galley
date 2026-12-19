@@ -19,7 +19,7 @@ Inventory lives in signalk-stowage-mgmt (BoatHacks). signalk-galley does not kee
 - **Untracked ingredient**: an ingredient such as a spice, soy sauce or pepper whose amounts are neither summed nor deducted; only whether it is in stock matters.
 - **Item**: a stowage-mgmt item (a specific product, e.g. "Mutti chopped tomatoes 400 g").
 - **Mapping**: a link from one ingredient to one item, carrying the pack size (how many base units one item contains). One ingredient maps to n items.
-- **Crew member**: a person with diet constraints (diet tags, allergens).
+- **Crew member**: a person with diet constraints (diet tags, allergens) and ingredients they do not like.
 - **Food class**: a category of food an ingredient belongs to (meat, dairy, ...), used to check diet tags.
 - **Plan**: a trip with a start date, a number of days, crew per day, its own list of meals, and meal slots.
 - **Meal**: a named eating time (e.g. breakfast, 07:30) in a plan's meal list. A 6-on/6-off passage plan might have two meals plus snacks.
@@ -49,7 +49,7 @@ stowage-mgmt 1.4.2 lacks the following. Issues are opened against BoatHacks/sign
 3. On hand is computed live from stowage-mgmt at request time, never cached as truth.
 4. Shopping list lines are rounded up to whole packs of the mapping marked preferred for that ingredient; if none is preferred, the largest pack size is used.
 5. An ingredient with no mapping is listed in the shopping list in base units with a "not mapped" flag and is treated as zero on hand.
-6. A meal slot conflicts with diet constraints when, for any crew member on board that day, the recipe contains an ingredient carrying one of their allergens or breaks one of their diet tags (section 2.1). Conflicts are warnings, not blocks.
+6. A meal slot conflicts with diet constraints when, for any crew member on board that day, the recipe contains an ingredient carrying one of their allergens or breaks one of their diet tags (section 2.1). Conflicts are warnings, not blocks. A recipe that contains an ingredient a crew member on board that day dislikes gets a dislike note on the slot; a note does not mark the slot as conflicting.
 7. Deduction on cook: for each ingredient line, the plugin deducts from mapped items, earliest expiry first, until the scaled amount is covered. Opened packs (rule 8) normally expire first and are therefore used first.
 8. Opened packs: when deduction leaves part of a pack unused, the plugin decrements the source item by one and creates an opened item in stowage-mgmt holding the remainder. The opened item has quantity 1, a mapping flagged `opened` with pack size = remaining amount, and expiry = cook date + the ingredient's opened shelf life, capped at the source item's own expiry. It is placed in the configured location for the ingredient's opened storage class (e.g. fridge for chilled), or in the source item's placement if none is configured. Opened items are created with stowage-mgmt's `transient` flag. When a later deduction uses an opened item completely, the plugin deletes the item and its mapping; when it uses it partly, the plugin reduces the mapping's pack size.
 9. An ingredient without an opened shelf life set has no opened items: a partly used pack counts as one consumed item.
@@ -100,7 +100,7 @@ Deleting an ingredient that recipe lines or mappings use, a recipe that slots or
 - **Ingredient**: id, name, category, untracked flag, base unit, storage class (ambient, chilled, frozen), opened shelf life in days (optional), opened storage class (optional), allergens[], food classes[] (section 2.1).
 - **Mapping**: ingredient id, stowage item id, pack size (in the ingredient's base unit), preferred flag, opened flag, source mapping id (for opened mappings).
 - **Recipe**: id, name, provenance, yield, prep/cook minutes, steps (text), heavy-weather flag, tags[] (free text), source URL, ingredient lines (ingredient id, amount in base unit, note; for an untracked ingredient the amount is optional and the note holds text such as "to taste"), reheat minutes (optional; config default applies when empty), chilled shelf life in days, frozen shelf life in days (both optional; config defaults apply when empty). "Needs fridge/freezer" is derived: true if any ingredient has storage class chilled or frozen.
-- **Crew member**: id, name, diet tags[], allergens[]. Diet tags and allergens come from fixed lists (section 9).
+- **Crew member**: id, name, diet tags[], allergens[], dislikes[] (catalog ingredient ids). Diet tags and allergens come from fixed lists (section 9). Deleting an ingredient removes it from every crew member's dislikes.
 - **Recipe provenance**: source (own, imported URL, imported file, starter set), license, attribution, AI-generated flag.
 - **Plan**: id, name, stowage-mgmt site id (default: the vessel site), start date, days, state, meals (ordered list of name and optional time of day, copied from the config default when the plan is created), crew-on-board per day, passage flag per day. On hand, deduction, opened items and portion items all use this site.
 - **Meal slot**: plan id, day index, meal id, state, and either (recipe id, cooked servings, eaten servings, leftover storage class) or (portion source: portion item id, prep session id or meal slot id; eaten servings).

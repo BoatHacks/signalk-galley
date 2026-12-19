@@ -57,6 +57,15 @@ test('SPEC 3.4: deleting an ingredient, recipe or crew member in use is refused 
   assert.match(r.body.error, /Trip/)
 })
 
+test('crew dislikes take known ingredient ids', async (t) => {
+  const s = await server(t)
+  const crew = (await s.post('/crew', { name: 'Ana', dislikes: ['ing:beans'] })).body
+  assert.deepStrictEqual(crew.dislikes, ['ing:beans'])
+  const r = await s.put('/crew/' + crew.id, { dislikes: ['ing:ghost'] })
+  assert.strictEqual(r.status, 400)
+  assert.match(r.body.error, /ing:ghost/)
+})
+
 test('recipes filter by name, tag, heavy weather and fridge need', async (t) => {
   const s = await server(t)
   await s.post('/recipes', { name: 'Milk rice', yield: 2, heavyWeather: true, tags: ['sweet'], lines: [{ ingredientId: 'ing:rice', amount: 100 }, { ingredientId: 'ing:milk', amount: 500 }] })

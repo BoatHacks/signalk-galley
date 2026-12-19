@@ -7,7 +7,8 @@ function createCrewRepo (db) {
       id: row.id,
       name: row.name,
       dietTags: db.prepare('SELECT diet_tag AS v FROM crew_diet_tags WHERE crew_id = ? ORDER BY diet_tag').all(row.id).map(r => r.v),
-      allergens: db.prepare('SELECT allergen AS v FROM crew_allergens WHERE crew_id = ? ORDER BY allergen').all(row.id).map(r => r.v)
+      allergens: db.prepare('SELECT allergen AS v FROM crew_allergens WHERE crew_id = ? ORDER BY allergen').all(row.id).map(r => r.v),
+      dislikes: db.prepare('SELECT ingredient_id AS v FROM crew_dislikes WHERE crew_id = ? ORDER BY ingredient_id').all(row.id).map(r => r.v)
     }
   }
 
@@ -21,6 +22,11 @@ function createCrewRepo (db) {
       db.prepare('DELETE FROM crew_allergens WHERE crew_id = ?').run(id)
       const ins = db.prepare('INSERT OR IGNORE INTO crew_allergens (crew_id, allergen) VALUES (?, ?)')
       for (const a of data.allergens) ins.run(id, a)
+    }
+    if (Array.isArray(data.dislikes)) {
+      db.prepare('DELETE FROM crew_dislikes WHERE crew_id = ?').run(id)
+      const ins = db.prepare('INSERT OR IGNORE INTO crew_dislikes (crew_id, ingredient_id) VALUES (?, ?)')
+      for (const i of data.dislikes) ins.run(id, i)
     }
   }
 

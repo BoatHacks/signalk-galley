@@ -218,6 +218,14 @@ function PlanSettings ({ plan, onDone }) {
   <//>`
 }
 
+// Grid cell badge: conflict count, or a dislike count when only dislikes apply.
+function warnBadge (w) {
+  const hard = w.filter(x => x.kind !== 'dislike').length
+  if (hard) return html`<span class="sub warn"><i class="bi bi-exclamation-triangle"></i> ${hard}</span>`
+  if (w.length) return html`<span class="sub"><i class="bi bi-hand-thumbs-down"></i> ${w.length}</span>`
+  return null
+}
+
 function warningsFor (view, slotId) {
   return view.conflicts.filter(c => c.slotId === slotId)
 }
@@ -263,7 +271,7 @@ function Grid ({ view, selected, onSelect, focusDay, setFocusDay, preDays, setPr
       onClick=${() => onSelect({ kind: 'slot', day: d, mealId: meal.id })}>
       <span class="slot-name">${slotLabel(slot, view) || html`<span class="sub">-</span>`}</span>
       ${slot && slot.state !== 'planned' && slot.state !== 'empty' ? html`<span class="sub">${slot.state === 'cooking' ? 'cook failed, retry' : slot.state}</span>` : null}
-      ${w.length ? html`<span class="sub warn"><i class="bi bi-exclamation-triangle"></i> ${w.length}</span>` : null}
+      ${warnBadge(w)}
     </button>`
   }
 
@@ -368,7 +376,7 @@ function SlotEditor ({ view, day, mealId, onClose }) {
   const date = addDays(plan.startDate, day)
   return html`<${Panel} label=${(meal ? meal.name : '') + ' / ' + weekday(date) + ' ' + date} theme=${slotTheme(slot, warnings)}>
     <div class="row close-row"><${Btn} small onClick=${onClose} title="Close"><i class="bi bi-x-lg"></i><//></div>
-    ${warnings.length ? html`<ul class="warnings">${warnings.map((w, i) => html`<li key=${i}><i class="bi bi-exclamation-triangle"></i> ${warningText(w, names.value)}</li>`)}</ul>` : null}
+    ${warnings.length ? html`<ul class="warnings">${warnings.map((w, i) => html`<li key=${i}><i class=${w.kind === 'dislike' ? 'bi bi-hand-thumbs-down' : 'bi bi-exclamation-triangle'}></i> ${warningText(w, names.value)}</li>`)}</ul>` : null}
     ${slot && slot.state === 'cooked' ? html`<p class="sub">Cooked on ${slot.cookedAt}.</p>` : null}
     ${slot && slot.state === 'cooking' ? html`<p class="warn">The cook stopped part-way. Cook again to finish the remaining stock changes.</p>` : null}
     ${slot && slot.state === 'skipped' ? html`<p class="sub">Skipped. Save a recipe or portion to plan it again.</p>` : null}

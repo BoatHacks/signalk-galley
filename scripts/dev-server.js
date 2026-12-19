@@ -65,7 +65,7 @@ async function seedDemo (base) {
   }
   await call('POST', '/crew', { name: 'Ana', dietTags: ['vegetarian'] })
   await call('POST', '/crew', { name: 'Ben', allergens: ['milk'] })
-  await call('POST', '/crew', { name: 'Caro' })
+  await call('POST', '/crew', { name: 'Caro', dislikes: ['off:en:onion'] })
   const plan = await call('POST', '/plans', { name: 'Baltic summer', startDate: new Date().toISOString().slice(0, 10), days: 7 })
   const recipes = await call('GET', '/recipes')
   const meal = n => plan.meals.find(m => m.name === n).id
