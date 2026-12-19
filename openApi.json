@@ -528,7 +528,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "name contains"
+            "description": "recipe name, or an ingredient name or alias, contains"
           },
           {
             "name": "tag",

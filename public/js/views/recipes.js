@@ -3,7 +3,7 @@
 import { html, useState, useRef } from '../lib.js'
 import { api, enc, BASE, canWrite } from '../api.js'
 import { recipes, recipesById, ingredients, ingredientsById, refreshRecipes, refreshIngredients, reportError, showToast } from '../store.js'
-import { formatAmount, parseDecimal, parseInteger, buildHash, byName } from '../helpers.js'
+import { formatAmount, parseDecimal, parseInteger, buildHash, byName, recipeMatches } from '../helpers.js'
 import { Panel, Field, TextInput, Btn, WriteBtn, Toggle, Tag, Empty } from '../components.js'
 
 export function RecipesView ({ route }) {
@@ -25,9 +25,8 @@ function RecipeList ({ query }) {
   const set = patch => { window.location.hash = buildHash(['recipes'], Object.assign({ q, tag, heavy: heavy ? '1' : '', nofridge: noFridge ? '1' : '' }, patch)) }
   const tags = {}
   recipes.value.forEach(r => r.tags.forEach(t => { tags[t] = true }))
-  const needle = q.toLowerCase()
   const list = recipes.value.filter(r =>
-    (!needle || r.name.toLowerCase().indexOf(needle) >= 0 || r.tags.some(t => t.toLowerCase().indexOf(needle) >= 0)) &&
+    recipeMatches(r, q, ingredientsById.value) &&
     (!tag || r.tags.indexOf(tag) >= 0) &&
     (!heavy || r.heavyWeather) &&
     (!noFridge || !r.needsFridge)
@@ -35,7 +34,7 @@ function RecipeList ({ query }) {
 
   return html`<div>
     <div class="toolbar">
-      <div class="toolbar-main"><input type="text" aria-label="Search recipes" placeholder="Search recipes" value=${q} onInput=${e => set({ q: e.target.value })} /></div>
+      <div class="toolbar-main"><input type="text" aria-label="Search recipes" placeholder="Search recipes or ingredients" value=${q} onInput=${e => set({ q: e.target.value })} /></div>
       <div class="row">
         <${WriteBtn} theme="green" onClick=${() => { window.location.hash = '#/recipes/new' }}>New recipe<//>
       </div>

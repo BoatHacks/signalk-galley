@@ -459,7 +459,7 @@ const ROUTES = [
     'Every recipe with its ingredient lines. With crew, each recipe gets the allergen, diet and dislike conflicts for those crew members; add excludeConflicts=true to leave out recipes with an allergen or diet conflict.',
     {
       params: [
-        q('q', 'name contains'),
+        q('q', 'recipe name, or an ingredient name or alias, contains'),
         q('tag', 'has this tag'),
         q('heavyWeather', 'true: heavy-weather recipes only', en(['true', 'false'])),
         q('noFridge', 'true: recipes without chilled or frozen ingredients', en(['true', 'false'])),

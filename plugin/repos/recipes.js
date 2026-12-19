@@ -65,7 +65,7 @@ function createRecipesRepo (db) {
     }
   }
 
-  // Filters: q (name substring, case-insensitive), tag (exact), heavyWeather
+  // Filters: q (substring of the name or an ingredient name or alias, case-insensitive), tag (exact), heavyWeather
   // (true only).
   // The noFridge filter needs ingredient storage classes and is applied by
   // the caller.
@@ -74,8 +74,9 @@ function createRecipesRepo (db) {
     const where = []
     const params = []
     if (f.q) {
-      where.push("name LIKE ? ESCAPE '\\'")
-      params.push('%' + String(f.q).replace(/[\\%_]/g, c => '\\' + c) + '%')
+      where.push("(name LIKE ? ESCAPE '\\' OR id IN (SELECT l.recipe_id FROM recipe_lines l JOIN ingredients i ON i.id = l.ingredient_id WHERE i.name LIKE ? ESCAPE '\\' OR i.id IN (SELECT ingredient_id FROM ingredient_aliases WHERE alias LIKE ? ESCAPE '\\')))")
+      const like = '%' + String(f.q).replace(/[\\%_]/g, c => '\\' + c) + '%'
+      params.push(like, like, like)
     }
     if (f.tag) {
       where.push('id IN (SELECT recipe_id FROM recipe_tags WHERE tag = ?)')

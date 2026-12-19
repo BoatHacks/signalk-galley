@@ -173,6 +173,18 @@ export function warningText (w, names) {
   }
 }
 
+// Recipe search: case-insensitive substring of the recipe name, a tag, an
+// ingredient name or alias, or an unresolved line.
+export function recipeMatches (recipe, q, ingredientsById) {
+  const needle = String(q || '').trim().toLowerCase()
+  if (!needle) return true
+  const has = s => String(s || '').toLowerCase().indexOf(needle) >= 0
+  return has(recipe.name) ||
+    (recipe.tags || []).some(has) ||
+    (recipe.lines || []).some(l => { const i = ingredientsById[l.ingredientId]; return Boolean(i) && (has(i.name) || (i.aliases || []).some(has)) }) ||
+    (recipe.unresolvedLines || []).some(has)
+}
+
 export function byName (a, b) {
   const x = String(a.name || '').toLowerCase()
   const y = String(b.name || '').toLowerCase()

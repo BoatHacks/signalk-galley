@@ -92,3 +92,16 @@ test('warning texts name crew and ingredient', async () => {
   assert.strictEqual(h.warningText({ kind: 'allergen', crewId: 'c1', ingredientId: 'i1', allergen: 'milk' }, names), 'Ana: beef contains milk')
   assert.strictEqual(h.warningText({ kind: 'dislike', crewId: 'c1', ingredientId: 'i1' }, names), 'Ana does not like beef')
 })
+
+test('recipe search matches name, tags, ingredient names and unresolved lines', async () => {
+  const h = await load()
+  const byId = { a: { id: 'a', name: 'Spring onions', aliases: ['scallions'] }, b: { id: 'b', name: 'Bamboo sprouts' }, c: { id: 'c', name: 'Rice' } }
+  const r = (name, ids, extra) => Object.assign({ name, tags: [], unresolvedLines: [], lines: ids.map(i => ({ ingredientId: i })) }, extra)
+  const list = [r('Stir fry', ['b', 'c']), r('Omelette', ['a']), r('Rice pudding', ['c']), r('Soup', [], { unresolvedLines: ['2 sprigs thyme'] }), r('Dal', ['x'], { tags: ['spicy'] })]
+  const names = q => list.filter(x => h.recipeMatches(x, q, byId)).map(x => x.name)
+  assert.deepStrictEqual(names('spr'), ['Stir fry', 'Omelette', 'Soup'])
+  assert.deepStrictEqual(names('RICE'), ['Stir fry', 'Rice pudding'])
+  assert.deepStrictEqual(names('spicy'), ['Dal'])
+  assert.deepStrictEqual(names('scallion'), ['Omelette'])
+  assert.deepStrictEqual(names('  '), list.map(x => x.name))
+})
