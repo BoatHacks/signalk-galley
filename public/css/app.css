@@ -305,7 +305,11 @@ button.slot.droppable { border-color: var(--color-teal); }
 button.slot.drop-over { background: rgba(var(--color-teal-rgb), 0.22); }
 
 .step-index { display: flex; flex-wrap: wrap; margin: 0 -4px 8px; }
-.step-text { font-size: 1.5rem; line-height: 1.5; margin: 0; min-height: 30vh; }
+.step-text { font-size: 1.5rem; line-height: 1.5; margin: 0; min-height: 12vh; }
 .step-nav { display: flex; justify-content: space-between; margin-top: 12px; }
 .step-nav .btn { min-width: 40%; min-height: 64px; justify-content: center; }
 button.slot.movable { cursor: grab; }
+.step-side { display: block; width: 100%; text-align: left; font: inherit; font-size: 0.95rem; line-height: 1.4; color: var(--text-muted); background: none; border: 1px dashed rgba(var(--color-grey-rgb), 0.5); padding: 10px 12px; margin: 8px 0; cursor: pointer; opacity: 0.8; }
+.step-side .sub { display: block; }
+.step-current { border-width: 2px; }
+.step-current .step-text { min-height: 12vh; margin-bottom: 14px; }
