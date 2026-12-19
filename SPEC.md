@@ -110,6 +110,7 @@ Deleting an ingredient that recipe lines or mappings use, a recipe that slots or
 ## 5. Sources / Inputs
 
 - **stowage-mgmt in-process API**: item search, item quantities per site, expiry dates, item create, quantity writes, delete. If stowage-mgmt is not installed or not started, recipes, plans and ingredient totals still work; on-hand shows as unknown, the shopping list lists full required amounts, and cook deduction is refused with an error.
+- **signalk-checklist** (optional): the shopping list export creates a new list there through its REST import route, `POST /plugins/signalk-checklist/lists/import`. Each export creates another list; galley does not update or delete lists it exported.
 - **Recipe import**: URL (server fetches the page and parses schema.org `Recipe` JSON-LD), Mealie export, Tandoor export, signalk-galley's own JSON export. Imported ingredient lines that can't be matched to a catalog ingredient are kept as unresolved text for the user to map; a recipe with unresolved lines can be planned, and its requirements warn that those lines are not counted.
 - **Bundled starter set**: recipes plus their ingredient catalog entries, without mappings. Recipes are written from scratch for the plugin and licensed with it; no third-party collection is bundled. Recipes written with AI assistance carry the AI-generated flag.
 - **Bundled ingredient catalog**: the ingredients the starter recipes use, extracted from the Open Food Facts ingredients taxonomy (its `allergens` and vegan/vegetarian properties) and hand-checked, with food classes added by hand. Shipped as a separate data file under ODbL 1.0 with Open Food Facts attribution, independent of the plugin code's license. Ingredients the user creates get their flags entered by the user.
@@ -133,7 +134,7 @@ Base path `/plugins/signalk-galley/api`. Errors are flat `{error: "..."}`, match
 - `GET /portions` portion items currently in stock, with recipe, servings left and expiry
 - `POST /plans/:id/slots/:day/:meal/cook`, `POST .../skip`
 - `GET /plans/:id/requirements` per ingredient: required, on hand, shortfall
-- `GET /plans/:id/shopping-list`, `GET /plans/:id/shopping-list.txt` (plain text for printing or sharing)
+- `GET /plans/:id/shopping-list`, `GET /plans/:id/shopping-list.txt` (plain text for printing or sharing), `GET /plans/:id/shopping-list.checklist.json` (list document for signalk-checklist's import: one section per category, one unchecked item per line)
 - `GET /suggestions/expiring` recipes ranked by how much soon-expiring stock they use, each ingredient judged by its category's window
 
 ### 6.2 Events
@@ -142,7 +143,7 @@ None in MVP.
 
 ## 7. User Interface
 
-Webapp tabs: Recipes, Ingredients (with mappings), Crew, Plan (day x meal grid with conflict and cooked markers, a prep row per day including pre-departure days, and portion suggestions to confirm; passage days marked per day, with the prep offer shown above the grid when rule 2.17 applies), Portions (cooked food in stock), Shopping list (view, print, copy as text; it never changes stowage-mgmt). Visual style and constraints follow the BoatHacks signalk-visuals skill: dark console look in day and night (`environment.mode`) with a per-browser light mode for daytime, buildless, Chromium 69 for MFD use, vendored dependencies, 48 px touch targets on phones, light print stylesheet for the shopping list.
+Webapp tabs: Recipes, Ingredients (with mappings), Crew, Plan (day x meal grid with conflict and cooked markers, a prep row per day including pre-departure days, and portion suggestions to confirm; passage days marked per day, with the prep offer shown above the grid when rule 2.17 applies), Portions (cooked food in stock), Shopping list (view, print, copy as text, export to signalk-checklist as a new list; it never changes stowage-mgmt). Visual style and constraints follow the BoatHacks signalk-visuals skill: dark console look in day and night (`environment.mode`) with a per-browser light mode for daytime, buildless, Chromium 69 for MFD use, vendored dependencies, 48 px touch targets on phones, light print stylesheet for the shopping list.
 
 ### 7.1 Dates
 

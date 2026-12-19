@@ -92,6 +92,9 @@ test('requirements and shopping list without stowage-mgmt list full amounts; con
   assert.match(txt.headers.get('content-type'), /text\/plain/)
   assert.match(txt.text, /Stock unknown/)
   assert.match(txt.text, /- milk: 400 ml \(not mapped\)/)
+  const doc = (await s.get(`/plans/${plan.id}/shopping-list.checklist.json`)).body
+  assert.strictEqual(doc.name, `Shopping: ${plan.name} (${plan.startDate})`)
+  assert.ok(doc.items.some(i => i.type === 'item' && i.label === 'milk: 400 ml (not mapped)' && i.checked === false))
 })
 
 test('requirements use stock at the plan site when stowage-mgmt is available', async (t) => {

@@ -19,7 +19,8 @@ ingredients out of stock when a meal is cooked. Stock lives in
 - Plans: a day x meal grid with per-plan meals, crew per day, passage days,
   prep sessions (also before departure), leftovers and prepped portions.
 - Shopping list: what the plan needs minus what is on board, grouped by
-  category, printable and copyable as text. It never changes stowage-mgmt.
+  category, printable, copyable as text, and exportable as a new list to
+  signalk-checklist. It never changes stowage-mgmt.
 - Cooking a meal deducts the ingredients from stowage-mgmt (earliest expiry
   first), tracks opened packs, and stows leftovers and prepped portions as
   items with an expiry date.
