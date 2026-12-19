@@ -40,12 +40,18 @@ function jsonLdBlocks (html) {
   return out
 }
 
+// HelloFresh steps give "2 EL [3 EL | 4 EL] Butter\*" for 2, 3 and 4 servings;
+// the first value matches the recipe's yield, "\*" marks items not in the box.
+function cleanStep (s) {
+  return s.replace(/\s*\[[^\]|]*\|[^\]]*\]/g, '').replace(/\\\*/g, '')
+}
+
 function instructions (value) {
   const steps = []
   function walk (v) {
     if (!v) return
     if (typeof v === 'string') {
-      steps.push(text(v))
+      steps.push(cleanStep(text(v)))
       return
     }
     if (Array.isArray(v)) {

@@ -18,12 +18,17 @@ const UNITS = {
   tbsp: ['ml', 15], tablespoon: ['ml', 15], tablespoons: ['ml', 15], tbs: ['ml', 15],
   cup: ['ml', 240], cups: ['ml', 240],
   pc: ['pc', 1], pcs: ['pc', 1], piece: ['pc', 1], pieces: ['pc', 1],
-  clove: ['pc', 1], cloves: ['pc', 1]
+  clove: ['pc', 1], cloves: ['pc', 1],
+  // German
+  gramm: ['g', 1], kilogramm: ['g', 1000], kilo: ['g', 1000],
+  el: ['ml', 15], esslöffel: ['ml', 15], tl: ['ml', 5], teelöffel: ['ml', 5],
+  stück: ['pc', 1], stk: ['pc', 1], zehe: ['pc', 1], zehen: ['pc', 1]
 }
 
 // Units that only say how much, not what: kept in the note.
 const VAGUE_UNITS = ['pinch', 'pinches', 'dash', 'dashes', 'handful', 'handfuls', 'sprig', 'sprigs', 'bunch', 'bunches',
-  'can', 'cans', 'tin', 'tins', 'jar', 'jars', 'packet', 'packets', 'pack', 'packs']
+  'can', 'cans', 'tin', 'tins', 'jar', 'jars', 'packet', 'packets', 'pack', 'packs',
+  'prise', 'prisen', 'msp', 'bund', 'zweig', 'zweige', 'dose', 'dosen', 'glas', 'packung', 'packungen', 'päckchen']
 
 const DESCRIPTORS = ['chopped', 'diced', 'minced', 'sliced', 'grated', 'crushed', 'fresh', 'freshly', 'dried', 'ground',
   'large', 'small', 'medium', 'finely', 'roughly', 'whole', 'peeled', 'of', 'a', 'an', 'the',
@@ -152,7 +157,7 @@ function splitLine (text) {
     const after = paren[3].replace(/^(cans?|tins?|jars?|packs?|packets?)\s+/i, '')
     return { amount: amount * inner, unit: paren[2].toLowerCase(), rest: after }
   }
-  const u = /^([a-zA-Z]+)\.?\s+(.*)$/.exec(rest)
+  const u = /^([a-zA-ZäöüßÄÖÜ]+)\.?\s+(.*)$/.exec(rest)
   if (u) {
     const word = u[1].toLowerCase()
     if (UNITS[word] || VAGUE_UNITS.includes(word)) return { amount, unit: word, rest: u[2] }

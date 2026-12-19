@@ -164,3 +164,19 @@ test('file import detects Mealie and Tandoor JSON, their ZIP exports, and galley
   assert.strictEqual(d.kind, 'galley')
   assert.throws(() => detect(Buffer.from('hello')), /unrecognised file/)
 })
+
+test('German lines, units and HelloFresh step markup', () => {
+  const cases = [
+    ['150 g Tomatenmark', 'off:en:tomato-concentrate', 150],
+    ['1 Stück Zwiebel', 'off:en:onion', 1],
+    ['2 Zehen Knoblauch', 'off:en:garlic', 2],
+    ['400 g Kartoffeln', 'off:en:potato', 400]
+  ]
+  for (const [line, id, amount] of cases) {
+    assert.deepStrictEqual(parseIngredientLine(line, index), { ingredientId: id, amount, note: line }, line)
+  }
+  assert.strictEqual(parseIngredientLine('nach Geschmack Salz', index).ingredientId, 'off:en:salt')
+  const ld = { '@type': 'Recipe', name: 'x', recipeYield: 2, recipeInstructions: [{ '@type': 'HowToStep', text: '2 EL [3 EL | 4 EL] Butter\\* erhitzen.' }] }
+  const r = parseHtml('<script type="application/ld+json">' + JSON.stringify(ld) + '</script>', 'https://example.org/r')
+  assert.strictEqual(r.steps, '2 EL Butter erhitzen.')
+})

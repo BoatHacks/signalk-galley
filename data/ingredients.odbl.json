@@ -9,7 +9,9 @@
     {
       "id": "off:en:rice",
       "name": "rice",
-      "aliases": [],
+      "aliases": [
+        "reis"
+      ],
       "category": "dry goods",
       "untracked": false,
       "baseUnit": "g",
@@ -39,7 +41,9 @@
         "fusilli",
         "macaroni",
         "penne",
-        "spaghetti"
+        "spaghetti",
+        "nudeln",
+        "makkaroni"
       ],
       "category": "dry goods",
       "untracked": false,
@@ -67,7 +71,10 @@
     {
       "id": "off:en:red-lentils",
       "name": "red lentils",
-      "aliases": [],
+      "aliases": [
+        "rote linsen",
+        "linsen"
+      ],
       "category": "dry goods",
       "untracked": false,
       "baseUnit": "g",
@@ -87,7 +94,8 @@
       "aliases": [
         "oat flakes",
         "oatflakes",
-        "oatmeal flakes"
+        "oatmeal flakes",
+        "haferflocken"
       ],
       "category": "dry goods",
       "untracked": false,
@@ -108,7 +116,8 @@
       "id": "off:en:couscous",
       "name": "couscous",
       "aliases": [
-        "cous cous"
+        "cous cous",
+        "couscous"
       ],
       "category": "dry goods",
       "untracked": false,
@@ -132,7 +141,9 @@
         "wheatflour",
         "all-purpose flour",
         "flour",
-        "plain flour"
+        "plain flour",
+        "mehl",
+        "weizenmehl"
       ],
       "category": "dry goods",
       "untracked": false,
@@ -152,7 +163,9 @@
     {
       "id": "off:en:sugar",
       "name": "sugar",
-      "aliases": [],
+      "aliases": [
+        "zucker"
+      ],
       "category": "dry goods",
       "untracked": false,
       "baseUnit": "g",
@@ -170,7 +183,8 @@
       "id": "off:en:raisin",
       "name": "raisins",
       "aliases": [
-        "raisin"
+        "raisin",
+        "rosinen"
       ],
       "category": "dry goods",
       "untracked": false,
@@ -192,7 +206,11 @@
         "peeled tomatoes",
         "chopped tomatoes",
         "tinned tomatoes",
-        "diced tomatoes"
+        "diced tomatoes",
+        "gehackte tomaten",
+        "geschälte tomaten",
+        "stückige tomaten",
+        "dosentomaten"
       ],
       "category": "canned and jarred",
       "untracked": false,
@@ -212,7 +230,8 @@
       "name": "tomato paste",
       "aliases": [
         "tomato concentrate",
-        "tomato puree"
+        "tomato puree",
+        "tomatenmark"
       ],
       "category": "canned and jarred",
       "untracked": false,
@@ -231,7 +250,8 @@
       "id": "off:en:kidney-bean",
       "name": "kidney beans",
       "aliases": [
-        "kidney bean"
+        "kidney bean",
+        "kidneybohnen"
       ],
       "category": "canned and jarred",
       "untracked": false,
@@ -254,7 +274,8 @@
         "garbanzo",
         "garbanzo beans",
         "chick pea",
-        "chick peas"
+        "chick peas",
+        "kichererbsen"
       ],
       "category": "canned and jarred",
       "untracked": false,
@@ -275,7 +296,8 @@
       "aliases": [
         "navy beans",
         "great northern beans",
-        "haricot beans"
+        "haricot beans",
+        "weiße bohnen"
       ],
       "category": "canned and jarred",
       "untracked": false,
@@ -295,7 +317,8 @@
       "name": "black beans",
       "aliases": [
         "black bean",
-        "black field beans"
+        "black field beans",
+        "schwarze bohnen"
       ],
       "category": "canned and jarred",
       "untracked": false,
@@ -316,7 +339,9 @@
       "aliases": [
         "sweet corn",
         "sweet corn in kernels",
-        "tender sweet maize"
+        "tender sweet maize",
+        "mais",
+        "zuckermais"
       ],
       "category": "canned and jarred",
       "untracked": false,
@@ -335,7 +360,8 @@
       "id": "off:en:tuna",
       "name": "tuna",
       "aliases": [
-        "tuna fish"
+        "tuna fish",
+        "thunfisch"
       ],
       "category": "canned and jarred",
       "untracked": false,
@@ -357,7 +383,9 @@
     {
       "id": "off:en:coconut-milk",
       "name": "coconut milk",
-      "aliases": [],
+      "aliases": [
+        "kokosmilch"
+      ],
       "category": "canned and jarred",
       "untracked": false,
       "baseUnit": "ml",
@@ -375,7 +403,8 @@
       "id": "off:en:milk",
       "name": "milk",
       "aliases": [
-        "milk ingredients"
+        "milk ingredients",
+        "milch"
       ],
       "category": "dairy",
       "untracked": false,
@@ -422,7 +451,8 @@
         "aged hard cheese",
         "cheddar",
         "gouda",
-        "parmesan"
+        "parmesan",
+        "hartkäse"
       ],
       "category": "dairy",
       "untracked": false,
@@ -447,7 +477,8 @@
       "aliases": [
         "yogurt",
         "yogourt",
-        "yoghourt"
+        "yoghourt",
+        "joghurt"
       ],
       "category": "dairy",
       "untracked": false,
@@ -470,7 +501,9 @@
       "id": "off:en:egg",
       "name": "eggs",
       "aliases": [
-        "egg"
+        "egg",
+        "ei",
+        "eier"
       ],
       "category": "dairy",
       "untracked": false,
@@ -492,7 +525,9 @@
     {
       "id": "off:en:bread",
       "name": "bread",
-      "aliases": [],
+      "aliases": [
+        "brot"
+      ],
       "category": "bread and baked goods",
       "untracked": false,
       "baseUnit": "g",
@@ -515,7 +550,10 @@
         "wheat tortilla",
         "wheat flour tortilla",
         "wheat flour tortilla wrap",
-        "flour tortilla"
+        "flour tortilla",
+        "weizentortilla",
+        "tortilla",
+        "wrap"
       ],
       "category": "bread and baked goods",
       "untracked": false,
@@ -538,7 +576,10 @@
       "aliases": [
         "onions",
         "red onion",
-        "yellow onion"
+        "yellow onion",
+        "zwiebel",
+        "zwiebeln",
+        "rote zwiebel"
       ],
       "category": "fresh produce",
       "untracked": false,
@@ -556,7 +597,10 @@
     {
       "id": "off:en:garlic",
       "name": "garlic",
-      "aliases": [],
+      "aliases": [
+        "knoblauch",
+        "knoblauchzehe"
+      ],
       "category": "fresh produce",
       "untracked": false,
       "baseUnit": "pc",
@@ -575,7 +619,8 @@
       "name": "ginger",
       "aliases": [
         "stem ginger",
-        "ginger root"
+        "ginger root",
+        "ingwer"
       ],
       "category": "fresh produce",
       "untracked": false,
@@ -598,7 +643,11 @@
         "mixed peppers",
         "mixed bell peppers",
         "green pepper",
-        "red pepper"
+        "red pepper",
+        "paprikaschote",
+        "rote paprika",
+        "gelbe paprika",
+        "grüne paprika"
       ],
       "category": "fresh produce",
       "untracked": false,
@@ -616,7 +665,11 @@
     {
       "id": "off:en:carrot",
       "name": "carrot",
-      "aliases": [],
+      "aliases": [
+        "karotte",
+        "möhre",
+        "mohrrübe"
+      ],
       "category": "fresh produce",
       "untracked": false,
       "baseUnit": "g",
@@ -633,7 +686,10 @@
     {
       "id": "off:en:celery",
       "name": "celery",
-      "aliases": [],
+      "aliases": [
+        "sellerie",
+        "staudensellerie"
+      ],
       "category": "fresh produce",
       "untracked": false,
       "baseUnit": "g",
@@ -653,7 +709,9 @@
       "id": "off:en:potato",
       "name": "potatoes",
       "aliases": [
-        "potato"
+        "potato",
+        "kartoffel",
+        "kartoffeln"
       ],
       "category": "fresh produce",
       "untracked": false,
@@ -680,7 +738,8 @@
       "id": "off:en:cucumber",
       "name": "cucumber",
       "aliases": [
-        "cucumbers"
+        "cucumbers",
+        "gurke"
       ],
       "category": "fresh produce",
       "untracked": false,
@@ -699,7 +758,9 @@
       "id": "off:en:tomato",
       "name": "tomatoes",
       "aliases": [
-        "tomato"
+        "tomato",
+        "tomate",
+        "tomaten"
       ],
       "category": "fresh produce",
       "untracked": false,
@@ -717,7 +778,9 @@
     {
       "id": "off:en:lemon",
       "name": "lemon",
-      "aliases": [],
+      "aliases": [
+        "zitrone"
+      ],
       "category": "fresh produce",
       "untracked": false,
       "baseUnit": "pc",
@@ -735,7 +798,9 @@
       "id": "off:en:apple",
       "name": "apple",
       "aliases": [
-        "apples"
+        "apples",
+        "apfel",
+        "äpfel"
       ],
       "category": "fresh produce",
       "untracked": false,
@@ -757,7 +822,9 @@
         "green onion",
         "scallions",
         "spring onions",
-        "green onions"
+        "green onions",
+        "frühlingszwiebel",
+        "lauchzwiebel"
       ],
       "category": "fresh produce",
       "untracked": false,
@@ -777,7 +844,8 @@
       "name": "frozen peas",
       "aliases": [
         "green peas",
-        "peas"
+        "peas",
+        "erbsen"
       ],
       "category": "frozen",
       "untracked": false,
@@ -799,7 +867,10 @@
         "white fish",
         "cod",
         "haddock",
-        "pollock"
+        "pollock",
+        "weißfisch",
+        "kabeljau",
+        "seelachs"
       ],
       "category": "frozen",
       "untracked": false,
@@ -823,7 +894,10 @@
       "name": "chicken thighs",
       "aliases": [
         "chicken thigh",
-        "chicken drumstick"
+        "chicken drumstick",
+        "hähnchenkeule",
+        "hähnchenschenkel",
+        "hühnerkeule"
       ],
       "category": "meat and fish",
       "untracked": false,
@@ -844,7 +918,8 @@
       "id": "off:en:beef",
       "name": "stewing beef",
       "aliases": [
-        "beef"
+        "beef",
+        "rindfleisch"
       ],
       "category": "meat and fish",
       "untracked": false,
@@ -866,7 +941,9 @@
       "name": "pork sausages",
       "aliases": [
         "pork sausage",
-        "sausages"
+        "sausages",
+        "bratwurst",
+        "würstchen"
       ],
       "category": "meat and fish",
       "untracked": false,
@@ -886,7 +963,9 @@
     {
       "id": "off:en:bacon",
       "name": "bacon",
-      "aliases": [],
+      "aliases": [
+        "speck"
+      ],
       "category": "meat and fish",
       "untracked": false,
       "baseUnit": "g",
@@ -905,7 +984,9 @@
     {
       "id": "off:en:honey",
       "name": "honey",
-      "aliases": [],
+      "aliases": [
+        "honig"
+      ],
       "category": "spices and condiments",
       "untracked": false,
       "baseUnit": "g",
@@ -924,7 +1005,9 @@
     {
       "id": "off:en:baking-powder",
       "name": "baking powder",
-      "aliases": [],
+      "aliases": [
+        "backpulver"
+      ],
       "category": "spices and condiments",
       "untracked": true,
       "baseUnit": "g",
@@ -942,7 +1025,8 @@
       "id": "off:en:vegetable-broth",
       "name": "vegetable stock",
       "aliases": [
-        "vegetable broth"
+        "vegetable broth",
+        "gemüsebrühe"
       ],
       "category": "spices and condiments",
       "untracked": true,
@@ -961,7 +1045,8 @@
       "id": "off:en:beef-broth",
       "name": "beef stock",
       "aliases": [
-        "beef broth"
+        "beef broth",
+        "rinderbrühe"
       ],
       "category": "spices and condiments",
       "untracked": true,
@@ -983,7 +1068,9 @@
       "name": "soy sauce",
       "aliases": [
         "soya sauce",
-        "soy sauces"
+        "soy sauces",
+        "sojasoße",
+        "sojasauce"
       ],
       "category": "spices and condiments",
       "untracked": true,
@@ -1008,7 +1095,12 @@
         "olive vegetable oil",
         "oil",
         "sunflower oil",
-        "vegetable oil"
+        "vegetable oil",
+        "olivenöl",
+        "öl",
+        "pflanzenöl",
+        "sonnenblumenöl",
+        "rapsöl"
       ],
       "category": "spices and condiments",
       "untracked": true,
@@ -1033,7 +1125,8 @@
         "dry salt",
         "edible salt",
         "edible common salt",
-        "food salt"
+        "food salt",
+        "salz"
       ],
       "category": "spices and condiments",
       "untracked": true,
@@ -1052,7 +1145,9 @@
       "id": "off:en:black-pepper",
       "name": "black pepper",
       "aliases": [
-        "pepper"
+        "pepper",
+        "pfeffer",
+        "schwarzer pfeffer"
       ],
       "category": "spices and condiments",
       "untracked": true,
@@ -1070,7 +1165,9 @@
     {
       "id": "off:en:cumin",
       "name": "cumin",
-      "aliases": [],
+      "aliases": [
+        "kreuzkümmel"
+      ],
       "category": "spices and condiments",
       "untracked": true,
       "baseUnit": "g",
@@ -1087,7 +1184,9 @@
     {
       "id": "off:en:chili-powder",
       "name": "chili powder",
-      "aliases": [],
+      "aliases": [
+        "chilipulver"
+      ],
       "category": "spices and condiments",
       "untracked": true,
       "baseUnit": "g",
@@ -1104,7 +1203,9 @@
     {
       "id": "off:en:paprika",
       "name": "paprika",
-      "aliases": [],
+      "aliases": [
+        "paprikapulver"
+      ],
       "category": "spices and condiments",
       "untracked": true,
       "baseUnit": "g",
@@ -1121,7 +1222,9 @@
     {
       "id": "off:en:curry-powder",
       "name": "curry powder",
-      "aliases": [],
+      "aliases": [
+        "currypulver"
+      ],
       "category": "spices and condiments",
       "untracked": true,
       "baseUnit": "g",
@@ -1138,7 +1241,9 @@
     {
       "id": "off:en:cinnamon",
       "name": "cinnamon",
-      "aliases": [],
+      "aliases": [
+        "zimt"
+      ],
       "category": "spices and condiments",
       "untracked": true,
       "baseUnit": "g",
@@ -1172,7 +1277,9 @@
     {
       "id": "off:en:thyme",
       "name": "thyme",
-      "aliases": [],
+      "aliases": [
+        "thymian"
+      ],
       "category": "spices and condiments",
       "untracked": true,
       "baseUnit": "g",
@@ -1189,7 +1296,9 @@
     {
       "id": "off:en:mustard",
       "name": "mustard",
-      "aliases": [],
+      "aliases": [
+        "senf"
+      ],
       "category": "spices and condiments",
       "untracked": true,
       "baseUnit": "g",

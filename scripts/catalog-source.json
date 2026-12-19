@@ -19,7 +19,10 @@
         "cookMinutes": 20,
         "chilledShelfLifeDays": 1,
         "frozenShelfLifeDays": null
-      }
+      },
+      "aliases": [
+        "reis"
+      ]
     },
     {
       "offId": "en:pasta",
@@ -37,7 +40,9 @@
         "fusilli",
         "macaroni",
         "penne",
-        "spaghetti"
+        "spaghetti",
+        "nudeln",
+        "makkaroni"
       ],
       "basePrep": {
         "label": "cooked",
@@ -53,7 +58,11 @@
       "name": "red lentils",
       "category": "dry goods",
       "baseUnit": "g",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "aliases": [
+        "rote linsen",
+        "linsen"
+      ]
     },
     {
       "offId": "en:oat-flakes",
@@ -66,6 +75,9 @@
       ],
       "extraAllergens": [
         "gluten"
+      ],
+      "aliases": [
+        "haferflocken"
       ]
     },
     {
@@ -76,6 +88,9 @@
       "storageClass": "ambient",
       "expectAllergens": [
         "gluten"
+      ],
+      "aliases": [
+        "couscous"
       ]
     },
     {
@@ -90,7 +105,9 @@
       "aliases": [
         "all-purpose flour",
         "flour",
-        "plain flour"
+        "plain flour",
+        "mehl",
+        "weizenmehl"
       ]
     },
     {
@@ -98,14 +115,20 @@
       "name": "sugar",
       "category": "dry goods",
       "baseUnit": "g",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "aliases": [
+        "zucker"
+      ]
     },
     {
       "offId": "en:raisin",
       "name": "raisins",
       "category": "dry goods",
       "baseUnit": "g",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "aliases": [
+        "rosinen"
+      ]
     },
     {
       "offId": "en:peeled-tomatoes",
@@ -118,7 +141,11 @@
       "aliases": [
         "chopped tomatoes",
         "tinned tomatoes",
-        "diced tomatoes"
+        "diced tomatoes",
+        "gehackte tomaten",
+        "geschälte tomaten",
+        "stückige tomaten",
+        "dosentomaten"
       ]
     },
     {
@@ -130,7 +157,8 @@
       "openedShelfLifeDays": 5,
       "openedStorageClass": "chilled",
       "aliases": [
-        "tomato puree"
+        "tomato puree",
+        "tomatenmark"
       ]
     },
     {
@@ -140,7 +168,10 @@
       "baseUnit": "g",
       "storageClass": "ambient",
       "openedShelfLifeDays": 3,
-      "openedStorageClass": "chilled"
+      "openedStorageClass": "chilled",
+      "aliases": [
+        "kidneybohnen"
+      ]
     },
     {
       "offId": "en:chickpea",
@@ -149,7 +180,10 @@
       "baseUnit": "g",
       "storageClass": "ambient",
       "openedShelfLifeDays": 3,
-      "openedStorageClass": "chilled"
+      "openedStorageClass": "chilled",
+      "aliases": [
+        "kichererbsen"
+      ]
     },
     {
       "offId": "en:white-beans",
@@ -158,7 +192,10 @@
       "baseUnit": "g",
       "storageClass": "ambient",
       "openedShelfLifeDays": 3,
-      "openedStorageClass": "chilled"
+      "openedStorageClass": "chilled",
+      "aliases": [
+        "weiße bohnen"
+      ]
     },
     {
       "offId": "en:black-bean",
@@ -167,7 +204,10 @@
       "baseUnit": "g",
       "storageClass": "ambient",
       "openedShelfLifeDays": 3,
-      "openedStorageClass": "chilled"
+      "openedStorageClass": "chilled",
+      "aliases": [
+        "schwarze bohnen"
+      ]
     },
     {
       "offId": "en:sweetcorn",
@@ -176,7 +216,11 @@
       "baseUnit": "g",
       "storageClass": "ambient",
       "openedShelfLifeDays": 3,
-      "openedStorageClass": "chilled"
+      "openedStorageClass": "chilled",
+      "aliases": [
+        "mais",
+        "zuckermais"
+      ]
     },
     {
       "offId": "en:tuna",
@@ -191,6 +235,9 @@
       ],
       "expectAllergens": [
         "fish"
+      ],
+      "aliases": [
+        "thunfisch"
       ]
     },
     {
@@ -200,7 +247,10 @@
       "baseUnit": "ml",
       "storageClass": "ambient",
       "openedShelfLifeDays": 3,
-      "openedStorageClass": "chilled"
+      "openedStorageClass": "chilled",
+      "aliases": [
+        "kokosmilch"
+      ]
     },
     {
       "offId": "en:milk",
@@ -215,6 +265,9 @@
       ],
       "expectAllergens": [
         "milk"
+      ],
+      "aliases": [
+        "milch"
       ]
     },
     {
@@ -245,7 +298,8 @@
       "aliases": [
         "cheddar",
         "gouda",
-        "parmesan"
+        "parmesan",
+        "hartkäse"
       ]
     },
     {
@@ -261,6 +315,9 @@
       ],
       "expectAllergens": [
         "milk"
+      ],
+      "aliases": [
+        "joghurt"
       ]
     },
     {
@@ -274,6 +331,10 @@
       ],
       "expectAllergens": [
         "eggs"
+      ],
+      "aliases": [
+        "ei",
+        "eier"
       ]
     },
     {
@@ -287,6 +348,9 @@
       ],
       "extraAllergens": [
         "gluten"
+      ],
+      "aliases": [
+        "brot"
       ]
     },
     {
@@ -299,6 +363,11 @@
       "openedStorageClass": "ambient",
       "expectAllergens": [
         "gluten"
+      ],
+      "aliases": [
+        "weizentortilla",
+        "tortilla",
+        "wrap"
       ]
     },
     {
@@ -309,7 +378,10 @@
       "storageClass": "ambient",
       "aliases": [
         "red onion",
-        "yellow onion"
+        "yellow onion",
+        "zwiebel",
+        "zwiebeln",
+        "rote zwiebel"
       ]
     },
     {
@@ -317,14 +389,21 @@
       "name": "garlic",
       "category": "fresh produce",
       "baseUnit": "pc",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "aliases": [
+        "knoblauch",
+        "knoblauchzehe"
+      ]
     },
     {
       "offId": "en:ginger",
       "name": "ginger",
       "category": "fresh produce",
       "baseUnit": "g",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "aliases": [
+        "ingwer"
+      ]
     },
     {
       "offId": "en:bell-pepper",
@@ -334,7 +413,11 @@
       "storageClass": "ambient",
       "aliases": [
         "green pepper",
-        "red pepper"
+        "red pepper",
+        "paprikaschote",
+        "rote paprika",
+        "gelbe paprika",
+        "grüne paprika"
       ]
     },
     {
@@ -342,7 +425,12 @@
       "name": "carrot",
       "category": "fresh produce",
       "baseUnit": "g",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "aliases": [
+        "karotte",
+        "möhre",
+        "mohrrübe"
+      ]
     },
     {
       "offId": "en:celery",
@@ -352,6 +440,10 @@
       "storageClass": "chilled",
       "expectAllergens": [
         "celery"
+      ],
+      "aliases": [
+        "sellerie",
+        "staudensellerie"
       ]
     },
     {
@@ -367,42 +459,64 @@
         "cookMinutes": 25,
         "chilledShelfLifeDays": 3,
         "frozenShelfLifeDays": null
-      }
+      },
+      "aliases": [
+        "kartoffel",
+        "kartoffeln"
+      ]
     },
     {
       "offId": "en:cucumber",
       "name": "cucumber",
       "category": "fresh produce",
       "baseUnit": "pc",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "aliases": [
+        "gurke"
+      ]
     },
     {
       "offId": "en:tomato",
       "name": "tomatoes",
       "category": "fresh produce",
       "baseUnit": "g",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "aliases": [
+        "tomate",
+        "tomaten"
+      ]
     },
     {
       "offId": "en:lemon",
       "name": "lemon",
       "category": "fresh produce",
       "baseUnit": "pc",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "aliases": [
+        "zitrone"
+      ]
     },
     {
       "offId": "en:apple",
       "name": "apple",
       "category": "fresh produce",
       "baseUnit": "pc",
-      "storageClass": "ambient"
+      "storageClass": "ambient",
+      "aliases": [
+        "apfel",
+        "äpfel"
+      ]
     },
     {
       "offId": "en:spring-onion",
       "name": "spring onion",
       "category": "fresh produce",
       "baseUnit": "pc",
-      "storageClass": "chilled"
+      "storageClass": "chilled",
+      "aliases": [
+        "frühlingszwiebel",
+        "lauchzwiebel"
+      ]
     },
     {
       "offId": "en:green-peas",
@@ -411,7 +525,8 @@
       "baseUnit": "g",
       "storageClass": "frozen",
       "aliases": [
-        "peas"
+        "peas",
+        "erbsen"
       ]
     },
     {
@@ -429,7 +544,10 @@
       "aliases": [
         "cod",
         "haddock",
-        "pollock"
+        "pollock",
+        "weißfisch",
+        "kabeljau",
+        "seelachs"
       ]
     },
     {
@@ -440,6 +558,11 @@
       "storageClass": "chilled",
       "foodClasses": [
         "poultry"
+      ],
+      "aliases": [
+        "hähnchenkeule",
+        "hähnchenschenkel",
+        "hühnerkeule"
       ]
     },
     {
@@ -453,6 +576,9 @@
       ],
       "dropAliases": [
         "steers"
+      ],
+      "aliases": [
+        "rindfleisch"
       ]
     },
     {
@@ -465,7 +591,9 @@
         "pork"
       ],
       "aliases": [
-        "sausages"
+        "sausages",
+        "bratwurst",
+        "würstchen"
       ]
     },
     {
@@ -478,6 +606,9 @@
       "openedStorageClass": "chilled",
       "foodClasses": [
         "pork"
+      ],
+      "aliases": [
+        "speck"
       ]
     },
     {
@@ -488,6 +619,9 @@
       "storageClass": "ambient",
       "foodClasses": [
         "honey"
+      ],
+      "aliases": [
+        "honig"
       ]
     },
     {
@@ -496,7 +630,10 @@
       "category": "spices and condiments",
       "baseUnit": "g",
       "storageClass": "ambient",
-      "untracked": true
+      "untracked": true,
+      "aliases": [
+        "backpulver"
+      ]
     },
     {
       "offId": "en:vegetable-broth",
@@ -504,7 +641,10 @@
       "category": "spices and condiments",
       "baseUnit": "ml",
       "storageClass": "ambient",
-      "untracked": true
+      "untracked": true,
+      "aliases": [
+        "gemüsebrühe"
+      ]
     },
     {
       "offId": "en:beef-broth",
@@ -515,6 +655,9 @@
       "untracked": true,
       "foodClasses": [
         "meat"
+      ],
+      "aliases": [
+        "rinderbrühe"
       ]
     },
     {
@@ -530,6 +673,10 @@
       ],
       "extraAllergens": [
         "gluten"
+      ],
+      "aliases": [
+        "sojasoße",
+        "sojasauce"
       ]
     },
     {
@@ -542,7 +689,12 @@
       "aliases": [
         "oil",
         "sunflower oil",
-        "vegetable oil"
+        "vegetable oil",
+        "olivenöl",
+        "öl",
+        "pflanzenöl",
+        "sonnenblumenöl",
+        "rapsöl"
       ]
     },
     {
@@ -551,7 +703,10 @@
       "category": "spices and condiments",
       "baseUnit": "g",
       "storageClass": "ambient",
-      "untracked": true
+      "untracked": true,
+      "aliases": [
+        "salz"
+      ]
     },
     {
       "offId": "en:black-pepper",
@@ -561,7 +716,9 @@
       "storageClass": "ambient",
       "untracked": true,
       "aliases": [
-        "pepper"
+        "pepper",
+        "pfeffer",
+        "schwarzer pfeffer"
       ]
     },
     {
@@ -570,7 +727,10 @@
       "category": "spices and condiments",
       "baseUnit": "g",
       "storageClass": "ambient",
-      "untracked": true
+      "untracked": true,
+      "aliases": [
+        "kreuzkümmel"
+      ]
     },
     {
       "offId": "en:chili-powder",
@@ -578,7 +738,10 @@
       "category": "spices and condiments",
       "baseUnit": "g",
       "storageClass": "ambient",
-      "untracked": true
+      "untracked": true,
+      "aliases": [
+        "chilipulver"
+      ]
     },
     {
       "offId": "en:paprika",
@@ -586,7 +749,10 @@
       "category": "spices and condiments",
       "baseUnit": "g",
       "storageClass": "ambient",
-      "untracked": true
+      "untracked": true,
+      "aliases": [
+        "paprikapulver"
+      ]
     },
     {
       "offId": "en:curry-powder",
@@ -594,7 +760,10 @@
       "category": "spices and condiments",
       "baseUnit": "g",
       "storageClass": "ambient",
-      "untracked": true
+      "untracked": true,
+      "aliases": [
+        "currypulver"
+      ]
     },
     {
       "offId": "en:cinnamon",
@@ -602,7 +771,10 @@
       "category": "spices and condiments",
       "baseUnit": "g",
       "storageClass": "ambient",
-      "untracked": true
+      "untracked": true,
+      "aliases": [
+        "zimt"
+      ]
     },
     {
       "offId": "en:oregano",
@@ -618,7 +790,10 @@
       "category": "spices and condiments",
       "baseUnit": "g",
       "storageClass": "ambient",
-      "untracked": true
+      "untracked": true,
+      "aliases": [
+        "thymian"
+      ]
     },
     {
       "offId": "en:mustard",
@@ -629,6 +804,9 @@
       "untracked": true,
       "expectAllergens": [
         "mustard"
+      ],
+      "aliases": [
+        "senf"
       ]
     }
   ]
