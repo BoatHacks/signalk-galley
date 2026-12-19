@@ -62,6 +62,18 @@ export function formatAmount (value, unit) {
   return sig3(value) + (unit ? ' ' + unit : '')
 }
 
+// SPEC 2.21: base units in one stowage item unit when stowage-mgmt counts the
+// item in g, kg, ml or l and that matches the ingredient's base unit, else
+// null. Same table as plugin/planner/units.js.
+const ITEM_UNITS = {
+  g: ['g', 1], gr: ['g', 1], gram: ['g', 1], grams: ['g', 1], gramm: ['g', 1], kg: ['g', 1000], kilo: ['g', 1000],
+  ml: ['ml', 1], cl: ['ml', 10], dl: ['ml', 100], l: ['ml', 1000], ltr: ['ml', 1000], liter: ['ml', 1000], litre: ['ml', 1000]
+}
+export function itemUnitFactor (itemUnit, baseUnit) {
+  const e = ITEM_UNITS[String(itemUnit || '').trim().toLowerCase().replace(/\.$/, '')]
+  return e && e[0] === baseUnit ? e[1] : null
+}
+
 // Decimal text field: accepts a comma as the decimal mark. '' -> null,
 // anything else that is not a number -> NaN.
 export function parseDecimal (text) {

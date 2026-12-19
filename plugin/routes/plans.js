@@ -6,6 +6,7 @@ const { runInTransaction } = require('../tx')
 const { loadPlanSnapshot } = require('../repos')
 const { PORTION_STORAGE } = require('../constants')
 const planner = require('../planner')
+const { applyItemUnits } = require('../planner/units')
 
 const STATES = ['draft', 'active', 'archived']
 const TRANSITIONS = { draft: ['active'], active: ['archived'], archived: [] }
@@ -27,12 +28,16 @@ module.exports = function registerPlanRoutes (router, ctx) {
     return s
   }
 
-  // null when stowage-mgmt is not available (SPEC 5).
+  // null when stowage-mgmt is not available (SPEC 5). Also replaces the
+  // snapshot's mappings with ones whose pack size follows the item's unit
+  // (SPEC 2.21).
   async function stockFor (snapshot) {
     const s = ctx.stowage()
     if (!s || !s.isAvailable()) return null
     const siteId = snapshot.plan.siteId || await s.vesselSiteId()
-    return s.stockSnapshot(stockItemIds(snapshot), siteId)
+    const stock = await s.stockSnapshot(stockItemIds(snapshot), siteId)
+    snapshot.mappings = applyItemUnits(snapshot.mappings, stock, snapshot.ingredients)
+    return stock
   }
 
   function planBody (body, creating) {
@@ -616,8 +621,9 @@ module.exports = function registerPlanRoutes (router, ctx) {
     const q = req.query || {}
     const active = repos.plans.getActive()
     const siteId = q.siteId || (active && active.siteId) || await s.vesselSiteId()
-    const mappings = repos.mappings.list()
-    const stock = await s.stockSnapshot(mappings.map(m => m.itemId), siteId)
+    const stored = repos.mappings.list()
+    const stock = await s.stockSnapshot(stored.map(m => m.itemId), siteId)
+    const mappings = applyItemUnits(stored, stock, Object.fromEntries(repos.ingredients.list().map(i => [i.id, i])))
     const byIngredient = new Map()
     for (const m of mappings) {
       if (!byIngredient.has(m.ingredientId)) byIngredient.set(m.ingredientId, [])
@@ -636,6 +642,7 @@ module.exports = function registerPlanRoutes (router, ctx) {
           name: it.name,
           quantity: it.quantity,
           packSize: m.packSize,
+          itemUnit: m.itemUnit || null,
           amount: it.quantity * m.packSize,
           opened: Boolean(m.opened),
           prepared: Boolean(m.prepared || m.basePrepId),
@@ -667,12 +674,13 @@ module.exports = function registerPlanRoutes (router, ctx) {
     const active = repos.plans.getActive()
     const siteId = (active && active.siteId) || await s.vesselSiteId()
     const mappings = repos.mappings.list()
+    const ingredients = Object.fromEntries(repos.ingredients.list().map(i => [i.id, i]))
+    const stock = await s.stockSnapshot(mappings.map(m => m.itemId), siteId)
     const catalog = {
       recipes: Object.fromEntries(repos.recipes.list().map(r => [r.id, r])),
-      ingredients: Object.fromEntries(repos.ingredients.list().map(i => [i.id, i])),
-      mappings
+      ingredients,
+      mappings: applyItemUnits(mappings, stock, ingredients)
     }
-    const stock = await s.stockSnapshot(mappings.map(m => m.itemId), siteId)
     res.json({ stockKnown: true, recipes: planner.expiringSuggestions(catalog, stock, ctx.config(), ctx.today()) })
   }))
 }

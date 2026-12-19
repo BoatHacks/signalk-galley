@@ -173,6 +173,7 @@ function createFakeStowage (opts) {
         target_quantity: null,
         location_id: fields.location_id || 'loc-locker',
         expires_at: fields.expires_at || null,
+        unit: fields.unit || null,
         transient: fields.transient ? 1 : 0,
         placements
       })

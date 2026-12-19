@@ -14,6 +14,7 @@ const { loadPlanSnapshot } = require('./repos')
 const { ConflictError, NotFoundError, StowageUnavailableError } = require('./errors')
 const { deductIngredients, portionOp, eatPortions, basePrepItemOp } = require('./planner/deduction')
 const { basePrepShelfLife } = require('./planner/basePrep')
+const { applyItemUnits } = require('./planner/units')
 const { eatenServings, cookedServings, dayDate, isItemSlot } = require('./planner/plan')
 
 function mealName (plan, mealId) {
@@ -79,7 +80,7 @@ function createCookExecutor (ctx) {
       const recipe = { id: null, name: ing.name, yield: 1, lines: [line] }
       const itemIds = mappings.filter(m => m.ingredientId === ing.id).map(m => m.itemId)
       const stock = await stowage().stockSnapshot(itemIds, siteId)
-      const d = deductIngredients({ recipe, servings: 1, ingredients, mappings, stock, cookDate, config, siteId, label: `${ing.name} base prep, ${where}` })
+      const d = deductIngredients({ recipe, servings: 1, ingredients, mappings: applyItemUnits(mappings, stock, ingredients), stock, cookDate, config, siteId, label: `${ing.name} base prep, ${where}` })
       const ops = d.ops.concat([basePrepItemOp({
         ingredient: ing,
         basePrepId: target.id,
@@ -110,7 +111,7 @@ function createCookExecutor (ctx) {
     const itemIds = mappings.filter(m => recipe.lines.some(l => l.ingredientId === m.ingredientId)).map(m => m.itemId)
     const stock = await stowage().stockSnapshot(itemIds, siteId)
     const servedBy = kind === 'slot' ? basePrepServing(snapshot, target) : {}
-    const d = deductIngredients({ recipe, servings, ingredients, mappings, stock, cookDate, config, siteId, servedBy, label: `${recipe.name}, ${where}` })
+    const d = deductIngredients({ recipe, servings, ingredients, mappings: applyItemUnits(mappings, stock, ingredients), stock, cookDate, config, siteId, servedBy, label: `${recipe.name}, ${where}` })
     const ops = d.ops.slice()
     if (kind === 'slot') {
       const extra = servings - eatenServings(plan, target)
