@@ -1,0 +1,4874 @@
+{
+ "format": "signalk-galley",
+ "version": 1,
+ "ingredients": [
+  {
+   "id": "galley-med:spelt-flour",
+   "name": "spelt flour",
+   "aliases": [
+    "Dinkelmehl",
+    "harina de espelta",
+    "farine d'épeautre"
+   ],
+   "category": "dry goods",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten"
+   ],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:spelt-pasta",
+   "name": "spelt pasta",
+   "aliases": [
+    "Dinkelnudeln",
+    "spelt spaghetti",
+    "pasta de espelta"
+   ],
+   "category": "dry goods",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten"
+   ],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:spelt-egg-noodles",
+   "name": "spelt egg noodles",
+   "aliases": [
+    "Dinkel-Eiernudeln"
+   ],
+   "category": "dry goods",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten",
+    "eggs"
+   ],
+   "foodClasses": [
+    "egg"
+   ]
+  },
+  {
+   "id": "galley-med:spelt-spaetzle",
+   "name": "spelt Spätzle (dried)",
+   "aliases": [
+    "Dinkelspätzle"
+   ],
+   "category": "dry goods",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten",
+    "eggs"
+   ],
+   "foodClasses": [
+    "egg"
+   ]
+  },
+  {
+   "id": "galley-med:spelt-vermicelli",
+   "name": "spelt vermicelli (fideus)",
+   "aliases": [
+    "fideos",
+    "fideus"
+   ],
+   "category": "dry goods",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten"
+   ],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:spelt-cannelloni",
+   "name": "cannelloni tubes",
+   "aliases": [
+    "canelons",
+    "Cannelloni"
+   ],
+   "category": "dry goods",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten"
+   ],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:spelt-semolina",
+   "name": "spelt semolina",
+   "aliases": [
+    "Dinkelgrieß"
+   ],
+   "category": "dry goods",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten"
+   ],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:spelt-breadcrumbs",
+   "name": "spelt breadcrumbs",
+   "aliases": [
+    "Paniermehl",
+    "pan rallado"
+   ],
+   "category": "dry goods",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten"
+   ],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:spelt-bread",
+   "name": "spelt bread",
+   "aliases": [
+    "Dinkelbrot",
+    "pan de espelta"
+   ],
+   "category": "bread and baked goods",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten"
+   ],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:rye-bread",
+   "name": "rye bread",
+   "aliases": [
+    "Roggenbrot",
+    "pan de centeno"
+   ],
+   "category": "bread and baked goods",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten"
+   ],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:spelt-tortilla",
+   "name": "spelt tortilla",
+   "aliases": [
+    "Dinkel-Wraps"
+   ],
+   "category": "bread and baked goods",
+   "untracked": false,
+   "baseUnit": "pc",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": 7,
+   "openedStorageClass": "chilled",
+   "allergens": [
+    "gluten"
+   ],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:spelt-bun",
+   "name": "spelt burger bun",
+   "aliases": [],
+   "category": "bread and baked goods",
+   "untracked": false,
+   "baseUnit": "pc",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "gluten"
+   ],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:dry-yeast",
+   "name": "dry yeast",
+   "aliases": [
+    "Trockenhefe"
+   ],
+   "category": "dry goods",
+   "untracked": true,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:pork-chop",
+   "name": "pork chops",
+   "aliases": [
+    "Schweinekotelett",
+    "chuletas de cerdo"
+   ],
+   "category": "meat and fish",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": [
+    "pork"
+   ]
+  },
+  {
+   "id": "galley-med:pork-escalope",
+   "name": "pork escalopes",
+   "aliases": [
+    "Schweineschnitzel",
+    "filetes de cerdo"
+   ],
+   "category": "meat and fish",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": [
+    "pork"
+   ]
+  },
+  {
+   "id": "galley-med:lamb-chop",
+   "name": "lamb chops",
+   "aliases": [
+    "Lammkoteletts",
+    "costillas de cordero",
+    "costelles de xai"
+   ],
+   "category": "meat and fish",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": [
+    "meat"
+   ]
+  },
+  {
+   "id": "galley-med:chorizo",
+   "name": "chorizo",
+   "aliases": [],
+   "category": "meat and fish",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": 14,
+   "openedStorageClass": "chilled",
+   "allergens": [],
+   "foodClasses": [
+    "pork"
+   ]
+  },
+  {
+   "id": "galley-med:fresh-tuna",
+   "name": "fresh tuna steak",
+   "aliases": [
+    "atún fresco",
+    "thon frais"
+   ],
+   "category": "meat and fish",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "fish"
+   ],
+   "foodClasses": [
+    "fish"
+   ]
+  },
+  {
+   "id": "galley-med:fresh-fish",
+   "name": "fresh white fish fillets",
+   "aliases": [
+    "Fischfilet",
+    "pescado fresco",
+    "poisson frais"
+   ],
+   "category": "meat and fish",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "fish"
+   ],
+   "foodClasses": [
+    "fish"
+   ]
+  },
+  {
+   "id": "galley-med:sea-bream",
+   "name": "sea bream or sea bass, whole",
+   "aliases": [
+    "dorade",
+    "loup",
+    "dorada",
+    "lubina"
+   ],
+   "category": "meat and fish",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "fish"
+   ],
+   "foodClasses": [
+    "fish"
+   ]
+  },
+  {
+   "id": "galley-med:cod",
+   "name": "fresh cod fillets",
+   "aliases": [
+    "Kabeljau",
+    "bacalao fresco",
+    "cabillaud"
+   ],
+   "category": "meat and fish",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [
+    "fish"
+   ],
+   "foodClasses": [
+    "fish"
+   ]
+  },
+  {
+   "id": "galley-med:quark",
+   "name": "quark or fromage blanc",
+   "aliases": [
+    "Quark",
+    "requesón",
+    "fromage blanc"
+   ],
+   "category": "dairy",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": 4,
+   "openedStorageClass": "chilled",
+   "allergens": [
+    "milk"
+   ],
+   "foodClasses": [
+    "dairy"
+   ]
+  },
+  {
+   "id": "galley-med:fresh-cheese",
+   "name": "fresh cheese",
+   "aliases": [
+    "queso fresco",
+    "mató"
+   ],
+   "category": "dairy",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": 4,
+   "openedStorageClass": "chilled",
+   "allergens": [
+    "milk"
+   ],
+   "foodClasses": [
+    "dairy"
+   ]
+  },
+  {
+   "id": "galley-med:mozzarella",
+   "name": "mozzarella",
+   "aliases": [],
+   "category": "dairy",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": 3,
+   "openedStorageClass": "chilled",
+   "allergens": [
+    "milk"
+   ],
+   "foodClasses": [
+    "dairy"
+   ]
+  },
+  {
+   "id": "galley-med:cream-cheese",
+   "name": "cream cheese",
+   "aliases": [
+    "Frischkäse"
+   ],
+   "category": "dairy",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": 7,
+   "openedStorageClass": "chilled",
+   "allergens": [
+    "milk"
+   ],
+   "foodClasses": [
+    "dairy"
+   ]
+  },
+  {
+   "id": "galley-med:pumpkin",
+   "name": "pumpkin",
+   "aliases": [
+    "Kürbis",
+    "calabaza",
+    "potiron"
+   ],
+   "category": "fresh produce",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:fennel",
+   "name": "fennel",
+   "aliases": [
+    "Fenchel",
+    "hinojo",
+    "fenouil"
+   ],
+   "category": "fresh produce",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:cabbage",
+   "name": "cabbage",
+   "aliases": [
+    "Kohl",
+    "col",
+    "col verda"
+   ],
+   "category": "fresh produce",
+   "untracked": false,
+   "baseUnit": "g",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:lettuce",
+   "name": "lettuce",
+   "aliases": [
+    "Salat",
+    "lechuga"
+   ],
+   "category": "fresh produce",
+   "untracked": false,
+   "baseUnit": "pc",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:calcots",
+   "name": "calçots",
+   "aliases": [],
+   "category": "fresh produce",
+   "untracked": false,
+   "baseUnit": "pc",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:corn-cob",
+   "name": "corn on the cob",
+   "aliases": [
+    "Maiskolben",
+    "mazorca"
+   ],
+   "category": "fresh produce",
+   "untracked": false,
+   "baseUnit": "pc",
+   "storageClass": "chilled",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:saffron",
+   "name": "saffron",
+   "aliases": [
+    "Safran",
+    "azafrán"
+   ],
+   "category": "spices and condiments",
+   "untracked": true,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:herbes-de-provence",
+   "name": "herbes de Provence",
+   "aliases": [],
+   "category": "spices and condiments",
+   "untracked": true,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:dill",
+   "name": "dill",
+   "aliases": [
+    "Dill",
+    "eneldo"
+   ],
+   "category": "spices and condiments",
+   "untracked": true,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:nutmeg",
+   "name": "nutmeg",
+   "aliases": [
+    "Muskat",
+    "nuez moscada"
+   ],
+   "category": "spices and condiments",
+   "untracked": true,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:bay-leaf",
+   "name": "bay leaf",
+   "aliases": [
+    "Lorbeer",
+    "laurel"
+   ],
+   "category": "spices and condiments",
+   "untracked": true,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:vanilla",
+   "name": "vanilla sugar or extract",
+   "aliases": [
+    "Vanillezucker"
+   ],
+   "category": "spices and condiments",
+   "untracked": true,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:sunflower-oil",
+   "name": "sunflower oil",
+   "aliases": [
+    "Sonnenblumenöl",
+    "aceite de girasol"
+   ],
+   "category": "spices and condiments",
+   "untracked": true,
+   "baseUnit": "ml",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:rosemary",
+   "name": "rosemary",
+   "aliases": [
+    "Rosmarin",
+    "romero"
+   ],
+   "category": "spices and condiments",
+   "untracked": true,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  },
+  {
+   "id": "galley-med:powdered-sugar",
+   "name": "powdered sugar",
+   "aliases": [
+    "Puderzucker"
+   ],
+   "category": "dry goods",
+   "untracked": true,
+   "baseUnit": "g",
+   "storageClass": "ambient",
+   "openedShelfLifeDays": null,
+   "openedStorageClass": null,
+   "allergens": [],
+   "foodClasses": []
+  }
+ ],
+ "recipes": [
+  {
+   "id": "galley-med:chicken-rice-carrots",
+   "name": "Chicken breast with rice and buttered carrots",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Cook the rice in salted water.\nSlice the carrots and simmer them in a little water with the butter and a pinch of salt until tender and glazed, about 12 minutes.\nCut the chicken into strips, season and fry in the oil for 6 to 8 minutes until cooked through.\nServe with parsley over the carrots.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "quick"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:carrot",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 30,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:parsley",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:pork-chops-potatoes-beans",
+   "name": "Pork chops with boiled potatoes and green beans",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Boil the peeled potatoes in salted water for 20 minutes.\nBoil the trimmed beans for 8 minutes, drain and toss with the butter.\nSeason the chops and fry them in the oil for 4 to 5 minutes per side.\nRest the chops for 3 minutes before serving.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:pork-chop",
+     "amount": 600,
+     "note": "4 chops"
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:green-bean",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 20,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:chicken-courgette-cream-pasta",
+   "name": "Chicken, cream and courgette pasta",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 20,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Cook the pasta.\nFry the diced chicken in the oil until golden, then take it out.\nSoften the chopped onion and garlic, add the diced courgette and fry 5 minutes.\nReturn the chicken, add the cream and a ladle of pasta water and simmer 3 minutes.\nToss with the pasta and basil.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "quick"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-pasta",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:courgette",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cream",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:basil",
+     "amount": null,
+     "note": "a few leaves"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:beef-patties-mash-peas",
+   "name": "Beef patties with mashed potatoes and peas",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Boil the potatoes, then mash with warm milk, butter, salt and nutmeg.\nMix the mince with the egg, breadcrumbs, grated onion, salt and pepper and shape 8 flat patties.\nFry them in the oil for 4 minutes per side.\nCook the peas for 3 minutes and serve.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:minced-beef",
+     "amount": 500,
+     "note": "as fresh as possible"
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-breadcrumbs",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:green-peas",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "galley-med:nutmeg",
+     "amount": null,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:chicken-pea-risotto",
+   "name": "Chicken and pea risotto",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Fry the diced chicken in the oil, then set aside.\nSoften the chopped onion in the butter, add the rice and stir for 1 minute.\nAdd hot stock a ladle at a time, stirring, for about 18 minutes.\nAdd the peas and chicken for the last 4 minutes, then stir in the cream.\nMambo option: onion and butter 120 °C 3 min; add rice 100 °C 2 min reverse speed 1; add stock 100 °C 16 min reverse speed 1; add chicken, peas and cream 100 °C 4 min.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 320,
+     "note": "risotto rice"
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:green-peas",
+     "amount": 250,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 30,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cream",
+     "amount": 100,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-broth",
+     "amount": 1000,
+     "note": "homemade or bought"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:chicken-stir-fry-noodles",
+   "name": "Chicken stir-fry with egg noodles",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 15,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Cook the noodles and drain.\nStir-fry the chicken strips in hot oil for 4 minutes and set aside.\nStir-fry the carrot and courgette sticks with ginger and garlic for 3 minutes.\nAdd chicken, noodles, honey and salt, toss for 1 minute and top with spring onion.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "quick"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-egg-noodles",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 450,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:carrot",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:courgette",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:spring-onion",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:ginger",
+     "amount": 15,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:honey",
+     "amount": 15,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:sunflower-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:pumpkin-cream-pasta",
+   "name": "Pumpkin cream sauce with spelt pasta",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Cook the pasta.\nMambo: onion and garlic 5 s speed 5; add butter 120 °C 3 min speed 1.\nAdd the diced pumpkin and stock, 100 °C 18 min speed 1.\nAdd cream, salt and nutmeg and blend 30 s rising to speed 8.\nToss with the pasta.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "mambo",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-pasta",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:pumpkin",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cream",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:vegetable-broth",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 20,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:nutmeg",
+     "amount": null,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:fish-potatoes-cucumber-dill",
+   "name": "Fresh fish with potatoes and cucumber dill salad",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 20,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Boil the potatoes.\nSlice the cucumber thinly and mix with cream, dill and salt.\nSeason the fish and fry in butter 3 to 4 minutes per side.\nServe with the potatoes and salad.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "fresh catch"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:fresh-fish",
+     "amount": 600,
+     "note": "bought or caught today"
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cucumber",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cream",
+     "amount": 100,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:dill",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 30,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:fried-eggs-mash-peas",
+   "name": "Fried eggs with mashed potatoes and peas",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Boil and mash the potatoes with milk, butter, salt and nutmeg.\nCook the peas for 3 minutes.\nFry the eggs in butter and serve on the mash.",
+   "heavyWeather": false,
+   "tags": [
+    "lunch",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 8,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 50,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:green-peas",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:nutmeg",
+     "amount": null,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:potato-pancakes-apple-sauce",
+   "name": "Potato pancakes with apple sauce",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Peel and core the apples, cook with sugar, cinnamon and a splash of water for 10 minutes, then mash.\nGrate potatoes and onion, squeeze out the liquid and mix with eggs, flour and salt.\nFry spoonfuls in hot oil, flattened, 3 to 4 minutes per side until crisp.\nServe with the apple sauce.",
+   "heavyWeather": false,
+   "tags": [
+    "lunch",
+    "german",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-flour",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:apple",
+     "amount": 4,
+     "note": "for apple sauce"
+    },
+    {
+     "ingredientId": "off:en:sugar",
+     "amount": 20,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cinnamon",
+     "amount": null,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "galley-med:sunflower-oil",
+     "amount": null,
+     "note": "for frying"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:chicken-wraps",
+   "name": "Chicken wraps with cucumber and cream cheese",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 10,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Season the chicken strips with paprika and salt and fry in the oil for 6 minutes.\nWarm the tortillas in a dry pan.\nSpread with cream cheese, fill with lettuce, cucumber and chicken and roll up.",
+   "heavyWeather": false,
+   "tags": [
+    "lunch",
+    "quick"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-tortilla",
+     "amount": 8,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cucumber",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:lettuce",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:cream-cheese",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:rice-pudding",
+   "name": "Rice pudding (Milchreis) with apple sauce",
+   "yield": 4,
+   "prepMinutes": 5,
+   "cookMinutes": 35,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 2,
+   "frozenShelfLifeDays": null,
+   "steps": "Mambo: all ingredients in the jug, 90 °C 35 min reverse speed 1, without the measuring cup so it doesn't boil over.\nOn the hob: bring milk, sugar, butter and salt to the boil, add rice and simmer covered on the lowest heat 30 to 35 minutes, stirring often.\nServe warm with cinnamon or apple sauce.",
+   "heavyWeather": true,
+   "tags": [
+    "dessert",
+    "breakfast",
+    "mambo",
+    "german",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 250,
+     "note": "pudding rice"
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:sugar",
+     "amount": 60,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 15,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:vanilla",
+     "amount": null,
+     "note": "1 sachet"
+    },
+    {
+     "ingredientId": "off:en:cinnamon",
+     "amount": null,
+     "note": "to serve"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:kaiserschmarrn",
+   "name": "Kaiserschmarrn with apple sauce",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 15,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Whisk flour, milk, egg yolks, sugar and salt; fold in the stiffly beaten egg whites.\nPour into a large pan with half the butter and cook on medium heat 5 minutes until set underneath.\nQuarter, turn, add the rest of the butter and tear into pieces with two forks; fry 3 more minutes.\nDust with powdered sugar and serve with apple sauce.",
+   "heavyWeather": false,
+   "tags": [
+    "dessert",
+    "lunch",
+    "german",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-flour",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 250,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 4,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:sugar",
+     "amount": 30,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:powdered-sugar",
+     "amount": null,
+     "note": "to dust"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:seared-tuna-rice-cucumber",
+   "name": "Seared fresh tuna with rice and cucumber salad",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 20,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Cook the rice.\nSlice the cucumber and spring onion and dress with oil, dill and salt.\nOil and season the tuna; sear on a very hot charcoal grill 1 to 2 minutes per side, or in a hot pan in the marina.\nSlice and serve.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "grill",
+    "fresh catch"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:fresh-tuna",
+     "amount": 600,
+     "note": "very fresh"
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cucumber",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:spring-onion",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "3 tbsp"
+    },
+    {
+     "ingredientId": "galley-med:dill",
+     "amount": null,
+     "note": "a little"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:spaghetti-tomato-chicken",
+   "name": "Spelt spaghetti with tomato sauce and chicken",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Soften the onion and garlic in the oil, add the tomatoes, sugar and salt and simmer 15 minutes.\nFry the diced chicken separately and add it to the sauce.\nCook the spaghetti and toss with the sauce and basil.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-pasta",
+     "amount": 400,
+     "note": "spaghetti"
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 800,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:basil",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:sugar",
+     "amount": 3,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:tomato-chicken-rice",
+   "name": "Tomato chicken with rice",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Brown the chicken pieces in the oil, then set aside.\nSoften the onion and garlic, stir in paprika and tomato paste.\nAdd tomatoes, stock and chicken and simmer covered 25 minutes.\nServe with the rice cooked separately.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "one pot"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-thigh",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato-concentrate",
+     "amount": 30,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:chicken-broth",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:truita-pa-amb-tomaquet",
+   "name": "Truita de patates with pa amb tomàquet",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": null,
+   "steps": "Slice potatoes and onion thinly and cook slowly in the oil for 20 minutes until soft; drain.\nBeat the eggs with salt, mix in the potatoes and pour into a hot pan with a little oil.\nCook 5 minutes, turn using a plate, cook 3 more.\nToast the bread, rub with garlic and cut tomato, drizzle with oil and salt.",
+   "heavyWeather": false,
+   "tags": [
+    "lunch",
+    "dinner",
+    "catalan",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 700,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 7,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "150 ml for frying"
+    },
+    {
+     "ingredientId": "galley-med:rye-bread",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato",
+     "amount": 300,
+     "note": "ripe"
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:arros-de-pollastre",
+   "name": "Arròs de pollastre (Catalan chicken rice)",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 35,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Brown the chicken pieces in the oil in a wide pan.\nAdd the beans and fry 3 minutes, then the garlic, grated tomato and paprika for 3 minutes.\nAdd hot stock and saffron, bring to the boil, scatter in the rice and peas.\nSimmer 18 minutes without stirring and rest 5 minutes.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "catalan",
+    "one pot"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-thigh",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 320,
+     "note": "round rice"
+    },
+    {
+     "ingredientId": "off:en:green-bean",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:green-peas",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato",
+     "amount": 200,
+     "note": "grated"
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:saffron",
+     "amount": null,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:chicken-broth",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:peix-a-la-planxa",
+   "name": "Peix a la planxa with potatoes and allioli",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Boil the potatoes.\nFor the allioli, crush the garlic with salt in a mortar and add the oil drop by drop while stirring until thick (or use 1 egg yolk with a stick blender).\nOil and salt the fish and cook on the hot grill or a griddle pan 2 to 4 minutes per side.\nServe with parsley, potatoes and allioli.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "catalan",
+    "grill",
+    "fresh catch"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:fresh-fish",
+     "amount": 700,
+     "note": "fillets or small whole fish"
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 3,
+     "note": "for allioli"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "200 ml for allioli, plus some for the fish"
+    },
+    {
+     "ingredientId": "off:en:parsley",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:fideua-fresh-fish",
+   "name": "Fideuà with fresh fish",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Toast the noodles in the oil in a wide pan until golden, then set aside.\nFry garlic and grated tomato with paprika for 3 minutes.\nAdd the noodles, hot stock and saffron and cook 8 minutes.\nLay the fish pieces on top and cook 5 more minutes until the liquid is absorbed. Serve with allioli.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "catalan"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-vermicelli",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:fresh-fish",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato",
+     "amount": 200,
+     "note": "grated"
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "galley-med:saffron",
+     "amount": null,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "off:en:vegetable-broth",
+     "amount": 900,
+     "note": "or fish stock"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:mongetes-patates-ou",
+   "name": "Mongetes tendres amb patates with a fried egg",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 20,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Boil the potatoes in chunks with the beans for 15 to 18 minutes and drain.\nWarm sliced garlic in the oil and pour it over the vegetables with salt.\nFry the eggs and serve on top.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "lunch",
+    "catalan",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:green-bean",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 800,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 4,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "4 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:canelons-chicken",
+   "name": "Canelons with chicken in tomato sauce",
+   "yield": 4,
+   "prepMinutes": 30,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Fry the onion and minced chicken until cooked; mix with a third of a béchamel made from butter, flour, milk and nutmeg.\nFill the cannelloni tubes.\nSimmer the tomatoes with salt in a wide pan, lay the tubes in, spoon over the rest of the béchamel and the mozzarella.\nCover and cook on low heat 25 minutes until the pasta is soft.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "catalan"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-cannelloni",
+     "amount": 250,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-flour",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:mozzarella",
+     "amount": 125,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:nutmeg",
+     "amount": null,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:crema-catalana",
+   "name": "Crema catalana",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 10,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 2,
+   "frozenShelfLifeDays": null,
+   "steps": "Mambo: milk, yolks, sugar, cornstarch and cinnamon 90 °C 8 min speed 4; remove the cinnamon.\nOn the hob: heat milk with cinnamon, whisk yolks with sugar and cornstarch, combine and stir on low heat until thick.\nPour into bowls and chill at least 2 hours.\nSprinkle with sugar and caramelise with a hot spoon or torch.",
+   "heavyWeather": false,
+   "tags": [
+    "dessert",
+    "catalan",
+    "mambo",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 4,
+     "note": "yolks only"
+    },
+    {
+     "ingredientId": "off:en:sugar",
+     "amount": 120,
+     "note": "plus some for the top"
+    },
+    {
+     "ingredientId": "off:en:corn-starch",
+     "amount": null,
+     "note": "20 g"
+    },
+    {
+     "ingredientId": "off:en:cinnamon",
+     "amount": null,
+     "note": "1 stick"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:poulet-herbes-provence",
+   "name": "Poulet aux herbes de Provence with steamed potatoes",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Mambo: 1 l water in the jug, potatoes in the inner basket, steam 30 min at 120 °C speed 1.\nMeanwhile rub the chicken with oil, herbs, garlic and salt and pan-fry 12 to 15 minutes, turning, until golden and cooked through.\nToss the potatoes with oil, herbs and salt.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "provençal",
+    "mambo"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-thigh",
+     "amount": 700,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:herbes-de-provence",
+     "amount": null,
+     "note": "2 tsp"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "3 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:tian-stew-chicken",
+   "name": "Courgette, tomato and potato stew with chicken (tian style)",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 35,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Brown the chicken pieces in half the oil and set aside.\nSoften onion and garlic, add sliced potatoes, then courgette and tomato in layers with herbs and salt.\nCover and cook on low heat 25 minutes, add the chicken and cook 10 more.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "provençal",
+    "one pot"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:courgette",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:herbes-de-provence",
+     "amount": null,
+     "note": "2 tsp"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "4 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:courgettes-farcies",
+   "name": "Courgettes farcies braised in tomato, with rice",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 35,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Halve and hollow the courgettes; chop the flesh.\nMix mince, chopped courgette flesh, egg, breadcrumbs, herbs and salt and fill the courgettes.\nSoften the onion in a wide pan with oil, add tomatoes, lay the courgettes in, cover and braise 30 minutes on low heat.\nServe with rice.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "provençal"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:courgette",
+     "amount": 800,
+     "note": "4 round or 4 long ones"
+    },
+    {
+     "ingredientId": "off:en:minced-beef",
+     "amount": 400,
+     "note": "as fresh as possible"
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-breadcrumbs",
+     "amount": 30,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:herbes-de-provence",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:daube-beef-tomato",
+   "name": "Daube-style beef in tomato with spelt pasta",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 90,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Brown the beef in batches in the oil in a heavy pot.\nAdd onion, garlic and carrot, then tomatoes, stock, herbs and bay.\nSimmer covered on the lowest heat 90 minutes until tender.\nMambo option: after browning in a pan, cook everything in the jug at 100 °C 70 min reverse speed 1.\nServe over the pasta.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "provençal",
+    "mambo"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:beef",
+     "amount": 800,
+     "note": "stewing beef"
+    },
+    {
+     "ingredientId": "off:en:carrot",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:beef-broth",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:herbes-de-provence",
+     "amount": null,
+     "note": "2 tsp"
+    },
+    {
+     "ingredientId": "galley-med:bay-leaf",
+     "amount": null,
+     "note": "2"
+    },
+    {
+     "ingredientId": "galley-med:spelt-pasta",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:grand-aioli",
+   "name": "Grand aïoli with steamed cod and vegetables",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Mambo: 1 l water in the jug, potatoes in the inner basket, carrots and beans in the steamer, steam 120 °C 15 min; add the cod to the steamer tray and steam 10 more minutes.\nBoil 4 eggs for 9 minutes.\nFor the aïoli, crush garlic with salt, add the yolk, then the oil in a thin stream while whisking.\nServe everything on a platter with the aïoli.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "provençal",
+    "mambo"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:cod",
+     "amount": 700,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 800,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:carrot",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:green-bean",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 5,
+     "note": "1 yolk for aïoli, 4 hard-boiled"
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "200 ml"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:mambo-rice-steamed-chicken",
+   "name": "Rice with steamed chicken and carrots (Mambo)",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Put 1.2 l salted water in the jug and the rice in the inner basket.\nSeason the chicken with paprika and salt and lay it with the sliced carrots in the steamer on top.\nSteam 120 °C 25 min speed 1, until the chicken is cooked through.\nToss the carrots with butter and parsley.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "mambo",
+    "one pot"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:carrot",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 20,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:parsley",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:mambo-potatoes-beans-steamed-fish",
+   "name": "Potatoes and green beans with steamed fish (Mambo)",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Put 1 l salted water in the jug and the potatoes in the inner basket.\nPut the beans in the steamer and steam 120 °C 12 min.\nAdd the seasoned fish fillets to the steamer tray and steam 10 to 12 more minutes.\nMelt the butter with the herbs and pour over the fish.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "mambo",
+    "one pot",
+    "fresh catch"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 900,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:green-bean",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:sea-bream",
+     "amount": 600,
+     "note": "fillets"
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:parsley",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "galley-med:dill",
+     "amount": null,
+     "note": "a little"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:mandonguilles-steamed-potatoes",
+   "name": "Mandonguilles in tomato sauce with steamed potatoes (Mambo)",
+   "yield": 4,
+   "prepMinutes": 25,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Mix mince, egg, breadcrumbs, 1 garlic clove, parsley and salt and roll walnut-sized balls; brown them in a pan.\nMambo: onion and garlic 5 s speed 5, oil 120 °C 3 min speed 1; add tomatoes and salt 100 °C 5 min.\nAdd the meatballs to the jug, potatoes in the steamer on top, 100 °C 25 min reverse speed 1 with steam.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "catalan",
+    "mambo"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:minced-beef",
+     "amount": 500,
+     "note": "as fresh as possible"
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-breadcrumbs",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:parsley",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 800,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:mambo-one-pot-pasta",
+   "name": "One-pot spelt pasta in tomato and chicken sauce (Mambo)",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 20,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Mambo: onion and garlic 5 s speed 5; oil 120 °C 3 min speed 1.\nAdd diced chicken 120 °C 5 min reverse speed 1.\nAdd tomatoes, stock, pasta and salt, 100 °C for the pasta's cooking time plus 2 min, reverse speed 1.\nRest 3 minutes and stir in basil.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "mambo",
+    "one pot"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-pasta",
+     "amount": 350,
+     "note": "short pasta"
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:vegetable-broth",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:basil",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:mambo-mash-steamed-chicken-peas",
+   "name": "Mashed potatoes with steamed chicken and peas (Mambo)",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Potatoes in the jug with 500 ml salted water; chicken seasoned with paprika in the steamer; steam 120 °C 25 min speed 1.\nAdd peas to the steamer for the last 5 minutes.\nSet chicken and peas aside, drain the jug, add milk, butter and nutmeg and mash 20 s speed 3 with the butterfly whisk.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "mambo",
+    "one pot"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 900,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:green-peas",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:nutmeg",
+     "amount": null,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:apple-sauce",
+   "name": "Apple sauce",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 15,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 5,
+   "frozenShelfLifeDays": 90,
+   "steps": "Peel, core and quarter the apples.\nMambo: apples, sugar, cinnamon and 50 ml water 100 °C 12 min speed 1, then 10 s speed 5.\nOn the hob: simmer covered 12 minutes and mash.",
+   "heavyWeather": true,
+   "tags": [
+    "side",
+    "mambo",
+    "german",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:apple",
+     "amount": 6,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:sugar",
+     "amount": 30,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cinnamon",
+     "amount": null,
+     "note": "a pinch"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:costelles-de-xai",
+   "name": "Costelles de xai with allioli and potatoes",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Boil the potatoes until nearly done, halve them and finish on the grill.\nMake the allioli by crushing garlic with salt and adding oil drop by drop.\nSalt the chops and grill over hot coals 2 to 3 minutes per side with rosemary, or pan-fry in the marina.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "catalan",
+    "grill"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:lamb-chop",
+     "amount": 800,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 3,
+     "note": "for allioli"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "200 ml for allioli"
+    },
+    {
+     "ingredientId": "galley-med:rosemary",
+     "amount": null,
+     "note": "2 sprigs"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:chicken-skewers-rice-tomato",
+   "name": "Mild chicken skewers with rice and tomato salad",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 20,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Cut the chicken into cubes, marinate in oil, paprika, oregano and salt for 15 minutes; thread on skewers.\nCook the rice.\nGrill the skewers over hot coals 10 to 12 minutes, turning, or pan-fry.\nSlice tomatoes, dress with oil and salt.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "grill"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:bell-pepper",
+     "amount": 1,
+     "note": "optional, on separate skewers"
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "4 tbsp"
+    },
+    {
+     "ingredientId": "off:en:oregano",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:burgers-corn-courgette",
+   "name": "Burgers on spelt buns with grilled corn and courgette",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 20,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Shape 4 patties, salt just before grilling.\nPre-cook the corn 8 minutes in boiling water, then grill with oiled courgette slices.\nGrill the patties 3 to 4 minutes per side and toast the buns.\nBuild burgers with lettuce and tomato; brush corn with butter.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "grill"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:minced-beef",
+     "amount": 600,
+     "note": "as fresh as possible"
+    },
+    {
+     "ingredientId": "galley-med:spelt-bun",
+     "amount": 4,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:corn-cob",
+     "amount": 4,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:courgette",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:lettuce",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 20,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:calcots-allioli",
+   "name": "Calçots with allioli",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 15,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Grill the calçots over hot coals until black outside, about 10 minutes, turning.\nWrap them in newspaper for 10 minutes to steam.\nMake the allioli. Pull off the burnt layer and dip.",
+   "heavyWeather": false,
+   "tags": [
+    "side",
+    "catalan",
+    "grill",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:calcots",
+     "amount": 24,
+     "note": "January to April"
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "200 ml"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:bombas-de-patata",
+   "name": "Bombas de patata (mince-filled potato croquettes)",
+   "yield": 4,
+   "prepMinutes": 30,
+   "cookMinutes": 20,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 60,
+   "steps": "Boil and mash the potatoes with salt; let cool.\nFry onion and mince, add tomato and cook until dry.\nWrap a spoon of filling in mashed potato to make balls; roll in flour, beaten egg and breadcrumbs.\nFry in 2 cm of hot oil until golden on all sides. Serve with allioli.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "snack",
+    "catalan"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 800,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:minced-beef",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-breadcrumbs",
+     "amount": 100,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-flour",
+     "amount": 50,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:sunflower-oil",
+     "amount": null,
+     "note": "for frying"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:trinxat-pork",
+   "name": "Trinxat with pan-fried pork",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Boil chopped cabbage and potatoes together 20 minutes, drain well and mash roughly.\nFry the garlic in oil, add the mash and press into a flat cake; fry until golden on both sides.\nFry the seasoned pork slices 2 to 3 minutes per side and serve alongside.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "catalan"
+   ],
+   "sourceUrl": "https://www.directoalpaladar.com/recetas-de-legumbres-y-verduras/trinxat-cerdanya-deliciosa-receta-tradicional-apenas-tres-ingredientes",
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": "Adapted from Directo al Paladar (pork instead of pancetta)",
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:cabbage",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:pork-escalope",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "4 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:spanish-chicken-paprika",
+   "name": "Spanish chicken with paprika and onions",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 40,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Brown the chicken skin side down in the oil, then set aside.\nSoften the sliced onions 10 minutes, stir in paprika.\nReturn the chicken, add stock, cover and simmer 25 minutes.\nScatter parsley and serve with rice.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "spanish",
+    "one pot"
+   ],
+   "sourceUrl": "https://www.bbcgoodfood.com/recipes/spanish-chicken",
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": "Adapted from BBC Good Food via TheMealDB (lemon left out)",
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-thigh",
+     "amount": 800,
+     "note": "8 thighs"
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "2 tsp"
+    },
+    {
+     "ingredientId": "off:en:chicken-broth",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:parsley",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "1 tbsp"
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 300,
+     "note": "to serve"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:schnitzel-bratkartoffeln",
+   "name": "Schnitzel with Bratkartoffeln and creamy cucumber salad",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Slice boiled potatoes and fry in oil 15 minutes until crisp, adding the onion for the last 5.\nPound the escalopes thin, season, coat in flour, egg and breadcrumbs, fry 3 minutes per side.\nSlice the cucumber and mix with cream, dill and salt.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "german"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:pork-escalope",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-flour",
+     "amount": 50,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-breadcrumbs",
+     "amount": 120,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": "boiled the day before is best"
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cucumber",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cream",
+     "amount": 100,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:dill",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "galley-med:sunflower-oil",
+     "amount": null,
+     "note": "for frying"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:frikadellen-mash-carrots",
+   "name": "Frikadellen with mashed potatoes and carrots",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Mix mince, squeezed bread, egg, chopped onion, salt and pepper; shape 8 Frikadellen and fry 5 minutes per side.\nBoil and mash the potatoes with milk, butter and nutmeg.\nCook sliced carrots in a little water with butter until glazed.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "german"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:minced-beef",
+     "amount": 500,
+     "note": "as fresh as possible"
+    },
+    {
+     "ingredientId": "galley-med:spelt-bread",
+     "amount": 50,
+     "note": "soaked in water"
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 50,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:carrot",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:nutmeg",
+     "amount": null,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:huehnerfrikassee",
+   "name": "Hühnerfrikassee with rice",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Simmer the chicken in the stock 15 minutes, then take it out and cut into pieces.\nMelt butter, stir in flour, whisk in the stock and cream; add sliced carrots and simmer 8 minutes.\nAdd peas and chicken for 3 minutes, season with nutmeg and salt.\nServe with rice.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "german",
+    "one pot"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:carrot",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:green-peas",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 30,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-flour",
+     "amount": 30,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-broth",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cream",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:nutmeg",
+     "amount": null,
+     "note": "a pinch"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:haehnchengeschnetzeltes-spaetzle",
+   "name": "Hähnchengeschnetzeltes with Spätzle",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 20,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Cook the Spätzle.\nFry thin chicken strips in the oil, then set aside.\nSoften the onion, add paprika, stock and cream and simmer 3 minutes.\nReturn the chicken and add parsley.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "german",
+    "quick"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-spaetzle",
+     "amount": 400,
+     "note": "dried"
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cream",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-broth",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:parsley",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:mild-rindergulasch",
+   "name": "Mild Rindergulasch with spelt noodles",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 100,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Brown the beef in batches.\nFry the onions until soft and golden, stir in paprika and tomato paste.\nAdd beef, stock and bay, simmer covered 90 minutes.\nMambo option: after browning, 100 °C 70 min reverse speed 1.\nServe over the noodles.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "german",
+    "one pot",
+    "mambo"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:beef",
+     "amount": 800,
+     "note": "stewing beef"
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato-concentrate",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "2 tbsp sweet"
+    },
+    {
+     "ingredientId": "off:en:beef-broth",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:bay-leaf",
+     "amount": null,
+     "note": "2"
+    },
+    {
+     "ingredientId": "galley-med:spelt-egg-noodles",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:pellkartoffeln-quark",
+   "name": "Pellkartoffeln with herb quark",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 25,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Boil the potatoes in their skins 20 to 25 minutes.\nStir the quark smooth with the milk, chopped herbs, spring onion, a little grated cucumber and salt.\nServe with sliced cucumber and a drizzle of oil.",
+   "heavyWeather": false,
+   "tags": [
+    "lunch",
+    "dinner",
+    "german",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1200,
+     "note": "waxy"
+    },
+    {
+     "ingredientId": "galley-med:quark",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 50,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cucumber",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:spring-onion",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:dill",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:parsley",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "a drizzle"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:dampfnudeln",
+   "name": "Dampfnudeln with vanilla sauce",
+   "yield": 4,
+   "prepMinutes": 25,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 60,
+   "steps": "Knead flour, yeast, 250 ml warm milk, 50 g sugar, 1 egg, 50 g butter and salt (in the Mambo: knead function 2 min), and rise 1 hour.\nShape 8 balls and rise 20 minutes.\nIn a wide pan with a tight lid melt 30 g butter, add 150 ml milk and 1 tbsp sugar, set in the balls, cover and cook on medium-low 25 minutes without lifting the lid until a crust forms.\nFor the sauce, Mambo: 350 ml milk, yolks, remaining sugar, cornstarch and vanilla 90 °C 7 min speed 4.",
+   "heavyWeather": false,
+   "tags": [
+    "dessert",
+    "lunch",
+    "german",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-flour",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:dry-yeast",
+     "amount": null,
+     "note": "1 sachet"
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 750,
+     "note": "250 ml for dough, 500 ml for sauce"
+    },
+    {
+     "ingredientId": "off:en:sugar",
+     "amount": 120,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 3,
+     "note": "1 for dough, 2 yolks for sauce"
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 80,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:corn-starch",
+     "amount": null,
+     "note": "1 tbsp"
+    },
+    {
+     "ingredientId": "galley-med:vanilla",
+     "amount": null,
+     "note": "1 sachet"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:arme-ritter",
+   "name": "Arme Ritter",
+   "yield": 4,
+   "prepMinutes": 5,
+   "cookMinutes": 10,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Whisk milk, eggs and sugar.\nSoak the bread slices briefly on both sides.\nFry in butter 2 to 3 minutes per side until golden.\nSprinkle with cinnamon sugar or serve with apple sauce.",
+   "heavyWeather": false,
+   "tags": [
+    "breakfast",
+    "german",
+    "quick",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-bread",
+     "amount": 400,
+     "note": "slightly stale, 8 slices"
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 250,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:sugar",
+     "amount": 20,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cinnamon",
+     "amount": null,
+     "note": "to serve"
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 30,
+     "note": null
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:dinkelgriessbrei",
+   "name": "Dinkelgrießbrei (spelt semolina pudding)",
+   "yield": 4,
+   "prepMinutes": 2,
+   "cookMinutes": 10,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 2,
+   "frozenShelfLifeDays": null,
+   "steps": "Mambo: milk, sugar, vanilla, butter and salt 90 °C 7 min speed 2; add semolina through the lid, 90 °C 5 min speed 3.\nOn the hob: bring milk to the boil, whisk in semolina and simmer 3 minutes, stirring.\nServe with cinnamon or apple sauce.",
+   "heavyWeather": true,
+   "tags": [
+    "breakfast",
+    "dessert",
+    "german",
+    "mambo",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 800,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-semolina",
+     "amount": 100,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:sugar",
+     "amount": 40,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 10,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:vanilla",
+     "amount": null,
+     "note": "1 sachet"
+    },
+    {
+     "ingredientId": "off:en:cinnamon",
+     "amount": null,
+     "note": "to serve"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:chicken-chorizo-rice-pot",
+   "name": "Chicken and chorizo rice pot",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Brown the chicken pieces in the oil, add the diced chorizo for 1 minute.\nAdd onion and pepper and soften 5 minutes, stir in paprika and rice.\nAdd tomatoes and stock, cover and simmer 20 minutes until the rice is tender.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "spanish",
+    "one pot"
+   ],
+   "sourceUrl": "https://www.themealdb.com/api/json/v1/1/filter.php?a=Spanish",
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": "Adapted from 'Chicken & chorizo rice pot' (BBC Good Food via TheMealDB)",
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-thigh",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:chorizo",
+     "amount": 50,
+     "note": "small amount"
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:bell-pepper",
+     "amount": 1,
+     "note": "optional"
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:chicken-broth",
+     "amount": 700,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:patatas-a-la-riojana",
+   "name": "Patatas a la riojana",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 35,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Soften onion, garlic and pepper in the oil, add sliced chorizo for 2 minutes and the paprika.\nAdd potatoes broken into chunks (snap them, don't cut, so the sauce thickens), bay and stock to just cover.\nSimmer 25 to 30 minutes until thick; rest 5 minutes.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "spanish",
+    "one pot"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 1000,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:chorizo",
+     "amount": 80,
+     "note": "small amount"
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:bell-pepper",
+     "amount": 1,
+     "note": "optional"
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp sweet"
+    },
+    {
+     "ingredientId": "galley-med:bay-leaf",
+     "amount": null,
+     "note": "1"
+    },
+    {
+     "ingredientId": "off:en:chicken-broth",
+     "amount": 800,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:tapas-plate",
+   "name": "Tapas plate",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 5,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Make a small truita from potatoes and eggs (see Truita de patates) and cut into squares.\nToast the bread and rub with garlic and tomato, drizzle with oil and salt.\nArrange with chorizo slices, fresh cheese and cucumber sticks.",
+   "heavyWeather": false,
+   "tags": [
+    "snack",
+    "lunch",
+    "spanish",
+    "catalan"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:rye-bread",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato",
+     "amount": 200,
+     "note": "ripe"
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:chorizo",
+     "amount": 60,
+     "note": "thinly sliced"
+    },
+    {
+     "ingredientId": "galley-med:fresh-cheese",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 4,
+     "note": "for a small truita"
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:cucumber",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "for drizzling"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:pisto-con-huevos",
+   "name": "Pisto con huevos",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 35,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Soften onion and garlic in oil 10 minutes, add peppers for 5, then courgette for 5.\nAdd chopped tomatoes and thyme and simmer 15 minutes until thick.\nMake four hollows, crack in the eggs, cover and cook 5 minutes.\nServe with bread.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "lunch",
+    "spanish",
+    "vegetarian"
+   ],
+   "sourceUrl": "https://www.bbcgoodfood.com/recipes/pisto-con-huevos",
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": "Adapted from BBC Good Food via TheMealDB (no aubergine)",
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:courgette",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:bell-pepper",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 4,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-bread",
+     "amount": 300,
+     "note": "to serve"
+    },
+    {
+     "ingredientId": "off:en:thyme",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "4 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:pollo-al-chilindron",
+   "name": "Pollo al chilindrón with rice",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 40,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Brown the seasoned chicken in the oil, then set aside.\nSoften onion, garlic and sliced peppers 10 minutes.\nAdd paprika, tomatoes, stock and chicken, cover and simmer 30 minutes.\nServe with rice.",
+   "heavyWeather": true,
+   "tags": [
+    "dinner",
+    "spanish",
+    "one pot"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-thigh",
+     "amount": 800,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:bell-pepper",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 400,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:chicken-broth",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 300,
+     "note": "to serve"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:chicken-fajitas",
+   "name": "Chicken fajitas on spelt tortillas",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 15,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Season chicken strips with paprika, cumin and salt.\nFry in hot oil 5 minutes, add sliced peppers and onion and fry 5 more (keep some chicken aside without pepper for the kids).\nWarm tortillas and fill with chicken, diced tomato and crumbled cheese.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "quick"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:bell-pepper",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-tortilla",
+     "amount": 8,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:fresh-cheese",
+     "amount": 150,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato",
+     "amount": 200,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:cumin",
+     "amount": null,
+     "note": "½ tsp"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:gefuellte-paprika",
+   "name": "Gefüllte Paprika braised in tomato sauce",
+   "yield": 4,
+   "prepMinutes": 20,
+   "cookMinutes": 40,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Par-cook 100 g rice 10 minutes.\nMix mince, rice, egg, half the chopped onion, paprika and salt; fill the hollowed peppers.\nSoften the rest of the onion in a wide pot, add tomatoes, stand the peppers in, cover and braise 40 minutes on low heat.\nStir cream into the sauce; serve with rice.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "german"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:bell-pepper",
+     "amount": 4,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:minced-beef",
+     "amount": 400,
+     "note": "as fresh as possible"
+    },
+    {
+     "ingredientId": "off:en:rice",
+     "amount": 100,
+     "note": "plus 200 g to serve"
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:peeled-tomatoes",
+     "amount": 800,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:paprika",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:cream",
+     "amount": 50,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "2 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:peperonata-grilled-chicken",
+   "name": "Peperonata with grilled chicken",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": 1,
+   "frozenShelfLifeDays": 90,
+   "steps": "Stew sliced peppers, onion and garlic in oil 15 minutes, add chopped tomato and cook 10 more; finish with basil.\nOil and salt the chicken and grill over coals 5 to 6 minutes per side, or pan-fry.\nServe with bread.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "grill"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "off:en:bell-pepper",
+     "amount": 4,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:onion",
+     "amount": 1,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:tomato",
+     "amount": 300,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:chicken-breast",
+     "amount": 600,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:spelt-bread",
+     "amount": 300,
+     "note": "to serve"
+    },
+    {
+     "ingredientId": "off:en:basil",
+     "amount": null,
+     "note": "a handful"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "4 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:spelt-pancakes",
+   "name": "Spelt pancakes",
+   "yield": 4,
+   "prepMinutes": 10,
+   "cookMinutes": 20,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Whisk flour, milk, eggs, sugar and salt to a smooth batter and rest 10 minutes.\nFry thin pancakes in a little butter, about 1 minute per side.\nServe with apple sauce, honey or sugar.",
+   "heavyWeather": false,
+   "tags": [
+    "breakfast",
+    "german",
+    "vegetarian"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:spelt-flour",
+     "amount": 250,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:milk",
+     "amount": 500,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:egg",
+     "amount": 3,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:sugar",
+     "amount": 20,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:butter",
+     "amount": 30,
+     "note": "for frying"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  },
+  {
+   "id": "galley-med:dorade-fennel-potatoes",
+   "name": "Dorade grillée with fennel and potatoes",
+   "yield": 4,
+   "prepMinutes": 15,
+   "cookMinutes": 30,
+   "reheatMinutes": null,
+   "chilledShelfLifeDays": null,
+   "frozenShelfLifeDays": null,
+   "steps": "Boil the potatoes in chunks for 15 minutes.\nSlice the fennel and fry slowly in oil with garlic 15 minutes until soft and golden; add the potatoes to crisp up.\nStuff the fish with fennel fronds and herbs, oil and salt the skin and grill over medium coals 6 to 8 minutes per side, or pan-fry in the marina.",
+   "heavyWeather": false,
+   "tags": [
+    "dinner",
+    "provençal",
+    "grill",
+    "fresh catch"
+   ],
+   "sourceUrl": null,
+   "provenance": {
+    "source": "own",
+    "license": null,
+    "attribution": null,
+    "aiGenerated": true
+   },
+   "lines": [
+    {
+     "ingredientId": "galley-med:sea-bream",
+     "amount": 1000,
+     "note": "2 whole fish, cleaned"
+    },
+    {
+     "ingredientId": "galley-med:fennel",
+     "amount": 500,
+     "note": "2 bulbs"
+    },
+    {
+     "ingredientId": "off:en:potato",
+     "amount": 900,
+     "note": null
+    },
+    {
+     "ingredientId": "off:en:garlic",
+     "amount": 2,
+     "note": null
+    },
+    {
+     "ingredientId": "galley-med:herbes-de-provence",
+     "amount": null,
+     "note": "1 tsp"
+    },
+    {
+     "ingredientId": "off:en:olive-oil",
+     "amount": null,
+     "note": "5 tbsp"
+    },
+    {
+     "ingredientId": "off:en:salt",
+     "amount": null,
+     "note": "to taste"
+    },
+    {
+     "ingredientId": "off:en:black-pepper",
+     "amount": null,
+     "note": "to taste"
+    }
+   ],
+   "unresolvedLines": []
+  }
+ ]
+}

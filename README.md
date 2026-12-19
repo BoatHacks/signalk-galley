@@ -12,6 +12,11 @@ ingredients out of stock when a meal is cooked. Stock lives in
 - Recipes: manual entry, import from a recipe web page (schema.org), Mealie or
   Tandoor exports, galley JSON. 20 starter recipes are included. Filters for
   heavy weather and for recipes that need no fridge.
+- Recipe sets in `data/recipe-sets/`, imported with Recipes → Import file:
+  `mediterranean-boat.json` has 60 Catalan, Provençal, Spanish and German
+  dishes for a boat without an oven: hob, pan, charcoal grill (tag `grill`,
+  each with a pan method) and a Cecotec Mambo cooking robot (tag `mambo`).
+  Wheat products are spelt or rye.
 - Ingredients: a catalog of 58 ingredients from Open Food Facts, each mapped to
   one or more stowage-mgmt items with a pack size (a 400 g can, a 1 l carton).
 - Crew with diet tags (vegetarian, vegan, pescatarian) and the 14 EU

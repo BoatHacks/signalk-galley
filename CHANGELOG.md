@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Recipe set `data/recipe-sets/mediterranean-boat.json`: 60 Catalan, Provençal, Spanish and German recipes for a boat galley without an oven (hob, pan, charcoal grill, Cecotec Mambo), with 40 extra ingredients. Import it as a galley JSON file. A test checks that every recipe set imports without unresolved lines.
 - Importing a recipe from a URL opens the imported recipe.
 - HelloFresh URL import reads the amounts for 2, 3 and 4 servings from the page data and imports the recipe at the largest count with the median amount per serving, so it scales to any number of people. Steps use the amounts of that count.
 - Piece weight on ingredients (SPEC 2.23): "2 Stück Karotte" and "2 carrots" convert to grams on import. Editable on the ingredient, bundled for carrot, celery, potato and tomato. Plain water lines are dropped on import.
