@@ -4,7 +4,7 @@
 import { html, useState, useEffect } from '../lib.js'
 import { api, enc, BASE, exportShoppingListToChecklist } from '../api.js'
 import { currentPlan, config, names, lastUpdated, reportError, showToast } from '../store.js'
-import { formatAmount, groupByCategory, requirementTheme } from '../helpers.js'
+import { formatAmount, groupByCategory, requirementState } from '../helpers.js'
 import { Panel, Btn, Toggle, Empty, Tag } from '../components.js'
 
 function copyText (text) {
@@ -86,27 +86,35 @@ function ShoppingList ({ list, n, cats }) {
   <//>`)}</div>`
 }
 
+const REQUIREMENT_LEGEND = [
+  requirementState({ required: 1, shortfall: 0 }, true),
+  requirementState({ required: 1, shortfall: 1 }, true),
+  requirementState({}, false)
+]
+
 function Requirements ({ req, n, cats }) {
   if (!req) return html`<p class="sub">Loading...</p>`
   // Items planned in item slots (SPEC 2.2) count in stowage units.
   const items = (req.items || []).map(i => Object.assign({ item: true }, i))
   const lines = req.ingredients.concat(items)
   if (!lines.length) return html`<${Empty}>The plan has no recipes or items yet.<//>`
-  return html`<div class="grid shop-grid">${groupByCategory(lines, cats).map(g => html`<${Panel} key=${g.category} label=${g.category} theme="teal">
+  return html`<p class="req-legend sub">${REQUIREMENT_LEGEND.map(st => html`<span key=${st.label} class=${'theme-' + st.theme}><i class=${'bi state-icon ' + st.icon} aria-hidden="true"></i>${st.label}</span>`)}</p>
+  <div class="grid shop-grid">${groupByCategory(lines, cats).map(g => html`<${Panel} key=${g.category} label=${g.category} theme="teal">
     <table class="kv req">
       <tr class="sub"><td></td><td>needed</td><td>on hand</td><td>short</td></tr>
       ${g.lines.map(l => {
-        const th = requirementTheme(l, req.stockKnown)
+        const st = requirementState(l, req.stockKnown)
+        const icon = html`<i class=${'bi state-icon ' + st.icon} role="img" aria-label=${st.label} title=${st.label}></i>`
         if (l.item) {
-          return html`<tr key=${'item:' + l.itemId} class=${'theme-' + th}>
-            <td><span class="state-dot"></span>${l.name}</td>
+          return html`<tr key=${'item:' + l.itemId} class=${'theme-' + st.theme}>
+            <td>${icon}${l.name}</td>
             <td>${l.required} x</td>
             <td>${req.stockKnown ? l.onHand + ' x' : '-'}</td>
             <td>${req.stockKnown ? l.shortfall + ' x' : '-'}</td>
           </tr>`
         }
-        return html`<tr key=${l.ingredientId} class=${'theme-' + th}>
-          <td><span class="state-dot"></span>${n[l.ingredientId] || l.ingredientId}</td>
+        return html`<tr key=${l.ingredientId} class=${'theme-' + st.theme}>
+          <td>${icon}${n[l.ingredientId] || l.ingredientId}</td>
           <td>${l.untracked ? '-' : formatAmount(l.required, l.unit)}</td>
           <td>${req.stockKnown && !l.untracked ? formatAmount(l.onHand, l.unit) : l.untracked && l.inStock ? 'yes' : '-'}</td>
           <td>${req.stockKnown && !l.untracked ? formatAmount(l.shortfall, l.unit) : '-'}</td>
