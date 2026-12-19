@@ -202,3 +202,11 @@ export function byName (a, b) {
   const y = String(b.name || '').toLowerCase()
   return x < y ? -1 : x > y ? 1 : 0
 }
+
+// Recipe steps are plain text, one step per line. A leading "1.", "1)" or
+// "-" is dropped because the step view numbers them itself.
+export function splitSteps (text) {
+  return String(text || '').split(/\r?\n/)
+    .map(l => l.trim().replace(/^(?:\d+\s*[.)]|[-*])\s+/, ''))
+    .filter(Boolean)
+}

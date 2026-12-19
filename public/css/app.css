@@ -303,3 +303,8 @@ button.slot.sel { background: rgba(var(--theme-color-rgb), 0.22); border-color: 
 .recipe-chips .chip { cursor: grab; }
 button.slot.droppable { border-color: var(--color-teal); }
 button.slot.drop-over { background: rgba(var(--color-teal-rgb), 0.22); }
+
+.step-index { display: flex; flex-wrap: wrap; margin: 0 -4px 8px; }
+.step-text { font-size: 1.5rem; line-height: 1.5; margin: 0; min-height: 30vh; }
+.step-nav { display: flex; justify-content: space-between; margin-top: 12px; }
+.step-nav .btn { min-width: 40%; min-height: 64px; justify-content: center; }

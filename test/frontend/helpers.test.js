@@ -105,3 +105,10 @@ test('recipe search matches name, tags, ingredient names and unresolved lines', 
   assert.deepStrictEqual(names('scallion'), ['Omelette'])
   assert.deepStrictEqual(names('  '), list.map(x => x.name))
 })
+
+test('splitSteps gives one step per non-empty line and drops list markers', async () => {
+  const h = await load()
+  assert.deepStrictEqual(h.splitSteps('1. Chop.\n\n 2) Fry.\r\n- Serve.\nCook 2.5 min'), ['Chop.', 'Fry.', 'Serve.', 'Cook 2.5 min'])
+  assert.deepStrictEqual(h.splitSteps(''), [])
+  assert.deepStrictEqual(h.splitSteps(null), [])
+})

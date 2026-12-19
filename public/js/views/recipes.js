@@ -3,7 +3,8 @@
 import { html, useState, useRef, useEffect } from '../lib.js'
 import { api, enc, BASE, canWrite } from '../api.js'
 import { recipes, recipesById, stowageAvailable, ingredients, ingredientsById, refreshRecipes, refreshIngredients, reportError, showToast } from '../store.js'
-import { formatAmount, parseDecimal, parseInteger, buildHash, byName, recipeMatches } from '../helpers.js'
+import { RecipeSteps } from './recipeSteps.js'
+import { splitSteps, formatAmount, parseDecimal, parseInteger, buildHash, byName, recipeMatches } from '../helpers.js'
 import { Panel, Field, TextInput, Select, Btn, WriteBtn, Toggle, Tag, Empty } from '../components.js'
 
 export function RecipesView ({ route }) {
@@ -13,6 +14,7 @@ export function RecipesView ({ route }) {
     const r = recipesById.value[id]
     return r ? html`<${RecipeEditor} key=${id} recipe=${r} />` : html`<${Empty}>Recipe not found.<//>`
   }
+  if (id && route.path[2] === 'steps') return html`<${RecipeSteps} key=${id} id=${id} page=${route.query.s} />`
   if (id) return html`<${RecipeDetail} id=${id} />`
   return html`<${RecipeList} query=${route.query} />`
 }
@@ -133,6 +135,7 @@ function RecipeDetail ({ id }) {
     <div class="toolbar">
       <div class="toolbar-main"><a href="#/recipes" class="btn"><i class="bi bi-arrow-left"></i> Recipes</a></div>
       <div class="row">
+        ${splitSteps(r.steps).length ? html`<a class="btn theme-teal" href=${'#/recipes/' + enc(r.id) + '/steps'}><i class="bi bi-list-ol"></i> Step by step</a>` : null}
         <${WriteBtn} theme="orange" onClick=${() => setCooking(!cooking)} disabled=${!stowageAvailable.value} title=${stowageAvailable.value ? '' : 'needs stowage-mgmt'}>Cook now<//>
         <${WriteBtn} onClick=${() => { window.location.hash = '#/recipes/' + enc(r.id) + '/edit' }}>Edit<//>
         <${WriteBtn} theme="red" onClick=${remove}>Delete<//>
