@@ -78,6 +78,7 @@ function IngredientDetail ({ ingredient }) {
           <tr><td>storage</td><td>${i.storageClass}</td></tr>
           <tr><td>tracked</td><td>${i.untracked ? 'no' : 'yes'}</td></tr>
           <tr><td>opened keeps</td><td>${i.openedShelfLifeDays === null ? '-' : i.openedShelfLifeDays + ' d ' + (i.openedStorageClass || '')}</td></tr>
+          <tr><td>base prep</td><td>${i.basePrep ? basePrepSummary(i) : '-'}</td></tr>
           <tr><td>allergens</td><td>${i.allergens.join(', ') || '-'}</td></tr>
           <tr><td>food classes</td><td>${i.foodClasses.join(', ') || '-'}</td></tr>
           <tr><td>aliases</td><td>${i.aliases.join(', ') || '-'}</td></tr>
@@ -116,7 +117,7 @@ function Mappings ({ ingredient }) {
     ${list && list.length ? html`<table class="kv mappings">${list.map(m => {
       const it = items[m.itemId]
       return html`<tr key=${m.id}>
-        <td>${it ? it.name : m.itemId}${m.opened ? html` <${Tag} theme="orange">opened<//>` : null}${m.preferred ? html` <${Tag} theme="green">preferred<//>` : null}</td>
+        <td>${it ? it.name : m.itemId}${m.basePrepId ? html` <${Tag} theme="orange">base prep<//>` : m.opened ? html` <${Tag} theme="orange">opened<//>` : null}${m.preferred ? html` <${Tag} theme="green">preferred<//>` : null}</td>
         <td>${formatAmount(m.packSize, ingredient.baseUnit)} per unit
           ${canWrite.value ? html`<span class="row inline-actions">
             ${m.preferred ? null : html`<${Btn} small onClick=${() => update(m, { preferred: true })}>Prefer<//>`}
@@ -163,6 +164,16 @@ function AddMapping ({ ingredient, onDone }) {
   </form>`
 }
 
+// "peeled and boiled: 15 min per 1000 g + 25 min, keeps 3 d chilled"
+function basePrepSummary (i) {
+  const b = i.basePrep
+  const keeps = [b.chilledShelfLifeDays !== null ? b.chilledShelfLifeDays + ' d chilled' : null, b.frozenShelfLifeDays !== null ? b.frozenShelfLifeDays + ' d frozen' : null].filter(Boolean).join(', ')
+  const active = b.activeMinutes ? b.activeMinutes + ' min' + (b.refAmount ? ' per ' + b.refAmount + ' ' + i.baseUnit : '') + ' + ' : ''
+  return b.label + ': ' + active + (b.cookMinutes || 0) + ' min, keeps ' + keeps
+}
+
+const numText = v => (v === null || v === undefined ? '' : String(v))
+
 function IngredientForm ({ ingredient, onDone }) {
   const cfg = config.value || { categories: [], allergens: [], foodClasses: [] }
   const i = ingredient || { name: '', baseUnit: 'g', category: 'other', untracked: false, storageClass: 'ambient', openedShelfLifeDays: null, openedStorageClass: null, aliases: [], allergens: [], foodClasses: [] }
@@ -176,7 +187,13 @@ function IngredientForm ({ ingredient, onDone }) {
     openedStorageClass: i.openedStorageClass || '',
     aliases: i.aliases.join(', '),
     allergens: i.allergens,
-    foodClasses: i.foodClasses
+    foodClasses: i.foodClasses,
+    bpLabel: i.basePrep ? i.basePrep.label : '',
+    bpRef: numText(i.basePrep && i.basePrep.refAmount),
+    bpActive: numText(i.basePrep && i.basePrep.activeMinutes),
+    bpCook: numText(i.basePrep && i.basePrep.cookMinutes),
+    bpChilled: numText(i.basePrep && i.basePrep.chilledShelfLifeDays),
+    bpFrozen: numText(i.basePrep && i.basePrep.frozenShelfLifeDays)
   })
   const set = (k, v) => setF(Object.assign({}, f, { [k]: v }))
   async function save (e) {
@@ -184,6 +201,14 @@ function IngredientForm ({ ingredient, onDone }) {
     const days = parseInteger(f.openedShelfLifeDays)
     if (!f.name.trim()) return reportError('Name is required')
     if (Number.isNaN(days)) return reportError('Opened shelf life must be a whole number of days')
+    let basePrep = null
+    if (f.bpLabel.trim()) {
+      const ref = parseDecimal(f.bpRef)
+      const nums = [f.bpActive, f.bpCook, f.bpChilled, f.bpFrozen].map(parseInteger)
+      if (Number.isNaN(ref) || nums.some(n => Number.isNaN(n))) return reportError('Base prep minutes and days must be whole numbers')
+      if (nums[2] === null && nums[3] === null) return reportError('Base prep needs a chilled or frozen shelf life')
+      basePrep = { label: f.bpLabel.trim(), refAmount: ref, activeMinutes: nums[0], cookMinutes: nums[1], chilledShelfLifeDays: nums[2], frozenShelfLifeDays: nums[3] }
+    }
     const body = {
       name: f.name.trim(),
       baseUnit: f.baseUnit,
@@ -193,7 +218,8 @@ function IngredientForm ({ ingredient, onDone }) {
       openedStorageClass: f.openedStorageClass || null,
       aliases: f.aliases.split(',').map(a => a.trim()).filter(Boolean),
       allergens: f.allergens,
-      foodClasses: f.foodClasses
+      foodClasses: f.foodClasses,
+      basePrep
     }
     if (f.category) body.category = f.category
     try {
@@ -216,6 +242,16 @@ function IngredientForm ({ ingredient, onDone }) {
       </div>
       <${Field} label="Tracked in stock" hint="untracked: salt, water and the like; only checked for presence"><${Toggle} value=${!f.untracked} onChange=${v => set('untracked', !v)} labels=${['TRACKED', 'UNTRACKED']} /><//>
       <${Field} label="Aliases, comma separated"><${TextInput} value=${f.aliases} onInput=${v => set('aliases', v)} /><//>
+      <h3 class="label">Base prep</h3>
+      <p class="sub">Prepared ahead for several meals, e.g. potatoes peeled and boiled. Leave the label empty for none.</p>
+      <div class="form-grid">
+        <${Field} label="Label"><${TextInput} value=${f.bpLabel} onInput=${v => set('bpLabel', v)} placeholder="peeled and boiled" /><//>
+        <${Field} label=${'Active minutes'} hint="peeling, cutting"><${TextInput} value=${f.bpActive} onInput=${v => set('bpActive', v)} inputmode="numeric" /><//>
+        <${Field} label=${'per amount (' + f.baseUnit + ')'} hint="blank: per batch"><${TextInput} value=${f.bpRef} onInput=${v => set('bpRef', v)} inputmode="decimal" /><//>
+        <${Field} label="Cook minutes" hint="once per batch"><${TextInput} value=${f.bpCook} onInput=${v => set('bpCook', v)} inputmode="numeric" /><//>
+        <${Field} label="Keeps chilled, days"><${TextInput} value=${f.bpChilled} onInput=${v => set('bpChilled', v)} inputmode="numeric" /><//>
+        <${Field} label="Keeps frozen, days"><${TextInput} value=${f.bpFrozen} onInput=${v => set('bpFrozen', v)} inputmode="numeric" /><//>
+      </div>
       <h3 class="label">Allergens</h3>
       <${Chips} options=${cfg.allergens} selected=${f.allergens} onChange=${v => set('allergens', v)} />
       <h3 class="label">Food classes</h3>

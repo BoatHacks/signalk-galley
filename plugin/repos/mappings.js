@@ -8,7 +8,8 @@ function toObject (row) {
     packSize: row.pack_size,
     preferred: row.preferred === 1,
     opened: row.opened === 1,
-    sourceMappingId: row.source_mapping_id
+    sourceMappingId: row.source_mapping_id,
+    basePrepId: row.base_prep_id
   }
 }
 
@@ -28,10 +29,10 @@ function createMappingsRepo (db) {
 
   function create (data) {
     const id = data.id || newId()
-    db.prepare(`INSERT INTO mappings (id, ingredient_id, item_id, pack_size, preferred, opened, source_mapping_id)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`).run(
+    db.prepare(`INSERT INTO mappings (id, ingredient_id, item_id, pack_size, preferred, opened, source_mapping_id, base_prep_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(
       id, data.ingredientId, data.itemId, data.packSize, bool(data.preferred), bool(data.opened),
-      data.sourceMappingId || null
+      data.sourceMappingId || null, data.basePrepId || null
     )
     return get(id)
   }

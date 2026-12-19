@@ -6,7 +6,8 @@
 //   { op: 'consume', itemId, units, note }               unopened packs used
 //   { op: 'useOpened', itemId, mappingId, note }          opened item used up: delete item and mapping
 //   { op: 'reduceOpened', mappingId, packSize }           opened item partly used (galley only)
-//   { op: 'createOpened', ingredientId, sourceItemId, sourceMappingId, name, packSize, expiresAt, locationId, note }
+//   { op: 'createOpened', ingredientId, sourceItemId, sourceMappingId, name, packSize, expiresAt, locationId, note, basePrepId }
+//                                                        basePrepId set: a base prep item (SPEC 2.19)
 //   { op: 'createPortion', recipeId, recipeName, name, quantity, storage, expiresAt, locationId, createdBy, note }
 //   { op: 'eatPortion', itemId, units, note }             portion servings eaten; delete at 0
 const { isoDate, addDays } = require('./dates')
@@ -34,10 +35,13 @@ function minDate (a, b) {
 // input:
 //   recipe, servings (cooked servings), ingredients (by id), mappings (list),
 //   stock ({ items } with site quantities), cookDate, config, siteId, label
-//   (text for notes, e.g. "Chili, plan Crossing day 2 dinner")
+//   (text for notes, e.g. "Chili, plan Crossing day 2 dinner"), servedBy
+//   (optional, ingredientId -> base prep session id whose item this cook
+//   takes that ingredient from first, SPEC 2.19)
 // Returns { ops, shortfalls: [{ ingredientId, missing }] }.
 function deductIngredients (input) {
   const { recipe, servings, ingredients, mappings, stock, cookDate, config, siteId, label } = input
+  const servedBy = input.servedBy || {}
   const ops = []
   const shortfalls = []
   const remainingUnits = new Map() // itemId -> units left in this computation
@@ -54,6 +58,8 @@ function deductIngredients (input) {
     const candidates = []
     for (const m of mappings) {
       if (m.ingredientId !== ing.id) continue
+      // Base prep items serve only the lines their session serves.
+      if (m.basePrepId && m.basePrepId !== servedBy[ing.id]) continue
       const item = stock.items[m.itemId]
       if (!item) continue
       const units = remainingUnits.has(m.itemId) ? remainingUnits.get(m.itemId) : item.quantity
@@ -63,12 +69,13 @@ function deductIngredients (input) {
         if (expiresAt && expiresAt < cookDate) continue // SPEC 2.10
         const size = openedLeft.has(m.id) ? openedLeft.get(m.id) : m.packSize
         if (size <= EPSILON) continue
-        candidates.push({ opened: true, mapping: m, item, expiresAt, size })
+        candidates.push({ opened: true, basePrep: Boolean(m.basePrepId), mapping: m, item, expiresAt, size })
       } else {
         candidates.push({ opened: false, mapping: m, item, expiresAt, units })
       }
     }
-    const ordered = candidates.filter(c => c.opened).sort(byExpiry)
+    const ordered = candidates.filter(c => c.basePrep).sort(byExpiry)
+      .concat(candidates.filter(c => c.opened && !c.basePrep).sort(byExpiry))
       .concat(candidates.filter(c => !c.opened).sort(byExpiry))
 
     for (const c of ordered) {
@@ -165,4 +172,22 @@ function eatPortions (input) {
   return { ops, missing: Math.max(0, need) }
 }
 
-module.exports = { deductIngredients, portionOp, eatPortions, locationFor }
+// SPEC 2.19: the base prep item a cooked base prep session creates.
+function basePrepItemOp (input) {
+  const { ingredient, basePrepId, amount, storage, cookDate, config, siteId, shelfLife } = input
+  const label = ingredient.basePrep && ingredient.basePrep.label ? ingredient.basePrep.label : 'prepped'
+  return {
+    op: 'createOpened',
+    ingredientId: ingredient.id,
+    sourceItemId: null,
+    sourceMappingId: null,
+    basePrepId,
+    name: `${ingredient.name} (${label}) ${cookDate}`,
+    packSize: amount,
+    expiresAt: addDays(cookDate, shelfLife),
+    locationId: locationFor(config, siteId, storage),
+    note: `signalk-galley: ${ingredient.name} ${label}`
+  }
+}
+
+module.exports = { deductIngredients, portionOp, eatPortions, locationFor, basePrepItemOp }

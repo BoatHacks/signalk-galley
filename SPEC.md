@@ -27,6 +27,7 @@ Inventory lives in signalk-stowage-mgmt (BoatHacks). signalk-galley does not kee
 - **Meal slot**: one day x meal in a plan. It holds either a recipe to cook (with cooked servings and eaten servings) or a portion source to eat from.
 - **Prep session**: a recipe cooked on a plan day without a meal being eaten; its servings go to the fridge or freezer. Prep sessions may be dated before the plan's start date (pre-departure prep).
 - **Portion item**: a stowage-mgmt item holding cooked servings of one recipe, created by a prep session or by a meal slot that cooked more servings than were eaten (leftovers).
+- **Base prep**: one ingredient prepared ahead in bulk for several later meals, e.g. potatoes peeled and boiled, or pasta or rice cooked. The result is stowed as an item that only the meal slots the base prep serves use.
 - **Passage day**: a plan day flagged as underway.
 - **Prep offer**: a proposal to replace cooking on passage days with eating from prep sessions cooked before the passage.
 - **Portion source**: what a meal slot eats from: an existing portion item, or a planned prep session or planned meal slot whose extra servings will become one.
@@ -65,6 +66,14 @@ stowage-mgmt 1.4.2 lacks the following. Issues are opened against BoatHacks/sign
 
 18. Untracked ingredients are skipped by rules 1, 4, 5 and 7 to 10: they add nothing to required amounts and cooking never deducts them. The shopping list shows an untracked ingredient used by any planned recipe slot or prep session, without an amount, when none of its mapped items has stock at the plan's site, or when it has no mapping. Restocking untracked items otherwise follows stowage-mgmt's own target quantities and alerts.
 
+19. Base prep: a tracked ingredient may carry base prep steps: a label (e.g. "peeled and boiled"), active minutes per reference amount (peeling, cutting), cook minutes per batch, and a chilled and a frozen shelf life in days (at least one). A base prep session prepares an amount of that ingredient on a plan day (negative for pre-departure) and serves a list of planned recipe slots. Amounts are always raw amounts in the base unit; recipe lines do not change.
+    - Required amounts (rule 1): a planned base prep session adds its amount. In a slot it serves, the lines of that ingredient add nothing. A skipped base prep session adds nothing, and the slots it serves count their lines again.
+    - Cooking a base prep session deducts its amount by rules 7 to 10 and creates a transient stowage item `<ingredient> (<label>) <cook date>` with quantity 1, expiry = cook date + the shelf life for its storage (chilled or frozen; the config default portion shelf life when the ingredient has none for that storage), placed in the configured location for that storage class. signalk-galley tracks the amount left in it like an opened item (rule 8). Only slots the session serves take from it.
+    - Cooking a served slot takes that ingredient from the base prep item first (not after its expiry, rule 10), the rest from other stock by rules 7 to 10. Cooking a served slot while its base prep session is planned is refused (409), as for portion sources (rule 15); if the session is skipped, the slot uses other stock.
+    - Warnings: a served slot dated before the session's day or after its day + shelf life; served slots needing more than the session's amount.
+
+20. Base prep offer: for each ingredient with base prep steps, the planner takes the planned recipe slots that use it and are not served by a planned or cooked base prep session, in date order. Starting at the earliest, the prep day is that slot's day, or, if that is a passage day, the last non-passage day before its passage run (a pre-departure day if the run starts on the plan's first day). Storage is chilled if the ingredient has a chilled shelf life, otherwise frozen. The group takes every later slot dated on or before prep day + that shelf life; the next group starts at the first slot left over. A group is offered when it has at least two slots, or when its prep day is before its first slot's day. The offer shows the amount, the galley minutes of the batch (active minutes x amount / reference amount + cook minutes) and of preparing it separately for each slot (the same sum per slot). The user accepts it as a whole or per slot; nothing changes without confirmation.
+
 ### 2.1 Diet tags
 
 Each ingredient carries food classes: `meat`, `poultry`, `pork`, `fish`, `shellfish` (crustaceans and molluscs), `dairy`, `egg`, `honey`, `alcohol`, `gelatin`. A diet tag is a set of excluded classes.
@@ -91,13 +100,15 @@ Diet tags added in config are a name plus excluded classes.
 
 `planned` → `cooked` (ingredients deducted, portion item created) or `skipped`. `cooked` is final. A `skipped` prep session can be planned again.
 
+A base prep session has the same states: `planned` → `cooked` (amount deducted, base prep item created) or `skipped`. `cooked` is final. A `skipped` session can be planned again. Assigning a different recipe to a served slot removes it from the session.
+
 ### 3.4 Deleting records in use
 
-Deleting an ingredient that recipe lines or mappings use, a recipe that slots or prep sessions use, or a crew member who is on board in a plan is refused (409), naming what still uses it.
+Deleting an ingredient that recipe lines, mappings or base prep sessions use, a recipe that slots or prep sessions use, or a crew member who is on board in a plan is refused (409), naming what still uses it.
 
 ## 4. Data Model
 
-- **Ingredient**: id, name, category, untracked flag, base unit, storage class (ambient, chilled, frozen), opened shelf life in days (optional), opened storage class (optional), allergens[], food classes[] (section 2.1).
+- **Ingredient**: id, name, category, untracked flag, base unit, storage class (ambient, chilled, frozen), opened shelf life in days (optional), opened storage class (optional), allergens[], food classes[] (section 2.1), base prep steps (optional, rule 2.19: label, reference amount, active minutes, cook minutes, chilled shelf life, frozen shelf life).
 - **Mapping**: ingredient id, stowage item id, pack size (in the ingredient's base unit), preferred flag, opened flag, source mapping id (for opened mappings).
 - **Recipe**: id, name, provenance, yield, prep/cook minutes, steps (text), heavy-weather flag, tags[] (free text), source URL, ingredient lines (ingredient id, amount in base unit, note; for an untracked ingredient the amount is optional and the note holds text such as "to taste"), reheat minutes (optional; config default applies when empty), chilled shelf life in days, frozen shelf life in days (both optional; config defaults apply when empty). "Needs fridge/freezer" is derived: true if any ingredient has storage class chilled or frozen.
 - **Crew member**: id, name, diet tags[], allergens[], dislikes[] (catalog ingredient ids). Diet tags and allergens come from fixed lists (section 9). Deleting an ingredient removes it from every crew member's dislikes.
@@ -105,6 +116,7 @@ Deleting an ingredient that recipe lines or mappings use, a recipe that slots or
 - **Plan**: id, name, stowage-mgmt site id (default: the vessel site), start date, days, state, meals (ordered list of name and optional time of day, copied from the config default when the plan is created), crew-on-board per day, passage flag per day. On hand, deduction, opened items and portion items all use this site.
 - **Meal slot**: plan id, day index, meal id, state, and either (recipe id, cooked servings, eaten servings, leftover storage class) or (portion source: portion item id, prep session id or meal slot id; eaten servings).
 - **Prep session**: plan id, day index (negative for pre-departure), recipe id, servings, storage class (chilled or frozen), state.
+- **Base prep session**: plan id, day index (negative for pre-departure), ingredient id, amount (base unit), storage class (chilled or frozen), state, served slot ids.
 - **Portion record**: stowage item id, recipe id, created by (prep session or meal slot), storage class, cook date.
 
 ## 5. Sources / Inputs
@@ -112,7 +124,7 @@ Deleting an ingredient that recipe lines or mappings use, a recipe that slots or
 - **stowage-mgmt in-process API**: item search, item quantities per site, expiry dates, item create, quantity writes, delete. If stowage-mgmt is not installed or not started, recipes, plans and ingredient totals still work; on-hand shows as unknown, the shopping list lists full required amounts, and cook deduction is refused with an error.
 - **Recipe import**: URL (server fetches the page and parses schema.org `Recipe` JSON-LD), Mealie export, Tandoor export, signalk-galley's own JSON export. Imported ingredient lines that can't be matched to a catalog ingredient are kept as unresolved text for the user to map; a recipe with unresolved lines can be planned, and its requirements warn that those lines are not counted.
 - **Bundled starter set**: recipes plus their ingredient catalog entries, without mappings. Recipes are written from scratch for the plugin and licensed with it; no third-party collection is bundled. Recipes written with AI assistance carry the AI-generated flag.
-- **Bundled ingredient catalog**: the ingredients the starter recipes use, extracted from the Open Food Facts ingredients taxonomy (its `allergens` and vegan/vegetarian properties) and hand-checked, with food classes added by hand. Shipped as a separate data file under ODbL 1.0 with Open Food Facts attribution, independent of the plugin code's license. Ingredients the user creates get their flags entered by the user.
+- **Bundled ingredient catalog**: the ingredients the starter recipes use, extracted from the Open Food Facts ingredients taxonomy (its `allergens` and vegan/vegetarian properties) and hand-checked, with food classes added by hand. Base prep steps are added by hand for potatoes, pasta and rice. Shipped as a separate data file under ODbL 1.0 with Open Food Facts attribution, independent of the plugin code's license. Ingredients the user creates get their flags entered by the user.
 
 ## 6. API Specification
 
@@ -128,6 +140,8 @@ Base path `/plugins/signalk-galley/api`. Errors are flat `{error: "..."}`, match
 - `GET/POST /plans`, `GET/PUT/DELETE /plans/:id`
 - `PUT /plans/:id/slots/:day/:meal` `{recipeId, servings, eaten, leftoverStorage}` or `{portionSource: {itemId | prepId | slotId}, eaten}`
 - `GET/POST /plans/:id/prep`, `PUT/DELETE /plans/:id/prep/:prepId`, `POST /plans/:id/prep/:prepId/cook`, `POST .../skip`
+- `GET/POST /plans/:id/base-prep` `{day, ingredientId, amount, storage, slotIds}`, `PUT/DELETE /plans/:id/base-prep/:basePrepId`, `POST .../cook`, `POST .../skip`
+- `GET /plans/:id/base-prep-offer`, `POST /plans/:id/base-prep-offer/apply` `{uses: [{day, meal, ingredientId}]}`
 - `GET /plans/:id/portion-suggestions`, `POST /plans/:id/portion-suggestions/apply` `{suggestionIds}`
 - `GET /plans/:id/prep-offer`, `POST /plans/:id/prep-offer/apply` `{slots: [{day, meal}]}`
 - `GET /portions` portion items currently in stock, with recipe, servings left and expiry
@@ -142,7 +156,7 @@ None in MVP.
 
 ## 7. User Interface
 
-Webapp tabs: Recipes, Ingredients (with mappings), Crew, Plan (day x meal grid with conflict and cooked markers, a prep row per day including pre-departure days, and portion suggestions to confirm; passage days marked per day, with the prep offer shown above the grid when rule 2.17 applies), Portions (cooked food in stock), Shopping list (view, print, copy as text; it never changes stowage-mgmt). Visual style and constraints follow the BoatHacks signalk-visuals skill: dark console look in day and night (`environment.mode`) with a per-browser light mode for daytime, buildless, Chromium 69 for MFD use, vendored dependencies, 48 px touch targets on phones, light print stylesheet for the shopping list.
+Webapp tabs: Recipes, Ingredients (with mappings), Crew, Plan (day x meal grid with conflict and cooked markers, a prep row per day including pre-departure days, and portion suggestions to confirm; passage days marked per day, with the prep offer shown above the grid when rule 2.17 applies and the base prep offer when rule 2.20 does; base prep sessions appear in the prep row), Portions (cooked food in stock), Shopping list (view, print, copy as text; it never changes stowage-mgmt). Visual style and constraints follow the BoatHacks signalk-visuals skill: dark console look in day and night (`environment.mode`) with a per-browser light mode for daytime, buildless, Chromium 69 for MFD use, vendored dependencies, 48 px touch targets on phones, light print stylesheet for the shopping list.
 
 ### 7.1 Dates
 
@@ -165,7 +179,7 @@ Recipes, ingredients, mappings, crew, plans and slots survive restarts. Stock qu
 
 ### 10.1 MVP Features
 
-All items chosen in the brainstorm: manual recipe entry, URL import, Mealie/Tandoor/JSON import, bundled starter set, ingredient catalog with 1:n mappings and pack sizes, crew with diet constraints, plan grid with per-plan meals, shopping list (print/text), deduction on cook, opened packs, expiry suggestions, fridge and heavy-weather filters, leftovers (extra servings at a meal), meal prep sessions including pre-departure prep, portion suggestions, prep offer for passages.
+All items chosen in the brainstorm: manual recipe entry, URL import, Mealie/Tandoor/JSON import, bundled starter set, ingredient catalog with 1:n mappings and pack sizes, crew with diet constraints, plan grid with per-plan meals, shopping list (print/text), deduction on cook, opened packs, expiry suggestions, fridge and heavy-weather filters, leftovers (extra servings at a meal), meal prep sessions including pre-departure prep, portion suggestions, prep offer for passages, base prep of single ingredients with its offer.
 
 ### 10.2 Post-MVP / Deferred
 
@@ -214,6 +228,7 @@ All items chosen in the brainstorm: manual recipe entry, URL import, Mealie/Tand
 - **Each plan sees all stock at its site.** Two overlapping plans can both count the same tins. Rejected: earlier-dated plans reserving stock first.
 - **Meals defined per plan.** Copied from a global default so a watch-schedule passage and a harbour week can have different meals. Rejected: one global meal list.
 - **Expiry suggestion window per ingredient category.** Dairy spoils faster than dry legumes or noodles. Rejected: one global window.
+- **Base prep belongs to the ingredient.** Tobi asked (2026-12-19) for recurring single ingredients such as boiled potatoes or pasta to be considered for meal prep, with time for peeling, cutting and boiling. The steps sit on the catalog ingredient, recipe lines keep raw amounts, so the shopping list and imports are unchanged. Rejected: sub-recipes (a "boiled potatoes" recipe used as a line in other recipes), which touch import, requirements and cooking throughout; a time hint without stock tracking.
 - **Prep offer for any passage run.** Offered even for a single passage day. Rejected: a minimum run length.
 - **Passage days are flagged by hand.** Deriving them from the active SignalK route stays deferred (section 10.2).
 - **Portion suggestions need confirmation.** Rejected: auto-filling empty slots.

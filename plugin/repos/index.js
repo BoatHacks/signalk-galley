@@ -6,6 +6,7 @@ const { createPlansRepo } = require('./plans')
 const { createSlotsRepo } = require('./slots')
 const { createPrepRepo } = require('./prep')
 const { createPortionsRepo } = require('./portions')
+const { createBasePrepRepo } = require('./basePrep')
 
 function createRepos (db) {
   return {
@@ -16,7 +17,8 @@ function createRepos (db) {
     plans: createPlansRepo(db),
     slots: createSlotsRepo(db),
     prep: createPrepRepo(db),
-    portions: createPortionsRepo(db)
+    portions: createPortionsRepo(db),
+    basePrep: createBasePrepRepo(db)
   }
 }
 
@@ -34,6 +36,7 @@ function loadPlanSnapshot (repos, planId) {
     plan,
     slots: repos.slots.listForPlan(planId),
     prep: repos.prep.listForPlan(planId),
+    basePrep: repos.basePrep.listForPlan(planId),
     recipes: byId(repos.recipes.list()),
     ingredients: byId(repos.ingredients.list()),
     mappings: repos.mappings.list(),

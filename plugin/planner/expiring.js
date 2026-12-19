@@ -15,7 +15,7 @@ function expiringStock (catalog, stock, config, today) {
   const out = new Map()
   for (const m of catalog.mappings) {
     const ing = catalog.ingredients[m.ingredientId]
-    if (!ing || ing.untracked) continue
+    if (!ing || ing.untracked || m.basePrepId) continue
     const item = stock.items[m.itemId]
     if (!item || !(item.quantity > 0)) continue
     const exp = isoDate(item.expiresAt)

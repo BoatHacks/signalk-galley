@@ -50,6 +50,12 @@ const ROUTES = [
   ['delete', '/api/plans/{id}/prep/{prepId}', 'Plans', 'Delete a prep session', { params: [p('id'), p('prepId')], status: 204 }],
   ['post', '/api/plans/{id}/prep/{prepId}/skip', 'Plans', 'Skip a prep session', { params: [p('id'), p('prepId')], response: ref('PrepSession') }],
   ['post', '/api/plans/{id}/prep/{prepId}/cook', 'Cooking', 'Cook a prep session and stow the portions', { params: [p('id'), p('prepId')], response: ref('CookResult') }],
+  ['get', '/api/plans/{id}/base-prep', 'Plans', 'List base prep sessions', { params: [p('id')], response: { type: 'array', items: ref('BasePrepSession') } }],
+  ['post', '/api/plans/{id}/base-prep', 'Plans', 'Add a base prep session: one ingredient prepared ahead for the listed slots', { params: [p('id')], body: ref('BasePrepSession'), response: ref('BasePrepSession'), status: 201 }],
+  ['put', '/api/plans/{id}/base-prep/{basePrepId}', 'Plans', 'Update a base prep session', { params: [p('id'), p('basePrepId')], body: ref('BasePrepSession'), response: ref('BasePrepSession') }],
+  ['delete', '/api/plans/{id}/base-prep/{basePrepId}', 'Plans', 'Delete a base prep session', { params: [p('id'), p('basePrepId')], status: 204 }],
+  ['post', '/api/plans/{id}/base-prep/{basePrepId}/skip', 'Plans', 'Skip a base prep session', { params: [p('id'), p('basePrepId')], response: ref('BasePrepSession') }],
+  ['post', '/api/plans/{id}/base-prep/{basePrepId}/cook', 'Cooking', 'Cook a base prep session: deduct the raw ingredient and stow the prepared amount', { params: [p('id'), p('basePrepId')], response: ref('CookResult') }],
   ['get', '/api/plans/{id}/requirements', 'Planner', 'Per ingredient: required, on hand, covered, shortfall', { params: [p('id')], response: { type: 'object' } }],
   ['get', '/api/plans/{id}/shopping-list', 'Planner', 'Shopping list; never changes stowage-mgmt', { params: [p('id')], response: { type: 'object' } }],
   ['get', '/api/plans/{id}/shopping-list.txt', 'Planner', 'Shopping list as plain text', { params: [p('id')], text: true }],
@@ -57,6 +63,8 @@ const ROUTES = [
   ['post', '/api/plans/{id}/portion-suggestions/apply', 'Planner', 'Plan the chosen suggestions', { params: [p('id')], body: { type: 'object', required: ['suggestionIds'], properties: { suggestionIds: { type: 'array', items: { type: 'string' } } } }, response: { type: 'object' } }],
   ['get', '/api/plans/{id}/prep-offer', 'Planner', 'Passage runs with meals that could be cooked beforehand', { params: [p('id')], response: { type: 'object' } }],
   ['post', '/api/plans/{id}/prep-offer/apply', 'Planner', 'Turn the chosen passage meals into prep sessions', { params: [p('id')], body: { type: 'object', required: ['slots'], properties: { slots: { type: 'array', items: { type: 'object', properties: { day: { type: 'integer' }, meal: { type: 'string' } } } } } }, response: { type: 'object' } }],
+  ['get', '/api/plans/{id}/base-prep-offer', 'Planner', 'Ingredients with base prep steps that recur across planned meals, grouped into batches', { params: [p('id')], response: { type: 'object' } }],
+  ['post', '/api/plans/{id}/base-prep-offer/apply', 'Planner', 'Turn the chosen uses into base prep sessions', { params: [p('id')], body: { type: 'object', required: ['uses'], properties: { uses: { type: 'array', items: { type: 'object', properties: { day: { type: 'integer' }, meal: { type: 'string' }, ingredientId: { type: 'string' } } } } } }, response: { type: 'object' } }],
   ['get', '/api/portions', 'Cooking', 'Cooked portions in stock, with servings left and expiry', { response: { type: 'object' } }],
   ['get', '/api/suggestions/expiring', 'Planner', 'Recipes ranked by how much soon-expiring stock they use', { response: { type: 'object' } }]
 ]
@@ -71,8 +79,8 @@ const nul = t => Object.assign({ nullable: true }, t)
 
 const schemas = {
   Error: { type: 'object', required: ['error'], properties: { error: S } },
-  Ingredient: obj({ id: S, name: S, category: nul(S), untracked: B, baseUnit: { type: 'string', enum: ['g', 'ml', 'pc'] }, storageClass: { type: 'string', enum: ['ambient', 'chilled', 'frozen'] }, openedShelfLifeDays: nul(I), openedStorageClass: nul(S), aliases: SA, allergens: SA, foodClasses: SA }),
-  Mapping: obj({ id: S, ingredientId: S, itemId: S, packSize: N, preferred: B, opened: B, sourceMappingId: nul(S) }),
+  Ingredient: obj({ id: S, name: S, category: nul(S), untracked: B, baseUnit: { type: 'string', enum: ['g', 'ml', 'pc'] }, storageClass: { type: 'string', enum: ['ambient', 'chilled', 'frozen'] }, openedShelfLifeDays: nul(I), openedStorageClass: nul(S), aliases: SA, allergens: SA, foodClasses: SA, basePrep: nul(obj({ label: S, refAmount: nul(N), activeMinutes: nul(I), cookMinutes: nul(I), chilledShelfLifeDays: nul(I), frozenShelfLifeDays: nul(I) })) }),
+  Mapping: obj({ id: S, ingredientId: S, itemId: S, packSize: N, preferred: B, opened: B, sourceMappingId: nul(S), basePrepId: nul(S) }),
   RecipeLine: obj({ ingredientId: S, amount: nul(N), note: nul(S) }),
   Recipe: obj({ id: S, name: S, yield: N, prepMinutes: nul(I), cookMinutes: nul(I), reheatMinutes: nul(I), chilledShelfLifeDays: nul(I), frozenShelfLifeDays: nul(I), steps: S, heavyWeather: B, tags: SA, sourceUrl: nul(S), provenance: obj({ source: S, license: nul(S), attribution: nul(S), aiGenerated: B }), lines: { type: 'array', items: ref('RecipeLine') }, unresolvedLines: SA, needsFridge: B }),
   ImportResult: obj({ recipes: { type: 'array', items: ref('Recipe') } }),
@@ -83,7 +91,8 @@ const schemas = {
   SlotInput: obj({ recipeId: S, servings: N, eaten: N, leftoverStorage: { type: 'string', enum: ['chilled', 'frozen'] }, portionSource: ref('PortionSource') }),
   Slot: obj({ id: S, planId: S, day: I, mealId: S, state: { type: 'string', enum: ['empty', 'planned', 'cooking', 'cooked', 'skipped'] }, recipeId: nul(S), cookedServings: nul(N), eatenServings: nul(N), leftoverStorage: nul(S), portionSource: nul(ref('PortionSource')), cookedAt: nul(S) }),
   PrepSession: obj({ id: S, planId: S, day: I, recipeId: S, servings: N, storage: { type: 'string', enum: ['chilled', 'frozen'] }, state: S, cookedAt: nul(S) }),
-  PlanView: obj({ plan: ref('Plan'), slots: { type: 'array', items: ref('Slot') }, prep: { type: 'array', items: ref('PrepSession') }, conflicts: { type: 'array', items: { type: 'object' } }, stockKnown: B }),
+  BasePrepSession: obj({ id: S, planId: S, day: I, ingredientId: S, amount: N, storage: { type: 'string', enum: ['chilled', 'frozen'] }, state: S, cookedAt: nul(S), slotIds: SA }),
+  PlanView: obj({ plan: ref('Plan'), slots: { type: 'array', items: ref('Slot') }, prep: { type: 'array', items: ref('PrepSession') }, basePrep: { type: 'array', items: ref('BasePrepSession') }, conflicts: { type: 'array', items: { type: 'object' } }, stockKnown: B }),
   CookResult: obj({ state: S, warnings: SA, journalId: S, resumed: B }),
   WebappConfig: obj({ stowageAvailable: B, stowageState: { type: 'string', enum: ['absent', 'available', 'unsupported'] }, shipDate: S, categories: { type: 'array', items: obj({ name: S, expiryWindowDays: nul(I) }) }, globalExpiryWindowDays: I, dietTags: { type: 'array', items: obj({ name: S, excludedClasses: SA }) }, allergens: SA, foodClasses: SA, defaultMeals: { type: 'array', items: obj({ name: S, time: nul(S) }) }, portionShelfLife: obj({ chilled: I, frozen: I }) })
 }

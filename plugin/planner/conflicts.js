@@ -4,6 +4,7 @@
 const { isoDate } = require('./dates')
 const { dayDate, dayInfo, isPortionSlot } = require('./plan')
 const { plannedSourceIssues, sourceRef } = require('./portions')
+const { basePrepIssues } = require('./basePrep')
 
 // Recipe a slot serves: its own, or the recipe of its portion source.
 function slotRecipeId (snapshot, slot) {
@@ -90,7 +91,7 @@ function findConflicts (snapshot, config, stock) {
       }
     }
   }
-  return out.concat(plannedSourceIssues(snapshot, config))
+  return out.concat(plannedSourceIssues(snapshot, config), basePrepIssues(snapshot, config))
 }
 
 module.exports = { findConflicts, recipeDietConflicts, slotRecipeId }
