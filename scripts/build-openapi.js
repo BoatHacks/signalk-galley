@@ -234,6 +234,12 @@ const schemas = Object.assign({
     crew: d('crew on board every day', SA),
     dayInfo: Object.assign({}, dayInfo, { description: 'per-day crew and passage flag, keyed by 0-based day; days left out keep their values' })
   })), { description: 'Fields left out keep their value. Shortening the plan or removing a meal deletes its slots, cooked ones included.' }),
+  PlanRepeat: obj({
+    name: S,
+    startDate: date('start date of the new plan'),
+    include: d('parts to copy; default all three', arr(en(['meals', 'prep', 'crew']))),
+    crew: d('crew on board every day when include leaves out crew; default: all crew members', SA)
+  }, ['name', 'startDate']),
   PortionSource: obj({ itemId: nul(S), prepId: nul(S), slotId: nul(S) }),
   SlotItem: slotItem,
   SlotInput: slotInput,
@@ -511,6 +517,9 @@ const ROUTES = [
     { params: [PLAN], body: ref('PlanUpdate'), response: ref('Plan') }],
   ['delete', '/api/plans/{id}', 'Plans', 'deletePlan', 'Delete a plan', 'Deletes its slots and prep sessions; portion items already in stowage-mgmt stay.',
     { params: [PLAN], status: 204 }],
+  ['post', '/api/plans/{id}/repeat', 'Plans', 'repeatPlan', 'Repeat a plan as a new draft',
+    'Copies any plan, archived ones included, into a new draft with the same days, meals, site and passage days. meals copies planned slots; a slot eating from a prep session that is not copied gets the session\'s recipe, and a slot eating a stock portion gets the portion\'s recipe. prep copies prep and base prep sessions. crew copies crew on board per day; without it every day gets crew. Nothing is copied as cooked or skipped.',
+    { params: [PLAN], body: ref('PlanRepeat'), response: ref('Plan'), status: 201 }],
   ['put', '/api/plans/{id}/slots', 'Plans', 'setSlots', 'Plan several slots at once',
     'Each entry is a SlotInput with day and meal. All entries are applied in one transaction, in list order, or none is: an error names the failing entry as slots[i]. Answers with the plan view including its warnings. 409 for a cooked slot or a slot with a cook in progress.',
     { params: [PLAN], body: ref('SlotBatch'), response: ref('PlanView') }],

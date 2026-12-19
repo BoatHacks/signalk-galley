@@ -1265,6 +1265,60 @@
         "x-signalk-access": "readwrite"
       }
     },
+    "/api/plans/{id}/repeat": {
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "operationId": "repeatPlan",
+        "summary": "Repeat a plan as a new draft",
+        "description": "Copies any plan, archived ones included, into a new draft with the same days, meals, site and passage days. meals copies planned slots; a slot eating from a prep session that is not copied gets the session's recipe, and a slot eating a stock portion gets the portion's recipe. prep copies prep and base prep sessions. crew copies crew on board per day; without it every day gets crew. Nothing is copied as cooked or skipped.",
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRepeat"
+              }
+            }
+          }
+        },
+        "x-signalk-access": "readwrite"
+      }
+    },
     "/api/plans/{id}/slots": {
       "put": {
         "tags": [
@@ -3660,6 +3714,42 @@
           }
         },
         "description": "Fields left out keep their value. Shortening the plan or removing a meal deletes its slots, cooked ones included."
+      },
+      "PlanRepeat": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "description": "start date of the new plan"
+          },
+          "include": {
+            "description": "parts to copy; default all three",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "meals",
+                "prep",
+                "crew"
+              ]
+            }
+          },
+          "crew": {
+            "description": "crew on board every day when include leaves out crew; default: all crew members",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "startDate"
+        ]
       },
       "PortionSource": {
         "type": "object",

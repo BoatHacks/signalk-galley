@@ -169,3 +169,45 @@ test('prep sessions: pre-departure days, skip and re-plan by editing (SPEC 3.3)'
   r = await s.post(`/plans/${plan.id}/prep`, { day: 0, recipeId: 'starter:chili', servings: 2, storage: 'ambient' })
   assert.strictEqual(r.status, 400)
 })
+
+test('SPEC 3.5: repeat copies the chosen parts into a new draft', async (t) => {
+  const s = await server(t)
+  const { a, b, plan, meal } = await crewAndPlan(s)
+  await s.put('/plans/' + plan.id, { dayInfo: { 0: { crew: [a.id], passage: true } } })
+  const prep = (await s.post(`/plans/${plan.id}/prep`, { day: -1, recipeId: 'starter:chili', servings: 4, storage: 'frozen' })).body
+  const dinner = (await s.put(`/plans/${plan.id}/slots/0/${meal('dinner')}`, { recipeId: 'starter:chili', servings: 4, eaten: 2 })).body
+  await s.put(`/plans/${plan.id}/slots/1/${meal('lunch')}`, { portionSource: { slotId: dinner.id }, eaten: 2 })
+  await s.put(`/plans/${plan.id}/slots/2/${meal('dinner')}`, { portionSource: { prepId: prep.id }, eaten: 2 })
+  await s.post(`/plans/${plan.id}/slots/0/${meal('dinner')}/skip`)
+  await s.put('/plans/' + plan.id, { state: 'active' })
+  await s.put('/plans/' + plan.id, { state: 'archived' })
+
+  let r = await s.post(`/plans/${plan.id}/repeat`, { name: 'Trip again', startDate: '2027-08-01' })
+  assert.strictEqual(r.status, 201, r.text)
+  let copy = (await s.get('/plans/' + r.body.id)).body
+  assert.deepStrictEqual([copy.plan.state, copy.plan.startDate, copy.plan.days], ['draft', '2027-08-01', 4])
+  assert.deepStrictEqual(copy.plan.meals.map(m => m.name), plan.meals.map(m => m.name))
+  assert.deepStrictEqual(copy.plan.dayInfo[0], { crew: [a.id], passage: true })
+  assert.strictEqual(copy.prep.length, 1)
+  assert.strictEqual(copy.prep[0].state, 'planned')
+  const at = (day, name) => copy.slots.find(x => x.day === day && x.mealId === copy.plan.meals.find(m => m.name === name).id)
+  assert.deepStrictEqual([at(0, 'dinner').state, at(0, 'dinner').cookedServings], ['planned', 4])
+  assert.strictEqual(at(1, 'lunch').portionSource.slotId, at(0, 'dinner').id)
+  assert.strictEqual(at(2, 'dinner').portionSource.prepId, copy.prep[0].id)
+
+  // Without prep the prepped meal is cooked fresh; without crew everyone picked is on board.
+  r = await s.post(`/plans/${plan.id}/repeat`, { name: 'No prep', startDate: '2027-09-01', include: ['meals'], crew: [b.id] })
+  assert.strictEqual(r.status, 201, r.text)
+  copy = (await s.get('/plans/' + r.body.id)).body
+  assert.strictEqual(copy.prep.length, 0)
+  assert.deepStrictEqual(copy.plan.dayInfo[0], { crew: [b.id], passage: true })
+  assert.deepStrictEqual([at(2, 'dinner').recipeId, at(2, 'dinner').cookedServings, at(2, 'dinner').eatenServings], ['starter:chili', 2, 2])
+
+  r = await s.post(`/plans/${plan.id}/repeat`, { name: 'Crew only', startDate: '2027-10-01', include: ['crew'] })
+  copy = (await s.get('/plans/' + r.body.id)).body
+  assert.deepStrictEqual([copy.slots.length, copy.prep.length], [0, 0])
+
+  assert.strictEqual((await s.post(`/plans/${plan.id}/repeat`, { name: 'x', startDate: '2027-10-01', include: ['shopping'] })).status, 400)
+  assert.strictEqual((await s.post(`/plans/${plan.id}/repeat`, { startDate: '2027-10-01' })).status, 400)
+  assert.strictEqual((await s.post('/plans/nope/repeat', { name: 'x', startDate: '2027-10-01' })).status, 404)
+})

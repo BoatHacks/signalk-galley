@@ -100,3 +100,17 @@ test('a jar of prepared potatoes covers a meal without a prep step', async (t) =
   assert.strictEqual(fake.items.get('sack').actual_quantity, 3)
   assert.strictEqual(fake.items.get('jar').actual_quantity, 0)
 })
+
+test('SPEC 3.5: repeat copies base prep with its stock amount added and its served slots', async (t) => {
+  const { s, potato, hash, plan, dinner } = await setup(t)
+  const slot = (await s.put(`/plans/${plan.id}/slots/1/${dinner}`, { recipeId: hash.id })).body
+  await s.post(`/plans/${plan.id}/base-prep`, { day: 0, ingredientId: potato.id, amount: 300, stockAmount: 100, storage: 'chilled', slotIds: [slot.id] })
+  let r = await s.post(`/plans/${plan.id}/repeat`, { name: 'Again', startDate: '2027-07-01' })
+  assert.strictEqual(r.status, 201, r.text)
+  let copy = (await s.get('/plans/' + r.body.id)).body
+  const newSlot = copy.slots.find(x => x.day === 1)
+  assert.deepStrictEqual(copy.basePrep.map(b => [b.amount, b.stockAmount, b.state, b.slotIds]), [[400, 0, 'planned', [newSlot.id]]])
+  r = await s.post(`/plans/${plan.id}/repeat`, { name: 'Prep only', startDate: '2027-07-01', include: ['prep'] })
+  copy = (await s.get('/plans/' + r.body.id)).body
+  assert.deepStrictEqual(copy.basePrep.map(b => b.slotIds), [[]])
+})

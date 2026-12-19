@@ -144,6 +144,7 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 input.invalid { border-bottom-color: var(--color-orange); }
 input[type=checkbox] { width: 22px; height: 22px; margin: 0 10px 0 0; vertical-align: middle; accent-color: var(--color-teal); }
 .form-grid { display: grid; grid-gap: 0 16px; gap: 0 16px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.form-grid .span-all { grid-column: 1 / -1; }
 
 .row { display: flex; flex-wrap: wrap; align-items: center; margin: 4px -4px; }
 .row > * { margin: 4px; }

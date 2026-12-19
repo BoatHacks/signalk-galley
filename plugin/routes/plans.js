@@ -154,6 +154,105 @@ module.exports = function registerPlanRoutes (router, ctx) {
     res.status(204).end()
   }))
 
+  // SPEC 3.5: copies a plan into a new draft. include picks meals, prep, crew.
+  const REPEAT_PARTS = ['meals', 'prep', 'crew']
+
+  router.post('/api/plans/:id/repeat', h((req, res) => {
+    const repos = ctx.repos()
+    const snapshot = snapshotOr404(req.params.id)
+    const body = req.body
+    if (!v.isObject(body)) v.fail('body must be an object')
+    v.str(body, 'name', { required: true, max: 200 })
+    if (!body.name.trim()) v.fail('name is required')
+    v.isoDateStr(body, 'startDate', { required: true })
+    v.strList(body, 'include')
+    v.strList(body, 'crew')
+    const include = new Set(body.include || REPEAT_PARTS)
+    const badPart = [...include].find(x => !REPEAT_PARTS.includes(x))
+    if (badPart) v.fail(`include may hold meals, prep and crew, not ${badPart}`)
+    const allCrew = repos.crew.list().map(c => c.id)
+    const unknown = (body.crew || []).find(id => !allCrew.includes(id))
+    if (unknown) v.fail(`unknown crew member ${unknown}`)
+
+    const src = snapshot.plan
+    const dayInfo = {}
+    for (const [day, info] of Object.entries(src.dayInfo)) {
+      dayInfo[day] = include.has('crew') ? { passage: info.passage, crew: info.crew } : { passage: info.passage }
+    }
+    const plan = runInTransaction(ctx.db(), () => {
+      const created = repos.plans.create({
+        name: body.name.trim(),
+        startDate: body.startDate,
+        days: src.days,
+        state: 'draft',
+        siteId: src.siteId,
+        meals: src.meals.map(m => ({ name: m.name, time: m.time })),
+        crew: body.crew || allCrew,
+        dayInfo
+      }, true)
+      const mealIds = new Map(src.meals.map((m, i) => [m.id, created.meals[i].id]))
+
+      const prepIds = new Map()
+      if (include.has('prep')) {
+        for (const p of snapshot.prep) {
+          prepIds.set(p.id, repos.prep.create(created.id, { day: p.day, recipeId: p.recipeId, servings: p.servings, storage: p.storage }).id)
+        }
+      }
+
+      // Slots eating leftovers point at a recipe slot, so they go in a second
+      // pass once every recipe slot has its copy.
+      const slotIds = new Map()
+      const copySlot = (slot, data) => {
+        if (!data) return
+        const copy = repos.slots.assign(created.id, slot.day, mealIds.get(slot.mealId), data)
+        slotIds.set(slot.id, copy.id)
+      }
+      const fresh = (recipeId, eaten) => recipeId && repos.recipes.get(recipeId)
+        ? { recipeId, cookedServings: eaten, eatenServings: eaten }
+        : null
+      if (include.has('meals')) {
+        const later = []
+        for (const slot of snapshot.slots) {
+          const ps = slot.portionSource
+          if (slot.recipeId) {
+            copySlot(slot, { recipeId: slot.recipeId, cookedServings: slot.cookedServings, eatenServings: slot.eatenServings, leftoverStorage: slot.leftoverStorage })
+          } else if (slot.items && slot.items.length) {
+            copySlot(slot, { items: slot.items })
+          } else if (ps && ps.slotId) {
+            later.push(slot)
+          } else if (ps && ps.prepId) {
+            if (prepIds.has(ps.prepId)) copySlot(slot, { portionSource: { prepId: prepIds.get(ps.prepId) }, eatenServings: slot.eatenServings })
+            else {
+              const p = snapshot.prep.find(x => x.id === ps.prepId)
+              copySlot(slot, fresh(p && p.recipeId, slot.eatenServings))
+            }
+          } else if (ps && ps.itemId) {
+            const portion = repos.portions.get(ps.itemId)
+            copySlot(slot, fresh(portion && portion.recipeId, slot.eatenServings))
+          }
+        }
+        for (const slot of later) {
+          const source = slotIds.get(slot.portionSource.slotId)
+          if (source) copySlot(slot, { portionSource: { slotId: source }, eatenServings: slot.eatenServings })
+        }
+      }
+
+      if (include.has('prep')) {
+        for (const b of snapshot.basePrep) {
+          repos.basePrep.create(created.id, {
+            day: b.day,
+            ingredientId: b.ingredientId,
+            amount: b.amount + (b.stockAmount || 0),
+            storage: b.storage,
+            slotIds: b.slotIds.map(id => slotIds.get(id)).filter(Boolean)
+          }, true)
+        }
+      }
+      return created
+    })
+    res.status(201).json(repos.plans.get(plan.id))
+  }))
+
   // A planned slot whose portion source was deleted (the foreign key set it
   // to NULL) holds nothing; it goes back to empty.
   function emptyOrphanedPortionSlots (planId) {

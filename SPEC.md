@@ -114,6 +114,14 @@ Diet tags added in config are a name plus excluded classes.
 
 A base prep session has the same states: `planned` → `cooked` (amount deducted, base prep item created) or `skipped`. `cooked` is final. A `skipped` session can be planned again. Assigning a different recipe to a served slot removes it from the session.
 
+### 3.5 Repeating a plan
+
+Any plan, archived ones included, can be repeated into a new `draft` plan with a new name and start date. The user chooses which of three parts to copy: meals, prep, crew. The new plan always gets the source plan's number of days, meal list, site and passage flags. Nothing is copied in a cooked or skipped state, and stock is read anew for requirements and the shopping list.
+
+1. Meals: every slot with a recipe, items or a portion source is copied as `planned`, with the same planned servings, eaten servings, leftover storage and item quantities. A slot eating leftovers of another slot eats from the copy of that slot. A slot eating from a prep session eats from the copied session when prep is copied; otherwise it gets the session's recipe, cooking its eaten servings at that meal. A slot eating a portion item from stock gets the portion's recipe the same way; when the recipe is unknown, the slot stays empty.
+2. Prep: prep sessions and base prep sessions are copied as `planned` on the same days with the same recipe or ingredient, servings or amount and storage class. A base prep session's stock amount is added to its amount, and it serves the copies of the slots it served when meals are copied.
+3. Crew: each day keeps the crew on board of the source day. Without it, every day gets the crew members the user picks, by default all of them. Diet tags, allergens and dislikes belong to the crew member and are not part of the plan.
+
 ### 3.4 Deleting records in use
 
 Deleting an ingredient that recipe lines, mappings or base prep sessions use, a recipe that slots or prep sessions use, or a crew member who is on board in a plan is refused (409), naming what still uses it.
@@ -151,6 +159,7 @@ Base path `/plugins/signalk-galley/api`. Errors are flat `{error: "..."}`, match
 - `POST /import/url` `{url}`, `POST /import/file` (raw body, format auto-detected), `GET /export`
 - `GET/POST /crew`, `PUT/DELETE /crew/:id`
 - `GET/POST /plans`, `GET/PUT/DELETE /plans/:id`
+- `POST /plans/:id/repeat` `{name, startDate, include: ["meals", "prep", "crew"], crew}` new draft plan from this one (section 3.5); `crew` lists the crew on board every day when `include` leaves out crew
 - `PUT /plans/:id/slots/:day/:meal` `{recipeId, servings, eaten, leftoverStorage}` or `{portionSource: {itemId | prepId | slotId}, eaten}` or `{items: [{itemId, quantity}]}`
 - `PUT /plans/:id/slots` `{slots: [{day, meal, ...}]}` several slots with the same bodies, all or none, answered with the plan view and its warnings
 - `GET/POST /plans/:id/prep`, `PUT/DELETE /plans/:id/prep/:prepId`, `POST /plans/:id/prep/:prepId/cook`, `POST .../skip`
@@ -171,7 +180,7 @@ None in MVP.
 
 ## 7. User Interface
 
-Webapp tabs: Recipes, Ingredients (with mappings), Crew, Plan (day x meal grid with conflict and cooked markers, a slot editor that assigns a recipe, a portion source or stowage items found by search, a prep row per day including pre-departure days, and portion suggestions to confirm; passage days marked per day, with the prep offer shown above the grid when rule 2.17 applies and the base prep offer when rule 2.20 does; base prep sessions appear in the prep row), Portions (cooked food in stock), Shopping list (view, print, copy as text, export to signalk-checklist as a new list; it never changes stowage-mgmt). Visual style and constraints follow the BoatHacks signalk-visuals skill: dark console look in day and night (`environment.mode`) with a per-browser light mode for daytime, buildless, Chromium 69 for MFD use, vendored dependencies, 48 px touch targets on phones, light print stylesheet for the shopping list.
+Webapp tabs: Recipes, Ingredients (with mappings), Crew, Plan (day x meal grid with conflict and cooked markers, a slot editor that assigns a recipe, a portion source or stowage items found by search, a prep row per day including pre-departure days, and portion suggestions to confirm; passage days marked per day, with the prep offer shown above the grid when rule 2.17 applies and the base prep offer when rule 2.20 does; base prep sessions appear in the prep row; a Repeat action asks for name, start date and which of meals, prep and crew to copy, with a crew picker when crew is not copied), Portions (cooked food in stock), Shopping list (view, print, copy as text, export to signalk-checklist as a new list; it never changes stowage-mgmt). Visual style and constraints follow the BoatHacks signalk-visuals skill: dark console look in day and night (`environment.mode`) with a per-browser light mode for daytime, buildless, Chromium 69 for MFD use, vendored dependencies, 48 px touch targets on phones, light print stylesheet for the shopping list.
 
 ### 7.1 Dates
 

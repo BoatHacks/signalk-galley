@@ -93,16 +93,28 @@ function createPlansRepo (db) {
   }
 
   // data: name, siteId, startDate, days, state, meals [{ name, time }],
-  // crew (default crew on board for every day).
-  function create (data) {
+  // crew (default crew on board for every day), dayInfo ({ <day>: { crew,
+  // passage } } overriding the default for those days). Callers inside a
+  // transaction pass inTx so no nested BEGIN is opened.
+  function create (data, inTx) {
     const id = data.id || newId()
-    runInTransaction(db, () => {
+    const write = () => {
       assertActivatable(id, data.state)
       db.prepare('INSERT INTO plans (id, name, site_id, start_date, days, state) VALUES (?, ?, ?, ?, ?, ?)')
         .run(id, data.name, strOrNull(data.siteId), data.startDate, data.days, data.state || 'draft')
       writeMeals(id, data.meals || [])
       resizeDays(id, data.days, data.crew)
-    })
+      for (const [day, info] of Object.entries(data.dayInfo || {})) {
+        const d = Number(day)
+        if (d < 0 || d >= data.days) continue
+        if (info.passage !== undefined) {
+          db.prepare('UPDATE plan_days SET passage = ? WHERE plan_id = ? AND day = ?').run(bool(info.passage), id, d)
+        }
+        if (Array.isArray(info.crew)) writeDayCrew(id, d, info.crew)
+      }
+    }
+    if (inTx) write()
+    else runInTransaction(db, write)
     return get(id)
   }
 

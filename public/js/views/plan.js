@@ -72,11 +72,12 @@ export function PlanView () {
   const view = planView.value
   const [creating, setCreating] = useState(false)
   const [editing, setEditing] = useState(false)
+  const [repeating, setRepeating] = useState(false)
   const [selected, setSelected] = useState(null)
   const [focusDay, setFocusDay] = useState(0)
   const [preDays, setPreDays] = useState(0)
 
-  useEffect(() => { setSelected(null); setPreDays(0) }, [plan && plan.id])
+  useEffect(() => { setSelected(null); setPreDays(0); setRepeating(false) }, [plan && plan.id])
   useEffect(() => {
     // On a phone the editor sits below the grid; bring it into view.
     if (!selected || wide.value) return
@@ -98,8 +99,9 @@ export function PlanView () {
 
   const v = view && view.plan.id === plan.id ? view : null
   return html`<div>
-    <${PlanPicker} onNew=${() => setCreating(true)} onEdit=${() => setEditing(!editing)} />
+    <${PlanPicker} onNew=${() => setCreating(true)} onEdit=${() => setEditing(!editing)} onRepeat=${() => setRepeating(!repeating)} />
     ${editing ? html`<${PlanSettings} plan=${plan} onDone=${() => setEditing(false)} />` : null}
+    ${repeating ? html`<${RepeatPlan} plan=${plan} onDone=${() => setRepeating(false)} />` : null}
     ${v ? html`
       <${PrepOffer} plan=${plan} />
       <${BasePrepOffer} plan=${plan} />
@@ -119,7 +121,7 @@ export function PlanView () {
   </div>`
 }
 
-function PlanPicker ({ onNew, onEdit }) {
+function PlanPicker ({ onNew, onEdit, onRepeat }) {
   const plan = currentPlan.value
   const list = plans.value
   async function setState (state) {
@@ -141,6 +143,7 @@ function PlanPicker ({ onNew, onEdit }) {
     ${plan ? html`<${Tag} theme=${plan.state === 'active' ? 'green' : plan.state === 'draft' ? 'teal' : 'offline'}>${plan.state}<//>` : null}
     <div class="row">
       ${plan && onEdit ? html`<${WriteBtn} onClick=${onEdit}>Edit<//>` : null}
+      ${plan && onRepeat ? html`<${WriteBtn} onClick=${onRepeat}>Repeat<//>` : null}
       ${plan && plan.state === 'draft' ? html`<${WriteBtn} theme="green" onClick=${() => setState('active')}>Activate<//>` : null}
       ${plan && plan.state === 'active' ? html`<${WriteBtn} onClick=${() => setState('archived')}>Archive<//>` : null}
       ${plan ? html`<${WriteBtn} theme="red" onClick=${remove}>Delete<//>` : null}
@@ -178,6 +181,52 @@ function NewPlan ({ onDone, canCancel }) {
       </div>
     </form>
     <p class="sub">The plan gets the default meals and every crew member on board each day; change both afterwards.</p>
+  <//>`
+}
+
+// SPEC 3.5: copy this plan into a new draft, choosing meals, prep and crew.
+function RepeatPlan ({ plan, onDone }) {
+  const [name, setName] = useState(plan.name)
+  const [start, setStart] = useState(today.value)
+  const [parts, setParts] = useState({ meals: true, prep: true, crew: true })
+  const [onBoard, setOnBoard] = useState(crew.value.map(c => c.id))
+  const setPart = (k, val) => setParts(Object.assign({}, parts, { [k]: val }))
+  async function submit (e) {
+    e.preventDefault()
+    if (!name.trim()) return reportError('Name is required')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return reportError('Start date must be YYYY-MM-DD')
+    const include = Object.keys(parts).filter(k => parts[k])
+    const body = { name: name.trim(), startDate: start, include }
+    if (!parts.crew) body.crew = onBoard
+    try {
+      const created = await api.post('/plans/' + enc(plan.id) + '/repeat', body)
+      await refreshPlans()
+      selectPlan(created.id)
+      showToast('Plan "' + created.name + '" created', 'green')
+      onDone()
+    } catch (err) { reportError(err) }
+  }
+  return html`<${Panel} label=${'Repeat "' + plan.name + '"'}>
+    <form onSubmit=${submit} class="form-grid">
+      <${Field} label="Name"><${TextInput} value=${name} onInput=${setName} /><//>
+      <${Field} label="Start date"><${TextInput} value=${start} onInput=${setStart} placeholder="YYYY-MM-DD" /><//>
+      <${Field} label="Meals"><${Choice} value=${parts.meals} onChange=${val => setPart('meals', val)} options=${[{ value: true, label: 'COPY' }, { value: false, label: 'SKIP' }]} /><//>
+      <${Field} label="Prep"><${Choice} value=${parts.prep} onChange=${val => setPart('prep', val)} options=${[{ value: true, label: 'COPY' }, { value: false, label: 'SKIP' }]} /><//>
+      <${Field} label="Crew per day"><${Choice} value=${parts.crew} onChange=${val => setPart('crew', val)} options=${[{ value: true, label: 'COPY' }, { value: false, label: 'PICK' }]} /><//>
+      ${parts.crew ? null : html`<div class="span-all">
+        <h3 class="label">On board every day</h3>
+        ${crew.value.length ? html`<div class="chips">${crew.value.map(c => {
+          const on = onBoard.indexOf(c.id) >= 0
+          return html`<button type="button" class="chip" aria-pressed=${on ? 'true' : 'false'} key=${c.id}
+            onClick=${() => setOnBoard(on ? onBoard.filter(x => x !== c.id) : onBoard.concat([c.id]))}>${c.name}</button>`
+        })}</div>` : html`<${Empty}>No crew yet. Add them in the Crew tab.<//>`}
+      </div>`}
+      <div class="row span-all">
+        <${Btn} type="submit" theme="green">Create draft<//>
+        <${Btn} onClick=${onDone}>Cancel<//>
+      </div>
+    </form>
+    <p class="sub">Days, meal times and passage days are always copied. ${parts.prep || !parts.meals ? '' : 'Meals that ate prepped food are cooked fresh on the day. '}Diet tags, allergies and dislikes come from the Crew tab. The shopping list uses the stock in stowage when you open it.</p>
   <//>`
 }
 
