@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Crew members have a list of disliked ingredients (`dislikes`). Plan slots whose recipe contains one get a `dislike` note, which does not colour the slot as a conflict.
 - Plugin scaffold: package metadata, EUPL-1.2 licence, Plugin CI and Cut Release workflows.
 - SQLite database (`galley.sqlite`, `node:sqlite`) with numbered migrations and repos for ingredients, mappings, recipes (with free-text tags), crew, plans, meal slots, prep sessions and portion records.
 - Route access levels: `GET` routes at Read Only, all other routes at Read/Write.

@@ -76,7 +76,7 @@ const schemas = {
   RecipeLine: obj({ ingredientId: S, amount: nul(N), note: nul(S) }),
   Recipe: obj({ id: S, name: S, yield: N, prepMinutes: nul(I), cookMinutes: nul(I), reheatMinutes: nul(I), chilledShelfLifeDays: nul(I), frozenShelfLifeDays: nul(I), steps: S, heavyWeather: B, tags: SA, sourceUrl: nul(S), provenance: obj({ source: S, license: nul(S), attribution: nul(S), aiGenerated: B }), lines: { type: 'array', items: ref('RecipeLine') }, unresolvedLines: SA, needsFridge: B }),
   ImportResult: obj({ recipes: { type: 'array', items: ref('Recipe') } }),
-  CrewMember: obj({ id: S, name: S, dietTags: SA, allergens: SA }),
+  CrewMember: obj({ id: S, name: S, dietTags: SA, allergens: SA, dislikes: SA }),
   Meal: obj({ id: S, name: S, time: nul(S) }),
   Plan: obj({ id: S, name: S, siteId: nul(S), startDate: { type: 'string', format: 'date' }, days: I, state: { type: 'string', enum: ['draft', 'active', 'archived'] }, meals: { type: 'array', items: ref('Meal') }, crew: SA, dayInfo: { type: 'object', additionalProperties: obj({ crew: SA, passage: B }) } }),
   PortionSource: obj({ itemId: S, prepId: S, slotId: S }),

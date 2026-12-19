@@ -12,8 +12,8 @@ const ingredients = [
   f.ingredient('wine', { foodClasses: ['alcohol'] })
 ]
 
-function crew (id, dietTags, allergens) {
-  return { id, name: id, dietTags: dietTags || [], allergens: allergens || [] }
+function crew (id, dietTags, allergens, dislikes) {
+  return { id, name: id, dietTags: dietTags || [], allergens: allergens || [], dislikes: dislikes || [] }
 }
 
 function run (recipeLines, members, opts) {
@@ -31,6 +31,11 @@ function run (recipeLines, members, opts) {
 test('2.6: an ingredient carrying a crew allergen conflicts', () => {
   const c = run(['flour'], [crew('a', [], ['gluten'])])
   assert.deepStrictEqual(c, [{ slotId: 's1', day: 0, mealId: 'dinner', kind: 'allergen', crewId: 'a', ingredientId: 'flour', allergen: 'gluten' }])
+})
+
+test('2.6: an ingredient a crew member dislikes gives a dislike warning', () => {
+  const c = run(['bacon', 'honey'], [crew('a', [], [], ['bacon']), crew('b')])
+  assert.deepStrictEqual(c, [{ slotId: 's1', day: 0, mealId: 'dinner', kind: 'dislike', crewId: 'a', ingredientId: 'bacon' }])
 })
 
 test('2.1: vegetarian excludes gelatin, vegan excludes honey, pescatarian allows fish', () => {

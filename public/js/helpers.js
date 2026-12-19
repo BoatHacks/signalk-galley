@@ -123,7 +123,7 @@ export function slotTheme (slot, warnings) {
   if (!slot || slot.state === 'empty') return 'offline'
   if (slot.state === 'cooking') return 'red'
   if (slot.state === 'skipped') return 'offline'
-  if (warnings && warnings.length) return 'orange'
+  if (warnings && warnings.some(w => w.kind !== 'dislike')) return 'orange'
   if (slot.state === 'cooked') return 'green'
   return 'teal'
 }
@@ -148,6 +148,7 @@ export function warningText (w, names) {
   const ing = (names.ingredients && names.ingredients[w.ingredientId]) || w.ingredientId
   switch (w.kind) {
     case 'allergen': return crew + ': ' + ing + ' contains ' + w.allergen
+    case 'dislike': return crew + ' does not like ' + ing
     case 'diet': return crew + ' (' + w.dietTag + '): ' + ing + ' is ' + w.foodClass
     case 'portion-missing': return 'portion item is no longer in stock'
     case 'portion-expired': return 'portion expires ' + w.expiresAt + ', before this meal'

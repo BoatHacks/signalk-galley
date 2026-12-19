@@ -2211,6 +2211,12 @@
             "items": {
               "type": "string"
             }
+          },
+          "dislikes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

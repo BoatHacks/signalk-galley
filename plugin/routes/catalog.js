@@ -42,13 +42,16 @@ function ingredientBody (body, config, creating) {
   return out
 }
 
-function crewBody (body, config, creating) {
+function crewBody (body, config, repos, creating) {
   if (!v.isObject(body)) v.fail('body must be an object')
   v.str(body, 'name', { required: creating, max: 200 })
   v.strList(body, 'dietTags', { oneOf: Object.keys(config.dietTags) })
   v.strList(body, 'allergens', { oneOf: config.allergens })
+  v.strList(body, 'dislikes')
+  const unknown = (body.dislikes || []).find(id => !repos.ingredients.get(id))
+  if (unknown !== undefined) v.fail(`dislikes: unknown ingredient ${unknown}`)
   const out = {}
-  for (const k of ['name', 'dietTags', 'allergens']) if (body[k] !== undefined) out[k] = body[k]
+  for (const k of ['name', 'dietTags', 'allergens', 'dislikes']) if (body[k] !== undefined) out[k] = body[k]
   if (out.name) out.name = out.name.trim()
   return out
 }
@@ -249,11 +252,11 @@ module.exports = function registerCatalogRoutes (router, ctx) {
   }))
 
   router.post('/api/crew', h((req, res) => {
-    res.status(201).json(ctx.repos().crew.create(crewBody(req.body, ctx.config(), true)))
+    res.status(201).json(ctx.repos().crew.create(crewBody(req.body, ctx.config(), ctx.repos(), true)))
   }))
 
   router.put('/api/crew/:id', h((req, res) => {
-    const c = ctx.repos().crew.update(req.params.id, crewBody(req.body, ctx.config(), false))
+    const c = ctx.repos().crew.update(req.params.id, crewBody(req.body, ctx.config(), ctx.repos(), false))
     if (!c) throw new NotFoundError('crew member not found')
     res.json(c)
   }))

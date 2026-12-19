@@ -1,5 +1,6 @@
-// SPEC 2.6 with the diet tag table of 2.1, and the planned-portion warnings of
-// 2.14 and 2.15. Conflicts are warnings; nothing here blocks planning.
+// SPEC 2.6 with the diet tag table of 2.1 and crew dislikes, and the
+// planned-portion warnings of 2.14 and 2.15. Conflicts are warnings; nothing
+// here blocks planning.
 const { isoDate } = require('./dates')
 const { dayDate, dayInfo, isPortionSlot } = require('./plan')
 const { plannedSourceIssues, sourceRef } = require('./portions')
@@ -22,7 +23,7 @@ function slotRecipeId (snapshot, slot) {
   return src ? src.recipeId : null
 }
 
-// Diet and allergen conflicts of one recipe for the given crew ids.
+// Diet, allergen and dislike conflicts of one recipe for the given crew ids.
 function recipeDietConflicts (recipe, crewIds, snapshot, dietTags) {
   const out = []
   const seen = new Set()
@@ -42,6 +43,9 @@ function recipeDietConflicts (recipe, crewIds, snapshot, dietTags) {
         if ((ing.allergens || []).includes(allergen)) {
           add({ kind: 'allergen', crewId, ingredientId: ing.id, allergen })
         }
+      }
+      if ((member.dislikes || []).includes(ing.id)) {
+        add({ kind: 'dislike', crewId, ingredientId: ing.id })
       }
       for (const tag of member.dietTags || []) {
         const excluded = dietTags[tag] || []
