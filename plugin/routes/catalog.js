@@ -3,6 +3,7 @@ const { handle } = require('./http')
 const v = require('../validate')
 const { NotFoundError, ConflictError, ValidationError, StowageRequestError } = require('../errors')
 const { BASE_UNITS, STORAGE_CLASSES, FOOD_CLASSES } = require('../constants')
+const { recipeDietConflicts } = require('../planner/conflicts')
 
 const PROVENANCE = ['own', 'importedUrl', 'importedFile', 'starter']
 
@@ -230,6 +231,24 @@ module.exports = function registerCatalogRoutes (router, ctx) {
     let list = repos.recipes.list({ q: q.q, tag: q.tag, heavyWeather: q.heavyWeather === 'true' })
       .map(r => withDerived(r, ingredients))
     if (q.noFridge === 'true') list = list.filter(r => !r.needsFridge)
+    // crew=id,id adds each recipe's allergen, diet and dislike conflicts for
+    // those crew members; excludeConflicts=true drops recipes with an
+    // allergen or diet conflict (a dislike alone keeps the recipe, as it
+    // does not mark a plan slot either).
+    if (q.crew !== undefined && q.crew !== '') {
+      const crewIds = String(q.crew).split(',').map(x => x.trim()).filter(Boolean)
+      const crew = {}
+      for (const id of crewIds) {
+        const c = repos.crew.get(id)
+        if (!c) v.fail(`crew: unknown crew member ${id}`)
+        crew[id] = c
+      }
+      const view = { crew, ingredients: Object.fromEntries(ingredients) }
+      list = list.map(r => Object.assign(r, { conflicts: recipeDietConflicts(r, crewIds, view, ctx.config().dietTags) }))
+      if (q.excludeConflicts === 'true') list = list.filter(r => !r.conflicts.some(c => c.kind !== 'dislike'))
+    } else if (q.excludeConflicts === 'true') {
+      v.fail('excludeConflicts needs crew')
+    }
     res.json(list)
   }))
 

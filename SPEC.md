@@ -131,15 +131,16 @@ Deleting an ingredient that recipe lines, mappings or base prep sessions use, a 
 
 ### 6.1 REST API
 
-Base path `/plugins/signalk-galley/api`. Errors are flat `{error: "..."}`, matching stowage-mgmt.
+Base path `/plugins/signalk-galley/api`. Errors are flat `{error: "..."}`, matching stowage-mgmt. `openApi.json` documents every route with request and response schemas and an `operationId`, so an LLM or another client can build a plan through the API alone; its description lists the calls in planning order.
 
 - `GET/POST /ingredients`, `GET/PUT/DELETE /ingredients/:id`
 - `GET/POST /ingredients/:id/mappings`, `PUT/DELETE /mappings/:id`
-- `GET /recipes?q=&tag=&heavyWeather=&noFridge=`, `POST /recipes`, `GET/PUT/DELETE /recipes/:id`
+- `GET /recipes?q=&tag=&heavyWeather=&noFridge=&crew=&excludeConflicts=`, `POST /recipes`. `crew` (comma-separated crew ids) adds each recipe's allergen, diet and dislike conflicts for those crew members; `excludeConflicts=true` leaves out recipes with an allergen or diet conflict, `GET/PUT/DELETE /recipes/:id`
 - `POST /import/url` `{url}`, `POST /import/file` (raw body, format auto-detected), `GET /export`
 - `GET/POST /crew`, `PUT/DELETE /crew/:id`
 - `GET/POST /plans`, `GET/PUT/DELETE /plans/:id`
 - `PUT /plans/:id/slots/:day/:meal` `{recipeId, servings, eaten, leftoverStorage}` or `{portionSource: {itemId | prepId | slotId}, eaten}`
+- `PUT /plans/:id/slots` `{slots: [{day, meal, ...}]}` several slots with the same bodies, all or none, answered with the plan view and its warnings
 - `GET/POST /plans/:id/prep`, `PUT/DELETE /plans/:id/prep/:prepId`, `POST /plans/:id/prep/:prepId/cook`, `POST .../skip`
 - `GET/POST /plans/:id/base-prep` `{day, ingredientId, amount, stockAmount, storage, slotIds}`, `PUT/DELETE /plans/:id/base-prep/:basePrepId`, `POST .../cook`, `POST .../skip`
 - `GET /plans/:id/base-prep-offer`, `POST /plans/:id/base-prep-offer/apply` `{uses: [{day, meal, ingredientId}]}`
@@ -149,6 +150,7 @@ Base path `/plugins/signalk-galley/api`. Errors are flat `{error: "..."}`, match
 - `POST /plans/:id/slots/:day/:meal/cook`, `POST .../skip`
 - `GET /plans/:id/requirements` per ingredient: required, on hand, shortfall
 - `GET /plans/:id/shopping-list`, `GET /plans/:id/shopping-list.txt` (plain text for printing or sharing)
+- `GET /stock?siteId=` on hand per mapped ingredient in its base unit, with the items and their expiry, at `siteId`, the active plan's site or the vessel site
 - `GET /suggestions/expiring` recipes ranked by how much soon-expiring stock they use, each ingredient judged by its category's window
 
 ### 6.2 Events
