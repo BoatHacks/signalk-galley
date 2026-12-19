@@ -1,13 +1,14 @@
-// Plan tab: plan picker and settings, day x meal grid with a prep row, slot
-// and prep editors, prep offer, portion suggestions, expiry suggestions.
+// Plan tab: plan picker and settings, day x meal grid with a prep row, slot,
+// prep and base prep editors, prep offer, base prep offer, portion
+// suggestions, expiry suggestions.
 import { html, useState, useEffect, signal } from '../lib.js'
-import { api, enc, canWrite } from '../api.js'
+import { api, enc, canWrite, searchStowageItems } from '../api.js'
 import {
-  plans, currentPlan, planView, recipes, recipesById, crew, config, names, today, lastUpdated,
+  plans, currentPlan, planView, recipes, recipesById, ingredients, ingredientsById, crew, config, names, today, lastUpdated,
   selectPlan, refreshPlans, refreshPlan, reportError, showToast, stowageAvailable
 } from '../store.js'
-import { addDays, weekday, daysBetween, parseInteger, parseDecimal, slotTheme, warningText, byName } from '../helpers.js'
-import { Panel, Field, TextInput, Select, Btn, WriteBtn, Toggle, Tag, Empty } from '../components.js'
+import { addDays, weekday, daysBetween, parseInteger, parseDecimal, slotTheme, warningText, byName, formatAmount } from '../helpers.js'
+import { Panel, Field, TextInput, Select, Btn, WriteBtn, Toggle, Choice, Tag, Empty } from '../components.js'
 
 const wide = signal(window.matchMedia('(min-width: 900px)').matches)
 window.matchMedia('(min-width: 900px)').addListener(e => { wide.value = e.matches })
@@ -30,10 +31,29 @@ function recipeName (id) {
   return r ? r.name : (id || '-')
 }
 
+function ingredientOf (id) {
+  return ingredientsById.value[id] || null
+}
+
+// "potatoes, peeled and boiled"
+function basePrepName (ingredientId) {
+  const ing = ingredientOf(ingredientId)
+  if (!ing) return ingredientId
+  return ing.name + (ing.basePrep ? ', ' + ing.basePrep.label : '')
+}
+
+function amountText (ingredientId, amount) {
+  const ing = ingredientOf(ingredientId)
+  return formatAmount(amount, ing ? ing.baseUnit : '')
+}
+
 // What a slot shows in its cell.
 function slotLabel (slot, view) {
   if (!slot || slot.state === 'empty') return ''
   if (slot.recipeId) return recipeName(slot.recipeId)
+  if (slot.items && slot.items.length) {
+    return slot.items.map(i => i.quantity + ' x ' + (i.name || i.itemId)).join(', ')
+  }
   const ps = slot.portionSource
   if (!ps) return slot.state
   if (ps.slotId) {
@@ -82,12 +102,14 @@ export function PlanView () {
     ${editing ? html`<${PlanSettings} plan=${plan} onDone=${() => setEditing(false)} />` : null}
     ${v ? html`
       <${PrepOffer} plan=${plan} />
+      <${BasePrepOffer} plan=${plan} />
       <div class=${'plan-layout' + (selected && wide.value ? ' with-detail' : '')}>
         <${Grid} view=${v} selected=${selected} onSelect=${setSelected}
           focusDay=${focusDay} setFocusDay=${setFocusDay} preDays=${preDays} setPreDays=${setPreDays} />
         ${selected ? html`<div class="detail">
           ${selected.kind === 'slot' ? html`<${SlotEditor} key=${selected.day + ':' + selected.mealId} view=${v} day=${selected.day} mealId=${selected.mealId} onClose=${() => setSelected(null)} />` : null}
           ${selected.kind === 'prep' ? html`<${PrepEditor} key=${'p' + (selected.id || 'new' + selected.day)} view=${v} prepId=${selected.id} day=${selected.day} onClose=${() => setSelected(null)} />` : null}
+          ${selected.kind === 'basePrep' ? html`<${BasePrepEditor} key=${'b' + (selected.id || 'new' + selected.day)} view=${v} basePrepId=${selected.id} day=${selected.day} onClose=${() => setSelected(null)} />` : null}
           ${selected.kind === 'day' ? html`<${DayEditor} key=${'d' + selected.day} view=${v} day=${selected.day} onClose=${() => setSelected(null)} />` : null}
         </div>` : null}
       </div>
@@ -232,14 +254,14 @@ function warningsFor (view, slotId) {
 
 function Grid ({ view, selected, onSelect, focusDay, setFocusDay, preDays, setPreDays }) {
   const plan = view.plan
-  const minPrep = view.prep.reduce((m, p) => Math.min(m, p.day), 0)
+  const minPrep = view.prep.concat(view.basePrep || []).reduce((m, p) => Math.min(m, p.day), 0)
   const first = Math.min(minPrep, -preDays)
   const allDays = []
   for (let d = first; d < plan.days; d++) allDays.push(d)
   const days = wide.value ? allDays : [Math.max(first, Math.min(focusDay, plan.days - 1))]
   const todayIdx = daysBetween(plan.startDate, today.value)
   const slotAt = (d, mealId) => view.slots.find(s => s.day === d && s.mealId === mealId)
-  const isSel = (kind, a, b) => selected && selected.kind === kind && (kind === 'slot' ? selected.day === a && selected.mealId === b : kind === 'prep' ? selected.id === a && (a || selected.day === b) : selected.day === a)
+  const isSel = (kind, a, b) => selected && selected.kind === kind && (kind === 'slot' ? selected.day === a && selected.mealId === b : kind === 'prep' ? selected.id === a && (a || selected.day === b) : kind === 'basePrep' ? selected.id === a && (a || selected.day === b) : selected.day === a)
 
   const dayHeader = d => {
     const info = plan.dayInfo[d] || { crew: [], passage: false }
@@ -258,8 +280,16 @@ function Grid ({ view, selected, onSelect, focusDay, setFocusDay, preDays, setPr
       <span class="slot-name">${recipeName(p.recipeId)}</span>
       <span class="sub mono">${p.servings} x ${p.storage}${p.state !== 'planned' ? ' / ' + p.state : ''}</span>
     </button>`)}
+    ${(view.basePrep || []).filter(b => b.day === d).map(b => html`<button type="button" key=${b.id}
+      class=${'slot sk-card theme-' + (b.state === 'cooking' ? 'red' : b.state === 'cooked' ? 'green' : b.state === 'skipped' ? 'offline' : 'teal') + (isSel('basePrep', b.id) ? ' sel' : '') + (b.state === 'cooking' ? ' pulse' : '')}
+      onClick=${() => onSelect({ kind: 'basePrep', id: b.id })}>
+      <span class="slot-name"><i class="bi bi-basket"></i> ${basePrepName(b.ingredientId)}</span>
+      <span class="sub mono">${b.amount > 0 ? amountText(b.ingredientId, b.amount) : 'from stock'} / ${b.slotIds.length} meal${b.slotIds.length === 1 ? '' : 's'}${b.state !== 'planned' ? ' / ' + b.state : ''}</span>
+    </button>`)}
     ${canWrite.value ? html`<button type="button" class=${'add-prep' + (isSel('prep', null, d) ? ' sel' : '')} onClick=${() => onSelect({ kind: 'prep', id: null, day: d })}>
       <i class="bi bi-plus"></i> prep</button>` : null}
+    ${canWrite.value ? html`<button type="button" class=${'add-prep' + (isSel('basePrep', null, d) ? ' sel' : '')} onClick=${() => onSelect({ kind: 'basePrep', id: null, day: d })}>
+      <i class="bi bi-plus"></i> base prep</button>` : null}
   </div>`
 
   const slotCell = (d, meal) => {
@@ -307,7 +337,8 @@ function SlotEditor ({ view, day, mealId, onClose }) {
   const meal = plan.meals.find(m => m.id === mealId)
   const slot = view.slots.find(s => s.day === day && s.mealId === mealId)
   const locked = slot && (slot.state === 'cooked' || slot.state === 'cooking')
-  const [mode, setMode] = useState(slot && slot.portionSource ? 'portion' : 'recipe')
+  const [mode, setMode] = useState(slot && slot.portionSource ? 'portion' : slot && slot.items && slot.items.length ? 'items' : 'recipe')
+  const [items, setItems] = useState(slot && slot.items ? slot.items.map(i => ({ itemId: i.itemId, name: i.name, quantity: String(i.quantity) })) : [])
   const [recipeId, setRecipeId] = useState(slot && slot.recipeId ? slot.recipeId : '')
   const [filter, setFilter] = useState('')
   const [servings, setServings] = useState(slot && slot.cookedServings !== null && slot.cookedServings !== undefined ? String(slot.cookedServings) : '')
@@ -318,6 +349,7 @@ function SlotEditor ({ view, day, mealId, onClose }) {
   const [stockPortions, setStockPortions] = useState([])
   const crewN = crewCount(plan, day)
   const warnings = slot ? warningsFor(view, slot.id) : []
+  const servedBy = slot ? (view.basePrep || []).filter(b => b.state !== 'skipped' && b.slotIds.indexOf(slot.id) >= 0) : []
 
   useEffect(() => {
     if (mode !== 'portion' || !stowageAvailable.value) return
@@ -346,7 +378,16 @@ function SlotEditor ({ view, day, mealId, onClose }) {
     const e = parseDecimal(eaten)
     if (Number.isNaN(e)) return reportError('Eaten servings must be a number')
     let body
-    if (mode === 'recipe') {
+    if (mode === 'items') {
+      if (!items.length) return reportError('Add at least one stowage item')
+      const list = []
+      for (const it of items) {
+        const q = parseInteger(it.quantity)
+        if (!(q >= 1)) return reportError('Quantity of ' + (it.name || it.itemId) + ' must be a whole number of at least 1')
+        list.push({ itemId: it.itemId, name: it.name, quantity: q })
+      }
+      body = { items: list }
+    } else if (mode === 'recipe') {
       if (!recipeId) return reportError('Choose a recipe')
       const s = parseDecimal(servings)
       if (Number.isNaN(s)) return reportError('Servings must be a number')
@@ -368,7 +409,9 @@ function SlotEditor ({ view, day, mealId, onClose }) {
   async function clear () { await act(() => api.put(path, {}), 'Cleared') }
   async function skip () { await act(() => api.post(path + '/skip'), 'Skipped') }
   async function cook () {
-    if (!window.confirm('Cook ' + slotLabel(slot, view) + '? This takes the ingredients out of stowage-mgmt.')) return
+    const what = slot.items && slot.items.length ? 'Eat ' + slotLabel(slot, view) + '? This takes the items out of stowage-mgmt.'
+      : 'Cook ' + slotLabel(slot, view) + '? This takes the ingredients out of stowage-mgmt.'
+    if (!window.confirm(what)) return
     const r = await act(() => api.post(path + '/cook'))
     if (r) showToast(r.warnings && r.warnings.length ? 'Cooked. ' + r.warnings.join('; ') : 'Cooked', r.warnings && r.warnings.length ? 'orange' : 'green')
   }
@@ -377,12 +420,15 @@ function SlotEditor ({ view, day, mealId, onClose }) {
   return html`<${Panel} label=${(meal ? meal.name : '') + ' / ' + weekday(date) + ' ' + date} theme=${slotTheme(slot, warnings)}>
     <div class="row close-row"><${Btn} small onClick=${onClose} title="Close"><i class="bi bi-x-lg"></i><//></div>
     ${warnings.length ? html`<ul class="warnings">${warnings.map((w, i) => html`<li key=${i}><i class=${w.kind === 'dislike' ? 'bi bi-hand-thumbs-down' : 'bi bi-exclamation-triangle'}></i> ${warningText(w, names.value)}</li>`)}</ul>` : null}
+    ${servedBy.map(b => html`<p class="sub" key=${b.id}><i class="bi bi-basket"></i> ${basePrepName(b.ingredientId)} ${b.amount > 0 ? 'from base prep on day ' + (b.day + 1) + (b.state === 'cooked' ? ' (cooked)' : '') : 'from prepared stock'}</p>`)}
     ${slot && slot.state === 'cooked' ? html`<p class="sub">Cooked on ${slot.cookedAt}.</p>` : null}
     ${slot && slot.state === 'cooking' ? html`<p class="warn">The cook stopped part-way. Cook again to finish the remaining stock changes.</p>` : null}
-    ${slot && slot.state === 'skipped' ? html`<p class="sub">Skipped. Save a recipe or portion to plan it again.</p>` : null}
+    ${slot && slot.state === 'skipped' ? html`<p class="sub">Skipped. Save a recipe, portion or items to plan it again.</p>` : null}
+    ${locked && slot.items && slot.items.length ? html`<ul class="plain">${slot.items.map(i => html`<li key=${i.itemId}>${i.quantity} x ${i.name || i.itemId}</li>`)}</ul>` : null}
     ${locked ? null : html`
-      <div class="field"><${Toggle} value=${mode === 'recipe'} onChange=${on => setMode(on ? 'recipe' : 'portion')} labels=${['RECIPE', 'PORTION']} disabled=${!canWrite.value} /></div>
-      ${mode === 'recipe' ? html`
+      <div class="field"><${Choice} value=${mode} onChange=${setMode} disabled=${!canWrite.value}
+        options=${[{ value: 'recipe', label: 'RECIPE' }, { value: 'portion', label: 'PORTION' }, { value: 'items', label: 'ITEMS' }]} /></div>
+      ${mode === 'items' ? html`<${SlotItems} items=${items} onChange=${setItems} />` : mode === 'recipe' ? html`
         <${Field} label="Find recipe"><${TextInput} value=${filter} onInput=${setFilter} placeholder="name" /><//>
         <${Field} label="Recipe"><${Select} value=${recipeId} onChange=${setRecipeId} options=${recipeOptions} empty="-" /><//>
         <div class="form-grid">
@@ -403,6 +449,52 @@ function SlotEditor ({ view, day, mealId, onClose }) {
       ${slot && !locked && slot.state !== 'empty' ? html`<${WriteBtn} theme="red" onClick=${clear}>Clear<//>` : null}
     </div>
   <//>`
+}
+
+// Item slot editor (SPEC 2.2): stowage items with whole-unit quantities.
+// Search goes to stowage-mgmt's REST API from the browser, like the mapping
+// item picker.
+function SlotItems ({ items, onChange }) {
+  const [q, setQ] = useState('')
+  const [results, setResults] = useState([])
+  const [portionIds, setPortionIds] = useState({})
+  useEffect(() => {
+    // Portion items are eaten through a portion source; keep them out.
+    if (!stowageAvailable.value) return
+    api.get('/portions').then(r => {
+      const ids = {}
+      ;(r.portions || []).forEach(p => { ids[p.itemId] = true })
+      setPortionIds(ids)
+    }).catch(() => {})
+  }, [])
+  useEffect(() => {
+    if (!q.trim() || !stowageAvailable.value) { setResults([]); return }
+    let live = true
+    const t = setTimeout(() => {
+      searchStowageItems(q.trim()).then(r => { if (live) setResults(r.filter(it => !portionIds[it.id]).slice(0, 20)) }).catch(() => { if (live) setResults([]) })
+    }, 300)
+    return () => { live = false; clearTimeout(t) }
+  }, [q, portionIds])
+  function add (it) {
+    if (items.some(x => x.itemId === it.id)) return
+    onChange(items.concat([{ itemId: it.id, name: it.name, quantity: '1' }]))
+  }
+  function setQty (i, value) {
+    onChange(items.map((x, j) => j === i ? Object.assign({}, x, { quantity: value }) : x))
+  }
+  return html`<div class="slot-items">
+    ${items.length ? html`<table class="kv">${items.map((it, i) => html`<tr key=${it.itemId}>
+      <td>${it.name || it.itemId}</td>
+      <td><input type="text" inputmode="numeric" class="qty" value=${it.quantity} onInput=${e => setQty(i, e.target.value)} aria-label=${'Quantity of ' + (it.name || it.itemId)} />
+        <${Btn} small theme="red" onClick=${() => onChange(items.filter((x, j) => j !== i))} title="Remove"><i class="bi bi-x-lg"></i><//></td>
+    </tr>`)}</table>` : html`<p class="sub">No items yet. Quantities count whole stowage units.</p>`}
+    ${stowageAvailable.value ? html`
+      <${Field} label="Search stowage-mgmt"><${TextInput} value=${q} onInput=${setQ} placeholder="trail mix, apples" /><//>
+      <ul class="pick">${results.map(it => html`<li key=${it.id}>
+        <button type="button" class="chip" aria-pressed=${items.some(x => x.itemId === it.id) ? 'true' : 'false'} onClick=${() => add(it)}>
+          ${it.name} <span class="sub mono">x${it.actual_quantity}</span></button></li>`)}</ul>
+    ` : html`<p class="sub">Adding items needs stowage-mgmt.</p>`}
+  </div>`
 }
 
 function PrepEditor ({ view, prepId, day, onClose }) {
@@ -455,6 +547,145 @@ function PrepEditor ({ view, prepId, day, onClose }) {
       ${prep && prep.state === 'planned' ? html`<${WriteBtn} onClick=${skip}>Skip<//>` : null}
       ${prep && (prep.state === 'planned' || prep.state === 'cooking') ? html`<${WriteBtn} theme="orange" onClick=${cook} disabled=${!stowageAvailable.value}>${prep.state === 'cooking' ? 'Retry cook' : 'Cook'}<//>` : null}
       ${prep && !locked ? html`<${WriteBtn} theme="red" onClick=${remove}>Delete<//>` : null}
+    </div>
+  <//>`
+}
+
+// Raw amount of one ingredient a recipe slot needs at its cooked servings
+// (planner/basePrep.js slotIngredientAmount).
+function slotIngredientAmount (plan, slot, ingredientId) {
+  const r = slot.recipeId ? recipesById.value[slot.recipeId] : null
+  if (!r) return 0
+  const eaten = typeof slot.eatenServings === 'number' ? slot.eatenServings : crewCount(plan, slot.day)
+  const cooked = typeof slot.cookedServings === 'number' ? slot.cookedServings : eaten
+  return r.lines.filter(l => l.ingredientId === ingredientId).reduce((sum, l) => sum + (l.amount || 0) * cooked / r.yield, 0)
+}
+
+function defaultStorage (ingredientId) {
+  const ing = ingredientOf(ingredientId)
+  const b = ing && ing.basePrep
+  return b && b.chilledShelfLifeDays === null && b.frozenShelfLifeDays !== null ? 'frozen' : 'chilled'
+}
+
+// Days a base prep item keeps (planner/basePrep.js basePrepShelfLife).
+function keepsDays (ingredientId, storage) {
+  const ing = ingredientOf(ingredientId)
+  const b = ing && ing.basePrep
+  const own = b ? (storage === 'frozen' ? b.frozenShelfLifeDays : b.chilledShelfLifeDays) : null
+  if (typeof own === 'number') return own
+  const c = config.value && config.value.portionShelfLife
+  return c ? (storage === 'frozen' ? c.frozen : c.chilled) : 3
+}
+
+// New base prep session (basePrepId null, day given) or an existing one.
+function BasePrepEditor ({ view, basePrepId, day, onClose }) {
+  const plan = view.plan
+  const list = view.basePrep || []
+  const bp = basePrepId ? list.find(b => b.id === basePrepId) : null
+  const [ingredientId, setIngredientIdRaw] = useState(bp ? bp.ingredientId : '')
+  const [amount, setAmount] = useState(bp ? String(bp.amount) : '')
+  const [stockAmount, setStockAmount] = useState(bp && bp.stockAmount ? String(bp.stockAmount) : '')
+  const [storage, setStorage] = useState(bp ? bp.storage : 'chilled')
+  const [prepDay, setPrepDay] = useState(String((bp ? bp.day : day) + 1))
+  const [slotIds, setSlotIds] = useState(bp ? bp.slotIds : null) // null: not chosen yet
+  if (basePrepId && !bp) return null
+  const locked = bp && (bp.state === 'cooked' || bp.state === 'cooking')
+  const base = '/plans/' + enc(plan.id) + '/base-prep'
+  const ing = ingredientOf(ingredientId)
+  const unit = ing ? ing.baseUnit : ''
+  const d = Number(prepDay) - 1
+
+  function setIngredientId (id) {
+    setIngredientIdRaw(id)
+    setStorage(defaultStorage(id))
+    setSlotIds(null)
+  }
+
+  // Planned recipe meals that use the ingredient and no other planned or
+  // cooked session of it serves.
+  const taken = new Set()
+  list.forEach(b => {
+    if (b.id !== (bp && bp.id) && b.ingredientId === ingredientId && b.state !== 'skipped') b.slotIds.forEach(id => taken.add(id))
+  })
+  const candidates = ingredientId
+    ? view.slots.filter(s => s.recipeId && (s.state === 'planned' || (bp && bp.slotIds.indexOf(s.id) >= 0)) && !taken.has(s.id))
+      .map(s => ({ slot: s, amount: slotIngredientAmount(plan, s, ingredientId) }))
+      .filter(c => c.amount > 0)
+      .sort((a, b) => a.slot.day - b.slot.day || plan.meals.findIndex(m => m.id === a.slot.mealId) - plan.meals.findIndex(m => m.id === b.slot.mealId))
+    : []
+  const keeps = ingredientId ? keepsDays(ingredientId, storage) : 0
+  const inWindow = c => Number.isInteger(d) && c.slot.day >= d && c.slot.day <= d + keeps
+  const chosen = slotIds || candidates.filter(c => c.slot.state === 'planned' && inWindow(c)).map(c => c.slot.id)
+  const needed = candidates.filter(c => chosen.indexOf(c.slot.id) >= 0).reduce((sum, c) => sum + c.amount, 0)
+
+  const ingredientOptions = ingredients.value.filter(i => !i.untracked).slice()
+    .sort((a, b) => (a.basePrep ? 0 : 1) - (b.basePrep ? 0 : 1) || byName(a, b))
+    .map(i => ({ value: i.id, label: i.name + (i.basePrep ? ', ' + i.basePrep.label : '') }))
+
+  function toggle (id, on) {
+    setSlotIds(on ? chosen.concat([id]) : chosen.filter(x => x !== id))
+  }
+
+  async function save () {
+    if (!ingredientId) return reportError('Choose an ingredient')
+    const typed = parseDecimal(amount)
+    const fromStock = parseDecimal(stockAmount) || 0
+    if (Number.isNaN(typed) || Number.isNaN(fromStock)) return reportError('Amounts must be numbers')
+    const a = typed === null ? Math.max(0, Math.round(needed - fromStock)) : typed
+    if (!(a > 0) && !(fromStock > 0)) return reportError('Enter an amount or choose meals')
+    if (!Number.isInteger(d)) return reportError('Day must be a whole number')
+    const body = { day: d, ingredientId, amount: a, stockAmount: fromStock, storage, slotIds: chosen }
+    const r = await act(() => bp ? api.put(base + '/' + enc(bp.id), body) : api.post(base, body), 'Base prep saved')
+    if (r && !bp) onClose()
+  }
+  async function remove () {
+    if (!window.confirm('Delete this base prep session? Its meals use their own ingredients again.')) return
+    const r = await act(() => api.del(base + '/' + enc(bp.id)), 'Base prep deleted')
+    if (r === null) onClose()
+  }
+  async function skip () { await act(() => api.post(base + '/' + enc(bp.id) + '/skip'), 'Skipped') }
+  async function cook () {
+    if (!window.confirm('Prepare ' + amountText(bp.ingredientId, bp.amount) + ' ' + basePrepName(bp.ingredientId) + '? This takes the ingredient out of stowage-mgmt and stows the prepared amount.')) return
+    const r = await act(() => api.post(base + '/' + enc(bp.id) + '/cook'))
+    if (r) showToast(r.warnings && r.warnings.length ? 'Done. ' + r.warnings.join('; ') : 'Done', r.warnings && r.warnings.length ? 'orange' : 'green')
+  }
+
+  const date = addDays(plan.startDate, bp ? bp.day : day)
+  const mealLabel = s => {
+    const m = plan.meals.find(x => x.id === s.mealId)
+    return 'Day ' + (s.day + 1) + ' ' + (m ? m.name : '') + ': ' + recipeName(s.recipeId)
+  }
+  const served = bp ? bp.slotIds.map(id => view.slots.find(s => s.id === id)).filter(Boolean) : []
+  return html`<${Panel} label=${(bp ? 'Base prep / ' : 'New base prep / ') + weekday(date) + ' ' + date}>
+    <div class="row close-row"><${Btn} small onClick=${onClose} title="Close"><i class="bi bi-x-lg"></i><//></div>
+    ${bp ? html`<p>${basePrepName(bp.ingredientId)}</p>` : null}
+    ${bp && bp.state !== 'planned' ? html`<p class="sub">${bp.state === 'cooking' ? 'The cook stopped part-way. Cook again to finish.' : bp.state === 'skipped' ? 'Skipped; its meals use their own ingredients. Save to plan it again.' : 'Prepared on ' + bp.cookedAt + '.'}</p>` : null}
+    ${bp && bp.state === 'planned' && !(bp.amount > 0) ? html`<p class="sub">Uses ${amountText(bp.ingredientId, bp.stockAmount)} already prepared in stowage; nothing to cook.</p>` : null}
+    ${locked ? html`
+      <p>${amountText(bp.ingredientId, bp.amount)}, ${bp.storage}</p>
+      <h3 class="label">For</h3>
+      ${served.length ? html`<ul class="plain">${served.map(s => html`<li key=${s.id}>${mealLabel(s)}${s.state !== 'planned' ? ' (' + s.state + ')' : ''}</li>`)}</ul>` : html`<p class="sub">No meals.</p>`}
+    ` : html`
+      ${bp ? null : html`<${Field} label="Ingredient" hint="ingredients with base prep steps first"><${Select} value=${ingredientId} onChange=${setIngredientId} options=${ingredientOptions} empty="-" /><//>`}
+      <div class="form-grid">
+        <${Field} label=${'Amount to prepare' + (unit ? ' (' + unit + ', raw)' : '')} hint=${'blank: what the meals need, less stock' + (needed > 0 ? ' (' + amountText(ingredientId, needed) + ' needed)' : '')}><${TextInput} value=${amount} onInput=${setAmount} inputmode="decimal" /><//>
+        <${Field} label=${'From stock' + (unit ? ' (' + unit + ')' : '')} hint="already prepared, e.g. in jars"><${TextInput} value=${stockAmount} onInput=${setStockAmount} inputmode="decimal" /><//>
+        <${Field} label="Storage" hint=${ingredientId ? 'keeps ' + keeps + ' day' + (keeps === 1 ? '' : 's') : ''}><${Select} value=${storage} onChange=${setStorage} options=${['chilled', 'frozen']} /><//>
+        <${Field} label="Plan day" hint="0 or less: before departure"><${TextInput} value=${prepDay} onInput=${v => { setPrepDay(v); if (!bp) setSlotIds(null) }} type="number" /><//>
+      </div>
+      ${ingredientId ? html`
+        <h3 class="label">For</h3>
+        ${candidates.length ? html`<ul class="checklist">${candidates.map(c => html`<li key=${c.slot.id}><label>
+          <input type="checkbox" checked=${chosen.indexOf(c.slot.id) >= 0} onChange=${e => toggle(c.slot.id, e.target.checked)} />
+          ${mealLabel(c.slot)}, ${amountText(ingredientId, c.amount)}${inWindow(c) ? '' : html` <span class="warn">(${c.slot.day < d ? 'before the prep day' : 'after it keeps'})</span>`}${c.slot.state !== 'planned' ? ' (' + c.slot.state + ')' : ''}</label></li>`)}</ul>`
+          : html`<p class="sub">No planned meal uses ${ing ? ing.name : 'it'} without a base prep yet.</p>`}
+      ` : null}
+    `}
+    <div class="row">
+      ${locked ? null : html`<${WriteBtn} theme="green" onClick=${save}>Save<//>`}
+      ${bp && bp.state === 'planned' ? html`<${WriteBtn} onClick=${skip}>Skip<//>` : null}
+      ${bp && (bp.state === 'cooking' || (bp.state === 'planned' && bp.amount > 0)) ? html`<${WriteBtn} theme="orange" onClick=${cook} disabled=${!stowageAvailable.value}>${bp.state === 'cooking' ? 'Retry cook' : 'Cook'}<//>` : null}
+      ${bp && !locked ? html`<${WriteBtn} theme="red" onClick=${remove}>Delete<//>` : null}
     </div>
   <//>`
 }
@@ -516,6 +747,40 @@ function PrepOffer ({ plan }) {
         ${recipeName(p.recipeId)}, day ${p.day + 1} ${m ? m.name : ''}: ${p.servings} portions ${p.storage}</label></li>`
     })}</ul>
     <${WriteBtn} theme="green" onClick=${() => apply(run)}>Add prep sessions<//></div>` : null}
+  <//>`)}</div>`
+}
+
+// SPEC 2.20: batches of one ingredient for several meals.
+function BasePrepOffer ({ plan }) {
+  const offer = useFetch('/plans/' + enc(plan.id) + '/base-prep-offer', [plan.id, lastUpdated.value])
+  const [chosen, setChosen] = useState({})
+  const [open, setOpen] = useState({})
+  if (!offer || !offer.groups.length || !canWrite.value) return null
+  const key = (g, u) => g.id + '|' + u.slotId
+  async function apply (g) {
+    const uses = g.uses.filter(u => chosen[key(g, u)] !== false).map(u => ({ day: u.day, meal: u.mealId, ingredientId: g.ingredientId }))
+    if (!uses.length) return
+    await act(() => api.post('/plans/' + enc(plan.id) + '/base-prep-offer/apply', { uses }), g.skipPrep ? 'Meals use prepared stock' : 'Base prep added')
+  }
+  return html`<div>${offer.groups.map(g => html`<${Panel} theme="teal" key=${g.id} label=${'Base prep: ' + basePrepName(g.ingredientId)}>
+    <div class="row offer-head">
+      <span class="sub">${g.skipPrep
+        ? html`${amountText(g.ingredientId, g.stockAmount)} already prepared in stowage covers ${g.uses.length === 1 ? 'this meal' : 'these ' + g.uses.length + ' meals'}: skip the prep step${g.minutesSeparate ? ' and save ' + g.minutesSeparate + ' minutes' : ''}.`
+        : g.stockAmount > 0
+        ? html`${amountText(g.ingredientId, g.stockAmount)} already prepared in stowage; prepare the other ${amountText(g.ingredientId, g.amount)} on day ${g.prepDay + 1} for ${g.uses.length} meal${g.uses.length === 1 ? '' : 's'}: ${g.minutes} minutes.`
+        : g.uses.length === 1
+        ? html`Prepare ${amountText(g.ingredientId, g.amount)} on day ${g.prepDay + 1}, before the passage (keeps ${g.shelfLife} day${g.shelfLife === 1 ? '' : 's'} ${g.storage}): ${g.minutes} minutes off the passage.`
+        : html`Prepare ${amountText(g.ingredientId, g.amount)} on day ${g.prepDay + 1} for ${g.uses.length} meals (keeps ${g.shelfLife} day${g.shelfLife === 1 ? '' : 's'} ${g.storage}): ${g.minutes} minutes once instead of ${g.minutesSeparate} spread over the meals.`}</span>
+      <${Btn} small onClick=${() => setOpen(Object.assign({}, open, { [g.id]: !open[g.id] }))}>${open[g.id] ? 'Hide' : 'Review'}<//>
+    </div>
+    ${open[g.id] ? html`<div><ul class="checklist">${g.uses.map(u => {
+      const m = plan.meals.find(x => x.id === u.mealId)
+      const slot = (planView.value ? planView.value.slots : []).find(s => s.id === u.slotId)
+      const on = chosen[key(g, u)] !== false
+      return html`<li key=${u.slotId}><label><input type="checkbox" checked=${on} onChange=${e => setChosen(Object.assign({}, chosen, { [key(g, u)]: e.target.checked }))} />
+        Day ${u.day + 1} ${m ? m.name : ''}: ${slot ? recipeName(slot.recipeId) : ''}, ${amountText(g.ingredientId, u.amount)}</label></li>`
+    })}</ul>
+    <${WriteBtn} theme="green" onClick=${() => apply(g)}>${g.skipPrep ? 'Use stock' : 'Add base prep'}<//></div>` : null}
   <//>`)}</div>`
 }
 

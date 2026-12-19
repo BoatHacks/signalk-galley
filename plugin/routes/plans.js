@@ -1,7 +1,7 @@
 // Plans, slots, prep sessions, planner views and cooking (SPEC 3, 6.1).
 const { handle } = require('./http')
 const v = require('../validate')
-const { NotFoundError, ConflictError } = require('../errors')
+const { HttpError, NotFoundError, ConflictError } = require('../errors')
 const { runInTransaction } = require('../tx')
 const { loadPlanSnapshot } = require('../repos')
 const { PORTION_STORAGE } = require('../constants')
@@ -10,10 +10,12 @@ const planner = require('../planner')
 const STATES = ['draft', 'active', 'archived']
 const TRANSITIONS = { draft: ['active'], active: ['archived'], archived: [] }
 
-// Item ids whose stock a plan view needs: every mapped item and every
-// portion item.
+// Item ids whose stock a plan view needs: every mapped item, every portion
+// item and every item of an item slot.
 function stockItemIds (snapshot) {
-  return snapshot.mappings.map(m => m.itemId).concat((snapshot.portions || []).map(p => p.itemId))
+  const slotItems = []
+  for (const s of snapshot.slots) for (const it of s.items || []) slotItems.push(it.itemId)
+  return snapshot.mappings.map(m => m.itemId).concat((snapshot.portions || []).map(p => p.itemId), slotItems)
 }
 
 module.exports = function registerPlanRoutes (router, ctx) {
@@ -68,6 +70,17 @@ module.exports = function registerPlanRoutes (router, ctx) {
     return body
   }
 
+  function planView (snapshot, stock) {
+    return {
+      plan: snapshot.plan,
+      slots: snapshot.slots,
+      prep: snapshot.prep,
+      basePrep: snapshot.basePrep,
+      conflicts: planner.findConflicts(snapshot, ctx.config(), stock),
+      stockKnown: Boolean(stock)
+    }
+  }
+
   router.get('/api/plans', h((req, res) => {
     res.json(ctx.repos().plans.list())
   }))
@@ -94,13 +107,7 @@ module.exports = function registerPlanRoutes (router, ctx) {
   router.get('/api/plans/:id', h(async (req, res) => {
     const snapshot = snapshotOr404(req.params.id)
     const stock = await stockFor(snapshot).catch(() => null)
-    res.json({
-      plan: snapshot.plan,
-      slots: snapshot.slots,
-      prep: snapshot.prep,
-      conflicts: planner.findConflicts(snapshot, ctx.config(), stock),
-      stockKnown: Boolean(stock)
-    })
+    res.json(planView(snapshot, stock))
   }))
 
   router.put('/api/plans/:id', h((req, res) => {
@@ -147,7 +154,8 @@ module.exports = function registerPlanRoutes (router, ctx) {
   function emptyOrphanedPortionSlots (planId) {
     ctx.db().prepare(`UPDATE slots SET state = 'empty', eaten_servings = NULL
       WHERE plan_id = ? AND state = 'planned' AND recipe_id IS NULL
-        AND source_item_id IS NULL AND source_prep_id IS NULL AND source_slot_id IS NULL`).run(planId)
+        AND source_item_id IS NULL AND source_prep_id IS NULL AND source_slot_id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM slot_items WHERE slot_items.slot_id = slots.id)`).run(planId)
   }
 
   // Slots
@@ -159,18 +167,49 @@ module.exports = function registerPlanRoutes (router, ctx) {
     return { day, mealId: meal.id }
   }
 
-  router.put('/api/plans/:id/slots/:day/:meal', h((req, res) => {
-    const repos = ctx.repos()
-    const plan = repos.plans.get(req.params.id)
-    if (!plan) throw new NotFoundError('plan not found')
-    const { day, mealId } = slotParams(req, plan)
+  // SPEC 2.2.1: validates an item slot body and reads item names from
+  // stowage-mgmt when it is available.
+  async function itemSlotData (body) {
+    const list = body.items
+    if (!Array.isArray(list) || !list.length) v.fail('items must be a non-empty list')
+    if (list.length > 50) v.fail('items may hold at most 50 entries')
+    const seen = new Set()
+    const items = list.map((it, i) => {
+      if (!v.isObject(it)) v.fail(`items[${i}] must be an object`)
+      v.str(it, 'itemId', { required: true })
+      v.num(it, 'quantity', { required: true, integer: true, min: 1 })
+      v.str(it, 'name', { max: 200 })
+      if (seen.has(it.itemId)) v.fail(`item ${it.itemId} is listed twice`)
+      seen.add(it.itemId)
+      if (ctx.repos().portions.get(it.itemId)) v.fail('portion items are eaten through a portion source, not as items')
+      return { itemId: it.itemId, quantity: it.quantity, name: it.name || null }
+    })
+    const s = ctx.stowage()
+    if (s && s.isAvailable()) {
+      const found = await s.getItems(items.map(i => i.itemId))
+      const byId = new Map(found.map(f => [f.id, f]))
+      const missing = items.find(i => !byId.has(i.itemId))
+      if (missing) v.fail(`unknown stowage item ${missing.itemId}`)
+      for (const i of items) i.name = byId.get(i.itemId).name
+    }
+    return { items }
+  }
+
+  function isItemBody (body) {
+    return v.isObject(body) && body.items !== undefined && !body.recipeId && !body.portionSource
+  }
+
+  // Validates one slot body and assigns it. body {} or without recipeId,
+  // portionSource and items empties the slot. itemData: itemSlotData(body),
+  // resolved beforehand because it reads stowage-mgmt.
+  function assignSlot (repos, plan, day, mealId, body, itemData) {
     const existing = repos.slots.getAt(plan.id, day, mealId)
     if (existing && (existing.state === 'cooked' || existing.state === 'cooking')) {
       throw new ConflictError(existing.state === 'cooked' ? 'slot is cooked' : 'slot has a cook in progress; retry the cook')
     }
-    const body = req.body
+    if (itemData) return repos.slots.assign(plan.id, day, mealId, itemData)
     if (!v.isObject(body) || (!body.recipeId && !body.portionSource)) {
-      return res.json(repos.slots.assign(plan.id, day, mealId, null))
+      return repos.slots.assign(plan.id, day, mealId, null)
     }
     v.num(body, 'servings', { min: 0 })
     v.num(body, 'eaten', { min: 0 })
@@ -181,12 +220,12 @@ module.exports = function registerPlanRoutes (router, ctx) {
       if (typeof body.servings === 'number' && typeof body.eaten === 'number' && body.servings < body.eaten) {
         v.fail('servings must be at least eaten')
       }
-      return res.json(repos.slots.assign(plan.id, day, mealId, {
+      return repos.slots.assign(plan.id, day, mealId, {
         recipeId: body.recipeId,
         cookedServings: body.servings,
         eatenServings: body.eaten,
         leftoverStorage: body.leftoverStorage
-      }))
+      })
     }
     const ps = body.portionSource
     if (!v.isObject(ps)) v.fail('portionSource must be an object')
@@ -202,7 +241,59 @@ module.exports = function registerPlanRoutes (router, ctx) {
       if (!s || s.planId !== plan.id || !s.recipeId) v.fail('portionSource.slotId must be a recipe slot in this plan')
       if (existing && s.id === existing.id) v.fail('a slot cannot eat from itself')
     }
-    res.json(repos.slots.assign(plan.id, day, mealId, { portionSource: { [keys[0]]: ps[keys[0]] }, eatenServings: body.eaten }))
+    return repos.slots.assign(plan.id, day, mealId, { portionSource: { [keys[0]]: ps[keys[0]] }, eatenServings: body.eaten })
+  }
+
+  router.put('/api/plans/:id/slots/:day/:meal', h(async (req, res) => {
+    const repos = ctx.repos()
+    const plan = repos.plans.get(req.params.id)
+    if (!plan) throw new NotFoundError('plan not found')
+    const { day, mealId } = slotParams(req, plan)
+    const itemData = isItemBody(req.body) ? await itemSlotData(req.body) : null
+    res.json(assignSlot(repos, plan, day, mealId, req.body, itemData))
+  }))
+
+  // Several slots in one transaction (SPEC 6.1): all are assigned or none.
+  // Answers with the plan view, so the caller sees the conflicts at once.
+  router.put('/api/plans/:id/slots', h(async (req, res) => {
+    const repos = ctx.repos()
+    const plan = repos.plans.get(req.params.id)
+    if (!plan) throw new NotFoundError('plan not found')
+    if (!v.isObject(req.body) || !Array.isArray(req.body.slots) || !req.body.slots.length) {
+      v.fail('slots must be a non-empty list of { day, meal, ... }')
+    }
+    if (req.body.slots.length > 1000) v.fail('at most 1000 slots per request')
+    const itemData = []
+    for (const [i, entry] of req.body.slots.entries()) {
+      if (!isItemBody(entry)) continue
+      try {
+        itemData[i] = await itemSlotData(entry)
+      } catch (err) {
+        if (err instanceof HttpError) err.message = `slots[${i}]: ${err.message}`
+        throw err
+      }
+    }
+    const seen = new Set()
+    runInTransaction(ctx.db(), () => {
+      req.body.slots.forEach((entry, i) => {
+        const at = `slots[${i}]`
+        if (!v.isObject(entry)) v.fail(`${at} must be an object`)
+        if (!Number.isInteger(entry.day) || entry.day < 0 || entry.day >= plan.days) v.fail(`${at}: day must be an integer from 0 to ${plan.days - 1}`)
+        if (typeof entry.meal !== 'string' || !plan.meals.some(m => m.id === entry.meal)) v.fail(`${at}: meal must be a meal id of this plan`)
+        const key = entry.day + ':' + entry.meal
+        if (seen.has(key)) v.fail(`${at}: day ${entry.day} meal ${entry.meal} is listed twice`)
+        seen.add(key)
+        try {
+          assignSlot(repos, plan, entry.day, entry.meal, entry, itemData[i])
+        } catch (err) {
+          if (err instanceof HttpError) err.message = `${at}: ${err.message}`
+          throw err
+        }
+      })
+    })
+    const snapshot = snapshotOr404(plan.id)
+    const stock = await stockFor(snapshot).catch(() => null)
+    res.json(planView(snapshot, stock))
   }))
 
   router.post('/api/plans/:id/slots/:day/:meal/skip', h((req, res) => {
@@ -292,6 +383,122 @@ module.exports = function registerPlanRoutes (router, ctx) {
     const p = prepOr404(plan, req.params.prepId)
     const result = await ctx.cook().cook(plan.id, 'prep', p.id)
     res.json(Object.assign({ prep: ctx.repos().prep.get(p.id) }, result))
+  }))
+
+  // Base prep sessions (SPEC 2.19)
+  function basePrepBody (body, plan, creating) {
+    const repos = ctx.repos()
+    if (!v.isObject(body)) v.fail('body must be an object')
+    v.num(body, 'day', { required: creating, integer: true })
+    if (typeof body.day === 'number' && body.day >= plan.days) v.fail('day is after the plan ends')
+    v.str(body, 'ingredientId', { required: creating })
+    if (body.ingredientId) {
+      const ing = repos.ingredients.get(body.ingredientId)
+      if (!ing) v.fail('unknown ingredient')
+      if (ing.untracked) v.fail('an untracked ingredient has no amounts to prepare')
+    }
+    v.num(body, 'amount', { required: creating, min: 0 })
+    v.num(body, 'stockAmount', { min: 0 })
+    const amount = body.amount !== undefined ? body.amount : null
+    if (creating && !(amount > 0) && !(body.stockAmount > 0)) v.fail('amount or stockAmount must be greater than 0')
+    v.str(body, 'storage', { required: creating, oneOf: PORTION_STORAGE })
+    v.strList(body, 'slotIds')
+    for (const id of body.slotIds || []) {
+      const s = repos.slots.get(id)
+      if (!s || s.planId !== plan.id || !s.recipeId) v.fail(`slotIds: ${id} is not a recipe slot in this plan`)
+    }
+    const out = {}
+    for (const k of ['day', 'ingredientId', 'amount', 'stockAmount', 'storage', 'slotIds']) if (body[k] !== undefined) out[k] = body[k]
+    return out
+  }
+
+  // A slot is served for one ingredient by at most one planned or cooked
+  // session (ARCHITECTURE.md 2.4).
+  function checkServedOnce (planId, ingredientId, slotIds, exceptId) {
+    const taken = new Set()
+    for (const bp of ctx.repos().basePrep.listForPlan(planId)) {
+      if (bp.id === exceptId || bp.ingredientId !== ingredientId || bp.state === 'skipped') continue
+      for (const id of bp.slotIds) taken.add(id)
+    }
+    const dup = slotIds.find(id => taken.has(id))
+    if (dup) throw new ConflictError(`slot ${dup} is already served by another base prep session of this ingredient`)
+  }
+
+  function basePrepOr404 (plan, basePrepId) {
+    const bp = ctx.repos().basePrep.get(basePrepId)
+    if (!bp || bp.planId !== plan.id) throw new NotFoundError('base prep session not found')
+    return bp
+  }
+
+  router.get('/api/plans/:id/base-prep', h((req, res) => {
+    const plan = planOr404(req.params.id)
+    res.json(ctx.repos().basePrep.listForPlan(plan.id))
+  }))
+
+  router.post('/api/plans/:id/base-prep', h((req, res) => {
+    const plan = planOr404(req.params.id)
+    const data = basePrepBody(req.body, plan, true)
+    checkServedOnce(plan.id, data.ingredientId, data.slotIds || [])
+    res.status(201).json(ctx.repos().basePrep.create(plan.id, data))
+  }))
+
+  router.put('/api/plans/:id/base-prep/:basePrepId', h((req, res) => {
+    const plan = planOr404(req.params.id)
+    const bp = basePrepOr404(plan, req.params.basePrepId)
+    if (bp.state === 'cooked' || bp.state === 'cooking') throw new ConflictError(`base prep session is ${bp.state}`)
+    const data = basePrepBody(req.body, plan, false)
+    const merged = Object.assign({}, bp, data)
+    if (!(merged.amount > 0) && !(merged.stockAmount > 0)) v.fail('amount or stockAmount must be greater than 0')
+    checkServedOnce(plan.id, merged.ingredientId, merged.slotIds, bp.id)
+    const updated = ctx.repos().basePrep.update(bp.id, data)
+    res.json(bp.state === 'skipped' ? ctx.repos().basePrep.setState(bp.id, 'planned') : updated)
+  }))
+
+  router.delete('/api/plans/:id/base-prep/:basePrepId', h((req, res) => {
+    const plan = planOr404(req.params.id)
+    const bp = basePrepOr404(plan, req.params.basePrepId)
+    if (bp.state === 'cooked' || bp.state === 'cooking') throw new ConflictError(`base prep session is ${bp.state}`)
+    ctx.repos().basePrep.remove(bp.id)
+    res.status(204).end()
+  }))
+
+  router.post('/api/plans/:id/base-prep/:basePrepId/skip', h((req, res) => {
+    const plan = planOr404(req.params.id)
+    const bp = basePrepOr404(plan, req.params.basePrepId)
+    if (bp.state !== 'planned') throw new ConflictError('only a planned base prep session can be skipped')
+    res.json(ctx.repos().basePrep.setState(bp.id, 'skipped'))
+  }))
+
+  router.post('/api/plans/:id/base-prep/:basePrepId/cook', h(async (req, res) => {
+    const plan = planOr404(req.params.id)
+    const bp = basePrepOr404(plan, req.params.basePrepId)
+    if (!(bp.amount > 0) && bp.state === 'planned') throw new ConflictError('nothing to prepare: this base prep session uses prepared stock only')
+    const result = await ctx.cook().cook(plan.id, 'basePrep', bp.id)
+    res.json(Object.assign({ basePrep: ctx.repos().basePrep.get(bp.id) }, result))
+  }))
+
+  router.get('/api/plans/:id/base-prep-offer', h(async (req, res) => {
+    const snapshot = snapshotOr404(req.params.id)
+    const stock = await stockFor(snapshot).catch(() => null)
+    res.json(Object.assign({ stockKnown: Boolean(stock) }, planner.basePrepOffer(snapshot, ctx.config(), stock)))
+  }))
+
+  router.post('/api/plans/:id/base-prep-offer/apply', h(async (req, res) => {
+    const snapshot = snapshotOr404(req.params.id)
+    const stock = await stockFor(snapshot).catch(() => null)
+    if (!v.isObject(req.body) || !Array.isArray(req.body.uses)) v.fail('uses must be a list of { day, meal, ingredientId }')
+    req.body.uses.forEach((u, i) => {
+      if (!v.isObject(u) || !Number.isInteger(u.day) || typeof u.meal !== 'string' || typeof u.ingredientId !== 'string') {
+        v.fail(`uses[${i}] must be { day, meal, ingredientId }`)
+      }
+    })
+    const result = planner.applyBasePrepOffer(planner.basePrepOffer(snapshot, ctx.config(), stock), req.body.uses)
+    const repos = ctx.repos()
+    const created = []
+    runInTransaction(ctx.db(), () => {
+      for (const s of result.sessions) created.push(repos.basePrep.create(snapshot.plan.id, s, true))
+    })
+    res.json({ basePrep: created, unknown: result.unknown })
   }))
 
   // Planner views
@@ -397,6 +604,58 @@ module.exports = function registerPlanRoutes (router, ctx) {
         })
       })
     })
+  }))
+
+  // Stock per mapped ingredient (SPEC 6.1 GET /stock) at siteId, else the
+  // active plan's site, else the vessel site. Amounts are in the
+  // ingredient's base unit: item quantity times pack size.
+  router.get('/api/stock', h(async (req, res) => {
+    const repos = ctx.repos()
+    const s = ctx.stowage()
+    if (!s || !s.isAvailable()) return res.json({ stockKnown: false, siteId: null, ingredients: [] })
+    const q = req.query || {}
+    const active = repos.plans.getActive()
+    const siteId = q.siteId || (active && active.siteId) || await s.vesselSiteId()
+    const mappings = repos.mappings.list()
+    const stock = await s.stockSnapshot(mappings.map(m => m.itemId), siteId)
+    const byIngredient = new Map()
+    for (const m of mappings) {
+      if (!byIngredient.has(m.ingredientId)) byIngredient.set(m.ingredientId, [])
+      byIngredient.get(m.ingredientId).push(m)
+    }
+    const out = []
+    for (const [ingredientId, ms] of byIngredient) {
+      const ing = repos.ingredients.get(ingredientId)
+      if (!ing) continue
+      const items = []
+      for (const m of ms) {
+        const it = stock.items[m.itemId]
+        if (!it || !(it.quantity > 0)) continue
+        items.push({
+          itemId: m.itemId,
+          name: it.name,
+          quantity: it.quantity,
+          packSize: m.packSize,
+          amount: it.quantity * m.packSize,
+          opened: Boolean(m.opened),
+          prepared: Boolean(m.prepared || m.basePrepId),
+          expiresAt: it.expiresAt ? String(it.expiresAt).slice(0, 10) : null
+        })
+      }
+      const dates = items.map(i => i.expiresAt).filter(Boolean).sort()
+      out.push({
+        ingredientId,
+        name: ing.name,
+        category: ing.category,
+        unit: ing.baseUnit,
+        untracked: Boolean(ing.untracked),
+        onHand: items.reduce((sum, i) => sum + i.amount, 0),
+        earliestExpiry: dates.length ? dates[0] : null,
+        items
+      })
+    }
+    out.sort((a, b) => a.name.localeCompare(b.name))
+    res.json({ stockKnown: true, siteId, ingredients: out })
   }))
 
   // Expiry suggestions (SPEC 6.1 GET /suggestions/expiring), for the active

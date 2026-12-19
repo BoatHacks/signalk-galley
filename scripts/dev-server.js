@@ -58,10 +58,11 @@ async function seedDemo (base) {
   }
   const stock = [['off:en:pasta', 'Spaghetti 500 g', 500, 4], ['off:en:peeled-tomatoes', 'Chopped tomatoes 400 g', 400, 6],
     ['off:en:rice', 'Basmati rice 1 kg', 1000, 2], ['off:en:onion', 'Onions', 1, 8], ['off:en:oat-flakes', 'Rolled oats 500 g', 500, 1],
-    ['off:en:milk', 'UHT milk 1 l', 1000, 3], ['off:en:egg', 'Eggs', 1, 10]]
-  for (const [ing, name, pack, qty] of stock) {
+    ['off:en:milk', 'UHT milk 1 l', 1000, 3], ['off:en:egg', 'Eggs', 1, 10],
+    ['off:en:potato', 'Boiled potatoes, jar 680 g', 680, 1, true]]
+  for (const [ing, name, pack, qty, prepared] of stock) {
     const id = stowage.addItem({ name, placements: [{ location_id: 'loc-locker', quantity: qty }] })
-    await call('POST', `/ingredients/${encodeURIComponent(ing)}/mappings`, { itemId: id, packSize: pack }).catch(() => {})
+    await call('POST', `/ingredients/${encodeURIComponent(ing)}/mappings`, { itemId: id, packSize: pack, prepared: Boolean(prepared) }).catch(() => {})
   }
   await call('POST', '/crew', { name: 'Ana', dietTags: ['vegetarian'] })
   await call('POST', '/crew', { name: 'Ben', allergens: ['milk'] })

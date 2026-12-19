@@ -1,4 +1,5 @@
-// Cook executor (ARCHITECTURE.md 2.5) for one meal slot or prep session.
+// Cook executor (ARCHITECTURE.md 2.5) for one meal slot, prep session or
+// base prep session.
 //   1. fresh stock from StowageClient
 //   2. stowage writes computed by planner/deduction.js
 //   3. writes stored in cook_journal as pending; target state 'cooking'
@@ -11,8 +12,9 @@ const { runInTransaction } = require('./tx')
 const { newId } = require('./repos/util')
 const { loadPlanSnapshot } = require('./repos')
 const { ConflictError, NotFoundError, StowageUnavailableError } = require('./errors')
-const { deductIngredients, portionOp, eatPortions } = require('./planner/deduction')
-const { eatenServings, cookedServings, dayDate } = require('./planner/plan')
+const { deductIngredients, portionOp, eatPortions, basePrepItemOp } = require('./planner/deduction')
+const { basePrepShelfLife } = require('./planner/basePrep')
+const { eatenServings, cookedServings, dayDate, isItemSlot } = require('./planner/plan')
 
 function mealName (plan, mealId) {
   const m = plan.meals.find(x => x.id === mealId)
@@ -47,8 +49,9 @@ function createCookExecutor (ctx) {
   function loadTarget (planId, kind, id) {
     const snapshot = loadPlanSnapshot(repos(), planId)
     if (!snapshot) throw new NotFoundError('plan not found')
-    const target = kind === 'slot' ? snapshot.slots.find(s => s.id === id) : snapshot.prep.find(p => p.id === id)
-    if (!target) throw new NotFoundError(kind === 'slot' ? 'slot not found' : 'prep session not found')
+    const list = kind === 'slot' ? snapshot.slots : kind === 'prep' ? snapshot.prep : snapshot.basePrep
+    const target = list.find(x => x.id === id)
+    if (!target) throw new NotFoundError(kind === 'slot' ? 'slot not found' : kind === 'prep' ? 'prep session not found' : 'base prep session not found')
     return { snapshot, target }
   }
 
@@ -64,6 +67,33 @@ function createCookExecutor (ctx) {
     const where = kind === 'slot'
       ? `plan ${plan.name} day ${target.day + 1} ${mealName(plan, target.mealId)}`
       : `plan ${plan.name} prep day ${target.day + 1}`
+    const shortfallWarnings = shortfalls => shortfalls.map(s => {
+      const ing = ingredients[s.ingredientId]
+      return `${ing ? ing.name : s.ingredientId}: ${Math.round(s.missing * 100) / 100} ${ing ? ing.baseUnit : ''} not in stock`
+    })
+
+    if (kind === 'basePrep') {
+      const ing = ingredients[target.ingredientId]
+      if (!ing) throw new ConflictError('ingredient no longer exists')
+      const line = { ingredientId: ing.id, amount: target.amount, note: null }
+      const recipe = { id: null, name: ing.name, yield: 1, lines: [line] }
+      const itemIds = mappings.filter(m => m.ingredientId === ing.id).map(m => m.itemId)
+      const stock = await stowage().stockSnapshot(itemIds, siteId)
+      const d = deductIngredients({ recipe, servings: 1, ingredients, mappings, stock, cookDate, config, siteId, label: `${ing.name} base prep, ${where}` })
+      const ops = d.ops.concat([basePrepItemOp({
+        ingredient: ing,
+        basePrepId: target.id,
+        amount: target.amount,
+        storage: target.storage,
+        cookDate,
+        config,
+        siteId,
+        shelfLife: basePrepShelfLife(ing, target.storage, config)
+      })])
+      return { ops, warnings: shortfallWarnings(d.shortfalls) }
+    }
+
+    if (kind === 'slot' && isItemSlot(target)) return itemSlotOps(target, siteId, where)
 
     if (kind === 'slot' && !target.recipeId) {
       const recipeId = portionRecipeId(db(), portions, target)
@@ -79,7 +109,8 @@ function createCookExecutor (ctx) {
     const servings = kind === 'slot' ? cookedServings(plan, target) : target.servings
     const itemIds = mappings.filter(m => recipe.lines.some(l => l.ingredientId === m.ingredientId)).map(m => m.itemId)
     const stock = await stowage().stockSnapshot(itemIds, siteId)
-    const d = deductIngredients({ recipe, servings, ingredients, mappings, stock, cookDate, config, siteId, label: `${recipe.name}, ${where}` })
+    const servedBy = kind === 'slot' ? basePrepServing(snapshot, target) : {}
+    const d = deductIngredients({ recipe, servings, ingredients, mappings, stock, cookDate, config, siteId, servedBy, label: `${recipe.name}, ${where}` })
     const ops = d.ops.slice()
     if (kind === 'slot') {
       const extra = servings - eatenServings(plan, target)
@@ -89,16 +120,47 @@ function createCookExecutor (ctx) {
       const p = portionOp({ kind, recipe, quantity: target.servings, storage: target.storage, cookDate, config, siteId, createdBy: { prepId: target.id } })
       if (p) ops.push(p)
     }
-    const warnings = d.shortfalls.map(s => {
-      const ing = ingredients[s.ingredientId]
-      return `${ing ? ing.name : s.ingredientId}: ${Math.round(s.missing * 100) / 100} ${ing ? ing.baseUnit : ''} not in stock`
-    })
+    return { ops, warnings: shortfallWarnings(d.shortfalls) }
+  }
+
+  // SPEC 2.19: ingredientId -> cooked base prep session serving this slot.
+  // A planned one refuses the cook; a skipped one leaves other stock.
+  function basePrepServing (snapshot, slot) {
+    const out = {}
+    for (const bp of snapshot.basePrep || []) {
+      if (!(bp.slotIds || []).includes(slot.id) || bp.state === 'skipped') continue
+      // A stock-only session (amount 0) has nothing to cook (SPEC 2.19).
+      if (bp.state !== 'cooked' && !(bp.state === 'planned' && !(bp.amount > 0))) {
+        const ing = snapshot.ingredients[bp.ingredientId]
+        throw new ConflictError(`the base prep of ${ing ? ing.name : bp.ingredientId} for this meal is not cooked yet; cook or skip it first`)
+      }
+      if (!out[bp.ingredientId]) out[bp.ingredientId] = bp.id
+    }
+    return out
+  }
+
+  // SPEC 2.2.4: an item slot consumes its items at the plan's site, capped at
+  // what is in stock; the rest is reported as warnings.
+  async function itemSlotOps (target, siteId, where) {
+    const stock = await stowage().stockSnapshot(target.items.map(i => i.itemId), siteId)
+    const ops = []
+    const warnings = []
+    for (const it of target.items) {
+      const item = stock.items[it.itemId]
+      const name = (item && item.name) || it.name || it.itemId
+      const have = item && item.quantity > 0 ? item.quantity : 0
+      const units = Math.min(have, it.quantity)
+      if (units > 0) ops.push({ op: 'consume', itemId: it.itemId, units, note: `eaten at ${where}` })
+      if (!item) warnings.push(`${name}: not in stowage-mgmt`)
+      else if (units < it.quantity) warnings.push(`${name}: ${it.quantity - units} not in stock`)
+    }
     return { ops, warnings }
   }
 
   function setTargetState (kind, id, state, cookedAt) {
     if (kind === 'slot') repos().slots.setState(id, state, cookedAt)
-    else repos().prep.setState(id, state, cookedAt)
+    else if (kind === 'prep') repos().prep.setState(id, state, cookedAt)
+    else repos().basePrep.setState(id, state, cookedAt)
   }
 
   // Decrements an item by units at the plan's site, splitting across
@@ -154,7 +216,7 @@ function createCookExecutor (ctx) {
           transient: true,
           note: op.note
         })
-        r.mappings.create({ ingredientId: op.ingredientId, itemId: item.id, packSize: op.packSize, opened: true, sourceMappingId: op.sourceMappingId })
+        r.mappings.create({ ingredientId: op.ingredientId, itemId: item.id, packSize: op.packSize, opened: true, sourceMappingId: op.sourceMappingId, basePrepId: op.basePrepId || null, prepared: Boolean(op.prepared) })
         return
       }
       case 'createPortion': {
@@ -199,7 +261,7 @@ function createCookExecutor (ctx) {
     })
   }
 
-  // kind: 'slot' | 'prep'. Returns { state, warnings, journalId }.
+  // kind: 'slot' | 'prep' | 'basePrep'. Returns { state, warnings, journalId }.
   async function cook (planId, kind, id) {
     const { snapshot, target } = loadTarget(planId, kind, id)
     if (target.state === 'cooked') throw new ConflictError('already cooked')
