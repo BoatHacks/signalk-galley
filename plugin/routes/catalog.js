@@ -171,6 +171,9 @@ module.exports = function registerCatalogRoutes (router, ctx) {
     const repos = ctx.repos()
     if (!repos.ingredients.get(req.params.id)) throw new NotFoundError('ingredient not found')
     const data = mappingBody(req.body, true)
+    if (repos.mappings.listForIngredient(req.params.id).some(x => x.itemId === data.itemId)) {
+      throw new ConflictError('this stowage item is already mapped to the ingredient')
+    }
     await checkItem(data.itemId)
     const m = repos.mappings.create(Object.assign({ ingredientId: req.params.id }, data))
     if (m.preferred) clearOtherPreferred(m.ingredientId, m.id)

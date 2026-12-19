@@ -17,3 +17,7 @@ All notable changes to this project are documented in this file. The format foll
 - StowageClient for signalk-stowage-mgmt's in-process API (1.x, stowage-mgmt 1.4.3 or later).
 - Cooking a meal slot or prep session deducts stock earliest expiry first, creates opened-pack items and portion items, and resumes from a journal after a failed write.
 - Planner modules (SPEC section 2): requirements with date-ordered stock allocation, shopping list with plain-text rendering, diet and allergen conflicts, planned portions and portion suggestions, prep offer for passage days, expiry suggestions.
+- Webapp (Plan, Shopping, Recipes, Portions, Ingredients, Crew, Settings): buildless Preact with vendored dependencies, Chromium 69 floor, console palette with day and night modes from `environment.mode`, a per-browser light appearance, phone layout with a bottom tab bar, and a print stylesheet for the shopping list.
+- 20 starter recipes (`data/starter-recipes.json`), written with AI assistance and marked as such.
+- `openApi.json` and `getOpenApi()`; app icon and screenshots.
+- Mapping the same stowage-mgmt item to an ingredient twice is refused with 409.

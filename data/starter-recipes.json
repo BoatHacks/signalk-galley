@@ -1,0 +1,1337 @@
+{
+  "format": "signalk-galley-starter",
+  "version": 1,
+  "note": "Written for signalk-galley with AI assistance. Ingredient ids refer to data/ingredients.odbl.json.",
+  "recipes": [
+    {
+      "id": "starter:chili-sin-carne",
+      "name": "Chili sin carne",
+      "yield": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 35,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": 3,
+      "frozenShelfLifeDays": 90,
+      "heavyWeather": false,
+      "tags": [
+        "one pot",
+        "vegan"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:onion",
+          "amount": 1,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:garlic",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:bell-pepper",
+          "amount": 1,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:kidney-bean",
+          "amount": 480,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:black-bean",
+          "amount": 240,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:sweetcorn",
+          "amount": 140,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:peeled-tomatoes",
+          "amount": 800,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:tomato-concentrate",
+          "amount": 30,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:chili-powder",
+          "amount": null,
+          "note": "2 tsp"
+        },
+        {
+          "ingredientId": "off:en:cumin",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "2 tbsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        },
+        {
+          "ingredientId": "off:en:rice",
+          "amount": 300,
+          "note": "to serve"
+        }
+      ],
+      "steps": "Chop the onion, garlic and pepper and soften them in the oil for 5 minutes.\nStir in the spices and tomato paste for 1 minute.\nAdd the tomatoes, drained beans and corn. Simmer 25 minutes, stirring now and then.\nCook the rice while the chili simmers. Season and serve.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:tuna-tomato-pasta",
+      "name": "Tuna tomato pasta",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 20,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": true,
+      "tags": [
+        "quick",
+        "pantry"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:pasta",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:tuna",
+          "amount": 300,
+          "note": "drained"
+        },
+        {
+          "ingredientId": "off:en:peeled-tomatoes",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:onion",
+          "amount": 1,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:garlic",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "2 tbsp"
+        },
+        {
+          "ingredientId": "off:en:oregano",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        },
+        {
+          "ingredientId": "off:en:black-pepper",
+          "amount": null,
+          "note": "to taste"
+        }
+      ],
+      "steps": "Boil the pasta in salted water.\nSoften the chopped onion and garlic in the oil, add the tomatoes and oregano and simmer 10 minutes.\nFlake in the tuna and heat through.\nToss with the drained pasta.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:red-lentil-dal",
+      "name": "Red lentil dal",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 30,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": 4,
+      "frozenShelfLifeDays": 90,
+      "heavyWeather": true,
+      "tags": [
+        "one pot",
+        "vegan"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:red-lentils",
+          "amount": 300,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:onion",
+          "amount": 1,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:garlic",
+          "amount": 3,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:ginger",
+          "amount": 15,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:peeled-tomatoes",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:coconut-milk",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:curry-powder",
+          "amount": null,
+          "note": "2 tbsp"
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "1 tbsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        },
+        {
+          "ingredientId": "off:en:rice",
+          "amount": 300,
+          "note": "to serve"
+        }
+      ],
+      "steps": "Soften the chopped onion, garlic and ginger in the oil.\nAdd the curry powder, then the rinsed lentils, tomatoes, coconut milk and 500 ml water.\nSimmer 25 minutes until the lentils fall apart, stirring so they do not catch.\nSeason and serve with rice.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:porridge",
+      "name": "Porridge with apple and cinnamon",
+      "yield": 4,
+      "prepMinutes": 2,
+      "cookMinutes": 8,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": true,
+      "tags": [
+        "breakfast",
+        "vegetarian"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:oat-flakes",
+          "amount": 200,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:milk",
+          "amount": 800,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:apple",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:honey",
+          "amount": 40,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:cinnamon",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "a pinch"
+        }
+      ],
+      "steps": "Bring oats, milk and salt to a simmer, stirring.\nCook 5 minutes until thick.\nTop with grated apple, cinnamon and honey.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:pancakes",
+      "name": "Pancakes",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 20,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": false,
+      "tags": [
+        "breakfast",
+        "vegetarian"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:wheat-flour",
+          "amount": 250,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:milk",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:egg",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:sugar",
+          "amount": 20,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:butter",
+          "amount": 30,
+          "note": "for the pan"
+        },
+        {
+          "ingredientId": "off:en:baking-powder",
+          "amount": null,
+          "note": "2 tsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "a pinch"
+        }
+      ],
+      "steps": "Whisk flour, baking powder, sugar and salt. Beat in the eggs and milk to a smooth batter.\nRest 5 minutes.\nFry ladlefuls in a little butter, about 1 minute per side.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:scrambled-eggs-toast",
+      "name": "Scrambled eggs on toast",
+      "yield": 4,
+      "prepMinutes": 5,
+      "cookMinutes": 8,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": false,
+      "tags": [
+        "breakfast",
+        "quick",
+        "vegetarian"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:egg",
+          "amount": 8,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:butter",
+          "amount": 30,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:milk",
+          "amount": 60,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:bread",
+          "amount": 300,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        },
+        {
+          "ingredientId": "off:en:black-pepper",
+          "amount": null,
+          "note": "to taste"
+        }
+      ],
+      "steps": "Beat the eggs with milk, salt and pepper.\nMelt the butter on low heat, add the eggs and stir slowly until just set.\nServe on toast.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:chicken-curry",
+      "name": "Chicken curry",
+      "yield": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 35,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": 3,
+      "frozenShelfLifeDays": 90,
+      "heavyWeather": false,
+      "tags": [
+        "one pot"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:chicken-thigh",
+          "amount": 600,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:onion",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:garlic",
+          "amount": 3,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:ginger",
+          "amount": 20,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:peeled-tomatoes",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:coconut-milk",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:curry-powder",
+          "amount": null,
+          "note": "2 tbsp"
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "2 tbsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        },
+        {
+          "ingredientId": "off:en:rice",
+          "amount": 300,
+          "note": "to serve"
+        }
+      ],
+      "steps": "Brown the chicken pieces in the oil and set aside.\nSoften the onion, garlic and ginger, add the curry powder.\nReturn the chicken with the tomatoes and coconut milk. Simmer 25 minutes.\nServe with rice.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:beef-stew",
+      "name": "Beef stew",
+      "yield": 4,
+      "prepMinutes": 20,
+      "cookMinutes": 120,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": 3,
+      "frozenShelfLifeDays": 90,
+      "heavyWeather": false,
+      "tags": [
+        "one pot",
+        "slow"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:beef",
+          "amount": 700,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:onion",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:carrot",
+          "amount": 300,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:celery",
+          "amount": 100,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:potato",
+          "amount": 600,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:tomato-concentrate",
+          "amount": 30,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:wheat-flour",
+          "amount": 20,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:beef-broth",
+          "amount": null,
+          "note": "750 ml"
+        },
+        {
+          "ingredientId": "off:en:thyme",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "2 tbsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        }
+      ],
+      "steps": "Toss the beef cubes in the flour and brown them in batches in the oil.\nAdd the chopped onion, carrot and celery and cook 5 minutes.\nStir in the tomato paste, thyme and broth. Cover and simmer 1 hour.\nAdd the potato chunks and simmer 45 minutes more.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:minestrone",
+      "name": "Minestrone",
+      "yield": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 35,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": 4,
+      "frozenShelfLifeDays": 60,
+      "heavyWeather": false,
+      "tags": [
+        "soup",
+        "vegetarian"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:onion",
+          "amount": 1,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:carrot",
+          "amount": 150,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:celery",
+          "amount": 100,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:potato",
+          "amount": 300,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:white-beans",
+          "amount": 240,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:peeled-tomatoes",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:pasta",
+          "amount": 100,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:hard-cheese",
+          "amount": 40,
+          "note": "grated, to serve"
+        },
+        {
+          "ingredientId": "off:en:vegetable-broth",
+          "amount": null,
+          "note": "1 l"
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "2 tbsp"
+        },
+        {
+          "ingredientId": "off:en:oregano",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        }
+      ],
+      "steps": "Soften the diced onion, carrot and celery in the oil.\nAdd potato, tomatoes, broth and oregano. Simmer 15 minutes.\nAdd the beans and pasta and cook until the pasta is done.\nServe with cheese.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:egg-fried-rice",
+      "name": "Egg fried rice",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 15,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": false,
+      "tags": [
+        "quick",
+        "vegetarian",
+        "leftovers"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:rice",
+          "amount": 300,
+          "note": "cooked the day before is best"
+        },
+        {
+          "ingredientId": "off:en:egg",
+          "amount": 4,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:green-peas",
+          "amount": 200,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:carrot",
+          "amount": 150,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:spring-onion",
+          "amount": 4,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:garlic",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:soy-sauce",
+          "amount": null,
+          "note": "3 tbsp"
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "2 tbsp"
+        }
+      ],
+      "steps": "Cook and cool the rice if it is not left over.\nStir-fry the diced carrot and garlic in the oil, add the peas.\nPush aside, scramble the eggs, then add the rice and fry until hot.\nSeason with soy sauce and top with spring onion.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:potato-corn-chowder",
+      "name": "Potato and sweetcorn chowder",
+      "yield": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 30,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": 3,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": true,
+      "tags": [
+        "soup",
+        "vegetarian"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:potato",
+          "amount": 600,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:sweetcorn",
+          "amount": 300,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:onion",
+          "amount": 1,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:celery",
+          "amount": 100,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:milk",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:butter",
+          "amount": 30,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:vegetable-broth",
+          "amount": null,
+          "note": "600 ml"
+        },
+        {
+          "ingredientId": "off:en:thyme",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        },
+        {
+          "ingredientId": "off:en:black-pepper",
+          "amount": null,
+          "note": "to taste"
+        }
+      ],
+      "steps": "Soften the onion and celery in the butter.\nAdd the diced potato, broth and thyme. Simmer 15 minutes.\nAdd the corn and milk, heat without boiling, and mash a little to thicken.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:chickpea-couscous-salad",
+      "name": "Chickpea couscous salad",
+      "yield": 4,
+      "prepMinutes": 15,
+      "cookMinutes": 5,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": false,
+      "tags": [
+        "cold",
+        "vegan",
+        "no cook"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:couscous",
+          "amount": 250,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:chickpea",
+          "amount": 480,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:cucumber",
+          "amount": 1,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:tomato",
+          "amount": 300,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:lemon",
+          "amount": 1,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:spring-onion",
+          "amount": 3,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "4 tbsp"
+        },
+        {
+          "ingredientId": "off:en:cumin",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        }
+      ],
+      "steps": "Pour 300 ml boiling water over the couscous, cover for 5 minutes, then fluff with a fork.\nDice cucumber and tomato, slice the spring onions.\nMix everything with lemon juice, oil, cumin and salt.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:shakshuka",
+      "name": "Shakshuka",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 25,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": false,
+      "tags": [
+        "vegetarian",
+        "one pan"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:egg",
+          "amount": 8,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:peeled-tomatoes",
+          "amount": 800,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:onion",
+          "amount": 1,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:bell-pepper",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:garlic",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:bread",
+          "amount": 300,
+          "note": "to serve"
+        },
+        {
+          "ingredientId": "off:en:paprika",
+          "amount": null,
+          "note": "2 tsp"
+        },
+        {
+          "ingredientId": "off:en:cumin",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "2 tbsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        }
+      ],
+      "steps": "Soften the onion and pepper in the oil, add garlic and spices.\nAdd the tomatoes and simmer 10 minutes.\nMake 8 hollows, crack in the eggs, cover and cook 6 to 8 minutes.\nServe with bread.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:sausage-bean-casserole",
+      "name": "Sausage and bean casserole",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 35,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": 3,
+      "frozenShelfLifeDays": 90,
+      "heavyWeather": true,
+      "tags": [
+        "one pot"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:pork-sausage",
+          "amount": 500,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:white-beans",
+          "amount": 480,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:peeled-tomatoes",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:onion",
+          "amount": 1,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:carrot",
+          "amount": 150,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:paprika",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "1 tbsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        },
+        {
+          "ingredientId": "off:en:bread",
+          "amount": 300,
+          "note": "to serve"
+        }
+      ],
+      "steps": "Brown the sausages in the oil and cut them in pieces.\nSoften the onion and carrot, add paprika.\nAdd tomatoes, beans and sausage. Simmer 25 minutes.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:overnight-oats",
+      "name": "Overnight oats",
+      "yield": 4,
+      "prepMinutes": 5,
+      "cookMinutes": 0,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": 2,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": true,
+      "tags": [
+        "breakfast",
+        "no cook",
+        "vegetarian"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:oat-flakes",
+          "amount": 200,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:yogurt",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:milk",
+          "amount": 300,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:raisin",
+          "amount": 60,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:honey",
+          "amount": 40,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:cinnamon",
+          "amount": null,
+          "note": "a pinch"
+        }
+      ],
+      "steps": "Mix oats, yoghurt, milk, raisins and cinnamon.\nChill overnight.\nDrizzle with honey before serving.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:black-bean-quesadillas",
+      "name": "Black bean quesadillas",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 15,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": false,
+      "tags": [
+        "vegetarian",
+        "quick"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:wheat-tortilla",
+          "amount": 8,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:black-bean",
+          "amount": 480,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:sweetcorn",
+          "amount": 140,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:hard-cheese",
+          "amount": 200,
+          "note": "grated"
+        },
+        {
+          "ingredientId": "off:en:spring-onion",
+          "amount": 3,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:cumin",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:chili-powder",
+          "amount": null,
+          "note": "1 tsp"
+        }
+      ],
+      "steps": "Mash half the beans with the spices, stir in the rest with the corn and spring onion.\nSpread on 4 tortillas, top with cheese and the other tortillas.\nDry-fry 3 minutes per side and cut in wedges.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:mac-and-cheese",
+      "name": "Mac and cheese",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 20,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": 3,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": true,
+      "tags": [
+        "vegetarian",
+        "comfort"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:pasta",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:hard-cheese",
+          "amount": 250,
+          "note": "grated"
+        },
+        {
+          "ingredientId": "off:en:milk",
+          "amount": 600,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:butter",
+          "amount": 50,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:wheat-flour",
+          "amount": 40,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:mustard",
+          "amount": null,
+          "note": "1 tsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        },
+        {
+          "ingredientId": "off:en:black-pepper",
+          "amount": null,
+          "note": "to taste"
+        }
+      ],
+      "steps": "Boil the pasta.\nMelt the butter, stir in the flour, then whisk in the milk and simmer until thick.\nTake off the heat, stir in cheese and mustard, and mix with the pasta.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:fish-lemon-potatoes",
+      "name": "Fish with lemon potatoes",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 30,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": false,
+      "tags": [
+        "fresh catch"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:white-fish",
+          "amount": 600,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:potato",
+          "amount": 800,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:lemon",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:garlic",
+          "amount": 2,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:butter",
+          "amount": 30,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "3 tbsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "to taste"
+        },
+        {
+          "ingredientId": "off:en:black-pepper",
+          "amount": null,
+          "note": "to taste"
+        }
+      ],
+      "steps": "Boil the potatoes in chunks for 12 minutes, drain.\nFry them in the oil with garlic until golden, finish with lemon juice.\nFry the fish in the butter 3 to 4 minutes per side and serve with lemon.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:yoghurt-flatbread",
+      "name": "Yoghurt flatbread",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 15,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": false,
+      "tags": [
+        "bread",
+        "vegetarian"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:wheat-flour",
+          "amount": 300,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:yogurt",
+          "amount": 300,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:baking-powder",
+          "amount": null,
+          "note": "2 tsp"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "1/2 tsp"
+        },
+        {
+          "ingredientId": "off:en:olive-oil",
+          "amount": null,
+          "note": "for the pan"
+        }
+      ],
+      "steps": "Mix flour, baking powder, salt and yoghurt to a soft dough.\nDivide into 8 and roll out thin.\nCook in a hot dry pan 1 to 2 minutes per side.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    },
+    {
+      "id": "starter:pasta-carbonara",
+      "name": "Pasta carbonara",
+      "yield": 4,
+      "prepMinutes": 10,
+      "cookMinutes": 15,
+      "reheatMinutes": null,
+      "chilledShelfLifeDays": null,
+      "frozenShelfLifeDays": null,
+      "heavyWeather": false,
+      "tags": [
+        "quick"
+      ],
+      "lines": [
+        {
+          "ingredientId": "off:en:pasta",
+          "amount": 400,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:bacon",
+          "amount": 200,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:egg",
+          "amount": 4,
+          "note": null
+        },
+        {
+          "ingredientId": "off:en:hard-cheese",
+          "amount": 80,
+          "note": "grated"
+        },
+        {
+          "ingredientId": "off:en:black-pepper",
+          "amount": null,
+          "note": "plenty"
+        },
+        {
+          "ingredientId": "off:en:salt",
+          "amount": null,
+          "note": "for the water"
+        }
+      ],
+      "steps": "Boil the pasta in salted water.\nFry the diced bacon until crisp.\nBeat eggs with cheese and pepper.\nOff the heat, toss the pasta with the bacon, then the egg mix and a splash of pasta water until creamy.",
+      "provenance": {
+        "source": "starter",
+        "license": "EUPL-1.2",
+        "attribution": "signalk-galley starter recipes",
+        "aiGenerated": true
+      }
+    }
+  ]
+}

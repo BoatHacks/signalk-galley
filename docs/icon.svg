@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- signalk-galley icon: golden squirrel in a chef's hat stirring a pot.
+       Four flat colours: navy #002058, gold #FDBB15, white, brown #7A4A1E. -->
+  <rect width="512" height="512" fill="#002058"/>
+  <!-- tail -->
+  <path d="M150 380 C70 360 50 250 95 185 C130 135 200 140 205 200 C150 190 130 240 160 290 C175 315 185 345 150 380 Z" fill="#FDBB15"/>
+  <!-- body -->
+  <ellipse cx="245" cy="320" rx="70" ry="85" fill="#FDBB15"/>
+  <!-- head -->
+  <circle cx="265" cy="205" r="58" fill="#FDBB15"/>
+  <!-- ear tufts -->
+  <path d="M222 168 L196 128 L240 150 Z" fill="#FDBB15"/>
+  <path d="M300 160 L338 128 L320 172 Z" fill="#FDBB15"/>
+  <!-- chef's hat -->
+  <rect x="222" y="132" width="92" height="26" fill="#FFFFFF"/>
+  <circle cx="238" cy="112" r="28" fill="#FFFFFF"/>
+  <circle cx="268" cy="98" r="32" fill="#FFFFFF"/>
+  <circle cx="298" cy="112" r="28" fill="#FFFFFF"/>
+  <!-- eye and nose -->
+  <circle cx="290" cy="200" r="9" fill="#002058"/>
+  <circle cx="321" cy="222" r="7" fill="#002058"/>
+  <!-- spoon -->
+  <path d="M352 150 L378 158 L330 330 L312 325 Z" fill="#7A4A1E"/>
+  <ellipse cx="370" cy="140" rx="20" ry="30" transform="rotate(16 370 140)" fill="#7A4A1E"/>
+  <!-- arm -->
+  <ellipse cx="315" cy="285" rx="38" ry="18" transform="rotate(-30 315 285)" fill="#FDBB15"/>
+  <!-- pot -->
+  <rect x="215" y="330" width="210" height="16" fill="#FDBB15" stroke="#002058" stroke-width="8"/>
+  <path d="M228 352 H412 L398 440 H242 Z" fill="#FDBB15" stroke="#002058" stroke-width="8"/>
+  <rect x="196" y="365" width="30" height="16" fill="#FDBB15"/>
+  <rect x="420" y="365" width="30" height="16" fill="#FDBB15"/>
+  </svg>

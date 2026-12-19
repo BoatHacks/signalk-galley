@@ -79,8 +79,10 @@ test('one preferred mapping per ingredient; item ids are checked when stowage-mg
   const list = (await s.get('/ingredients/ing:rice/mappings')).body
   assert.strictEqual(list.find(m => m.id === a.id).preferred, false)
   assert.strictEqual(list.find(m => m.id === b.id).preferred, true)
-  const r = await s.post('/ingredients/ing:rice/mappings', { itemId: 'missing', packSize: 1 })
+  let r = await s.post('/ingredients/ing:rice/mappings', { itemId: 'missing', packSize: 1 })
   assert.strictEqual(r.status, 400)
+  r = await s.post('/ingredients/ing:rice/mappings', { itemId: item1, packSize: 500 })
+  assert.strictEqual(r.status, 409)
 })
 
 test('webapp-config reports stowage-mgmt availability and the ship date', async (t) => {
