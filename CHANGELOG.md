@@ -15,6 +15,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- URL import keeps a recipe step with several paragraphs as one step; HelloFresh recipes came in with about 20 step fragments instead of 6.
 - Recipe search matches ingredient names and aliases as well as the recipe name, tags and unresolved lines: "spr" finds recipes with spring onions or bamboo sprouts. `GET /api/recipes?q=` matches the recipe name or an ingredient name or alias.
 - Shopping tab, "all needed" view: each row shows an icon per state (check for enough, warning triangle for short, question mark for stock unknown) instead of a coloured square, with a legend above the panels. Enough is teal instead of green, so the states can be told apart with red/green colour vision deficiency and on a black-and-white printout.
 

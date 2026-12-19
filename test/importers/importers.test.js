@@ -233,3 +233,13 @@ test('HelloFresh yields: amounts per serving scale the recipe to the largest ser
   const res = resolveLines(got, catalog)
   assert.deepStrictEqual(res.unresolvedLines, ['4 Esslöffel Butter'])
 })
+
+test('a step with several paragraphs stays one step', () => {
+  const ld = { '@type': 'Recipe', name: 'x', recipeInstructions: [
+    { '@type': 'HowToStep', text: '<p>Heize den Backofen vor. </p>\n<p>Hähnchen schneiden.</p>' },
+    { '@type': 'HowToStep', text: 'Anrichten. \n\nGuten Appetit!' }] }
+  const r = parseHtml('<script type="application/ld+json">' + JSON.stringify(ld) + '</script>', 'u')
+  assert.strictEqual(r.steps, 'Heize den Backofen vor. Hähnchen schneiden.\nAnrichten. Guten Appetit!')
+  const plain = parseHtml('<script type="application/ld+json">' + JSON.stringify({ '@type': 'Recipe', name: 'y', recipeInstructions: 'Eins.\nZwei.' }) + '</script>', 'u')
+  assert.strictEqual(plain.steps, 'Eins.\nZwei.')
+})

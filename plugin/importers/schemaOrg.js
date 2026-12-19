@@ -53,22 +53,26 @@ function cleanStep (s, pick) {
 
 function instructions (value, pick) {
   const steps = []
-  function walk (v) {
+  // Inside a list or a HowToStep, line breaks and <p> tags belong to one step
+  // (HelloFresh puts one <p> per sentence in a step). A bare string is
+  // one step per line.
+  function walk (v, inStep) {
     if (!v) return
     if (typeof v === 'string') {
-      steps.push(cleanStep(text(v), pick))
+      const t = cleanStep(text(v), pick)
+      steps.push(inStep ? t.replace(/\s+/g, ' ').trim() : t)
       return
     }
     if (Array.isArray(v)) {
-      v.forEach(walk)
+      v.forEach(x => walk(x, true))
       return
     }
     if (typeof v === 'object') {
       if (v.itemListElement) {
         if (v.name) steps.push(text(v.name) + ':')
-        walk(v.itemListElement)
+        walk(v.itemListElement, true)
       } else {
-        walk(v.text || v.name)
+        walk(v.text || v.name, true)
       }
     }
   }
