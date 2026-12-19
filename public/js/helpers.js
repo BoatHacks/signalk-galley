@@ -210,26 +210,3 @@ export function splitSteps (text) {
     .map(l => l.trim().replace(/^(?:\d+\s*[.)]|[-*])\s+/, ''))
     .filter(Boolean)
 }
-
-// Recipe lines whose ingredient a step mentions: by name, alias, or the last
-// word of the name ("chopped tomatoes" is found by "tomatoes"), with a
-// trailing plural s or es tolerated.
-export function stepLines (stepText, lines, ingredientsById) {
-  const text = ' ' + String(stepText || '').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g, ' ') + ' '
-  const stem = w => w.replace(/(?:es|s)$/, '')
-  const found = term => {
-    const t = term.toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g, ' ').trim()
-    if (t.length < 3) return false
-    const words = t.split(' ')
-    words[words.length - 1] = stem(words[words.length - 1])
-    return text.indexOf(' ' + words.join(' ')) >= 0 && new RegExp(' ' + words.join(' ') + '(?:es|s)? ').test(text)
-  }
-  return (lines || []).filter(l => {
-    const i = ingredientsById[l.ingredientId]
-    if (!i) return false
-    const names = [i.name].concat(i.aliases || [])
-    const parts = i.name.trim().split(/\s+/)
-    if (parts.length > 1) names.push(parts[parts.length - 1])
-    return names.some(found)
-  })
-}

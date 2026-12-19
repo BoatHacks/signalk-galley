@@ -112,18 +112,3 @@ test('splitSteps gives one step per non-empty line and drops list markers', asyn
   assert.deepStrictEqual(h.splitSteps(''), [])
   assert.deepStrictEqual(h.splitSteps(null), [])
 })
-
-test('stepLines finds lines by name, alias or last word, plural tolerant', async () => {
-  const h = await load()
-  const ing = {
-    a: { name: 'Chopped tomatoes', aliases: [] },
-    b: { name: 'Onion', aliases: ['shallot'] },
-    c: { name: 'Rice', aliases: [] },
-    d: { name: 'Rice flour', aliases: [] }
-  }
-  const lines = ['a', 'b', 'c', 'd'].map(id => ({ ingredientId: id }))
-  const ids = t => h.stepLines(t, lines, ing).map(l => l.ingredientId)
-  assert.deepStrictEqual(ids('Add the tomatoes and two onions.'), ['a', 'b'])
-  assert.deepStrictEqual(ids('Fry the shallot, then serve with rice.'), ['b', 'c'])
-  assert.deepStrictEqual(ids('Stir.'), [])
-})

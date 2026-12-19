@@ -3,7 +3,7 @@
 import { html, useEffect } from '../lib.js'
 import { enc } from '../api.js'
 import { recipesById, ingredientsById } from '../store.js'
-import { formatAmount, splitSteps, stepLines, buildHash } from '../helpers.js'
+import { formatAmount, splitSteps, buildHash } from '../helpers.js'
 import { Panel, Empty } from '../components.js'
 
 export function RecipeSteps ({ id, page }) {
@@ -29,7 +29,6 @@ export function RecipeSteps ({ id, page }) {
   }, [cur, last, id])
   if (!r) return html`<${Empty}>Recipe not found. <a href="#/recipes">All recipes</a><//>`
   const ing = ingredientsById.value
-  const used = cur > 0 ? stepLines(steps[cur - 1], r.lines, ing) : []
   const nav = html`<div class="step-nav">
     <button type="button" class="btn" disabled=${cur === 0} onClick=${() => go(cur - 1)}><i class="bi bi-arrow-left"></i> Back</button>
     ${cur < last
@@ -60,12 +59,6 @@ export function RecipeSteps ({ id, page }) {
           ${cur > 1 ? html`<button type="button" class="step-side" onClick=${() => go(cur - 1)}><span class="sub mono">Previous, step ${cur - 1}</span>${steps[cur - 2]}</button>` : null}
           <${Panel} label=${'Step ' + cur} cls="step-current">
             <p class="step-text">${steps[cur - 1]}</p>
-            ${used.length ? html`<h3 class="label">Needed in this step</h3>
-              <table class="kv">${used.map((l, i) => {
-                const g = ing[l.ingredientId]
-                return html`<tr key=${i}><td>${g ? g.name : l.ingredientId}${l.note ? html` <span class="sub">${l.note}</span>` : null}</td>
-                  <td>${l.amount === null ? '-' : formatAmount(l.amount, g ? g.baseUnit : '')}</td></tr>`
-              })}</table>` : null}
           <//>
           ${cur < last ? html`<button type="button" class="step-side" onClick=${() => go(cur + 1)}><span class="sub mono">Next, step ${cur + 1}</span>${steps[cur]}</button>` : null}
         </div>`}
