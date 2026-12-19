@@ -1,0 +1,166 @@
+const test = require('node:test')
+const assert = require('node:assert')
+const zlib = require('zlib')
+const { parseIngredientLine, buildIndex, parseNumber } = require('../../plugin/importers/ingredientLine')
+const { parseHtml, importUrl } = require('../../plugin/importers/schemaOrg')
+const { detect } = require('../../plugin/importers')
+const { isoMinutes, parseYield } = require('../../plugin/importers/common')
+const { readZip } = require('../../plugin/importers/zip')
+const catalog = require('../../data/ingredients.odbl.json').ingredients
+
+const index = buildIndex(catalog)
+
+test('ingredient lines convert to base units and match catalog names', () => {
+  const cases = [
+    ['400 g chopped tomatoes', 'off:en:peeled-tomatoes', 400],
+    ['300 g tomatoes, diced', 'off:en:tomato', 300],
+    ['1 kg potatoes', 'off:en:potato', 1000],
+    ['2 onions, diced', 'off:en:onion', 2],
+    ['3 cloves garlic', 'off:en:garlic', 3],
+    ['1 (400 g) can chickpeas, drained', 'off:en:chickpea', 400],
+    ['200ml coconut milk', 'off:en:coconut-milk', 200],
+    ['1 ½ l milk', 'off:en:milk', 1500],
+    ['500 g spaghetti', 'off:en:pasta', 500]
+  ]
+  for (const [line, id, amount] of cases) {
+    assert.deepStrictEqual(parseIngredientLine(line, index), { ingredientId: id, amount, note: line }, line)
+  }
+})
+
+test('untracked ingredients match without amount; unclear lines stay unresolved', () => {
+  assert.strictEqual(parseIngredientLine('½ tsp salt', index).amount, null)
+  assert.strictEqual(parseIngredientLine('½ tsp salt', index).ingredientId, 'off:en:salt')
+  assert.match(parseIngredientLine('1 1/2 cups rice', index).reason, /does not convert/)
+  assert.match(parseIngredientLine('1 can black beans', index).reason, /no fixed size/)
+  assert.match(parseIngredientLine('4 chicken thighs', index).reason, /no unit/)
+  assert.match(parseIngredientLine('2 dragon fruits', index).reason, /no matching/)
+  assert.strictEqual(parseNumber('1 1/2'), 1.5)
+})
+
+test('ISO 8601 durations and yields', () => {
+  assert.strictEqual(isoMinutes('PT1H30M'), 90)
+  assert.strictEqual(isoMinutes('P0DT45M'), 45)
+  assert.strictEqual(isoMinutes('soon'), null)
+  assert.strictEqual(parseYield('4 servings'), 4)
+  assert.strictEqual(parseYield(['6', '6 portions']), 6)
+})
+
+const html = `<html><head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"x"},
+{"@type":["Recipe"],"name":"Tomato rice","recipeYield":"2 servings","prepTime":"PT10M","totalTime":"PT40M",
+"keywords":"easy, One Pot","recipeCategory":"Dinner","author":{"@type":"Person","name":"Sam"},"license":"https://creativecommons.org/licenses/by/4.0/",
+"recipeIngredient":["200 g rice","400 g chopped tomatoes","1 pinch &amp; a half of saffron"],
+"recipeInstructions":[{"@type":"HowToSection","name":"Base","itemListElement":[{"@type":"HowToStep","text":"Fry the onion."}]},{"@type":"HowToStep","text":"Add <b>rice</b>."}]}]}
+</script></head><body></body></html>`
+
+test('schema.org Recipe JSON-LD inside @graph is mapped', () => {
+  const r = parseHtml(html, 'https://example.org/r')
+  assert.strictEqual(r.name, 'Tomato rice')
+  assert.strictEqual(r.yield, 2)
+  assert.strictEqual(r.prepMinutes, 10)
+  assert.strictEqual(r.cookMinutes, 30)
+  assert.deepStrictEqual(r.tags, ['easy', 'one pot', 'dinner'])
+  assert.strictEqual(r.attribution, 'Sam')
+  assert.strictEqual(r.steps, 'Base:\nFry the onion.\nAdd rice .')
+  assert.strictEqual(r.ingredientTexts.length, 3)
+})
+
+test('URL import follows at most 3 redirects and refuses non-http URLs', async () => {
+  let hops = 0
+  const fakeFetch = async (url) => {
+    hops++
+    if (url.endsWith('/final')) return new Response(html, { status: 200, headers: { 'content-type': 'text/html' } })
+    return new Response('', { status: 302, headers: { location: url.endsWith('/a') ? '/final' : '/a' } })
+  }
+  const r = await importUrl('https://example.org/start', fakeFetch)
+  assert.strictEqual(r.name, 'Tomato rice')
+  assert.strictEqual(hops, 3)
+  const loop = async (url) => new Response('', { status: 302, headers: { location: url + 'x' } })
+  await assert.rejects(importUrl('https://example.org/', loop), /too many redirects/)
+  await assert.rejects(importUrl('file:///etc/passwd', fakeFetch), /only http and https/)
+})
+
+const mealie = {
+  name: 'Lentil soup',
+  slug: 'lentil-soup',
+  recipeYield: '4 servings',
+  prepTime: '15 minutes',
+  performTime: '1 hour 5 minutes',
+  orgURL: 'https://example.org/soup',
+  tags: [{ name: 'Soup' }],
+  recipeCategory: [{ name: 'Dinner' }],
+  recipeIngredient: [{ originalText: '250 g red lentils' }, { quantity: 1, unit: { name: 'l' }, food: { name: 'vegetable stock' } }],
+  recipeInstructions: [{ text: 'Simmer.' }]
+}
+
+const tandoor = {
+  name: 'Fried rice',
+  servings: 2,
+  working_time: 10,
+  waiting_time: 15,
+  keywords: [{ name: 'Leftovers' }],
+  steps: [{ instruction: 'Fry.', ingredients: [{ amount: 300, unit: { name: 'g' }, food: { name: 'rice' } }, { is_header: true, note: 'Sauce' }, { amount: 2, food: { name: 'eggs' } }] }]
+}
+
+// Writes a ZIP with stored (uncompressed) entries.
+function makeZip (files) {
+  const parts = []
+  const central = []
+  let offset = 0
+  for (const [name, content] of Object.entries(files)) {
+    const data = Buffer.isBuffer(content) ? content : Buffer.from(content)
+    const nameBuf = Buffer.from(name)
+    const crc = zlib.crc32(data)
+    const local = Buffer.alloc(30)
+    local.writeUInt32LE(0x04034b50, 0)
+    local.writeUInt16LE(20, 4)
+    local.writeUInt32LE(crc, 14)
+    local.writeUInt32LE(data.length, 18)
+    local.writeUInt32LE(data.length, 22)
+    local.writeUInt16LE(nameBuf.length, 26)
+    parts.push(local, nameBuf, data)
+    const c = Buffer.alloc(46)
+    c.writeUInt32LE(0x02014b50, 0)
+    c.writeUInt16LE(20, 4)
+    c.writeUInt16LE(20, 6)
+    c.writeUInt32LE(crc, 16)
+    c.writeUInt32LE(data.length, 20)
+    c.writeUInt32LE(data.length, 24)
+    c.writeUInt16LE(nameBuf.length, 28)
+    c.writeUInt32LE(offset, 42)
+    central.push(c, nameBuf)
+    offset += 30 + nameBuf.length + data.length
+  }
+  const cd = Buffer.concat(central)
+  const end = Buffer.alloc(22)
+  end.writeUInt32LE(0x06054b50, 0)
+  end.writeUInt16LE(Object.keys(files).length, 8)
+  end.writeUInt16LE(Object.keys(files).length, 10)
+  end.writeUInt32LE(cd.length, 12)
+  end.writeUInt32LE(offset, 16)
+  return Buffer.concat(parts.concat([cd, end]))
+}
+
+test('file import detects Mealie and Tandoor JSON, their ZIP exports, and galley JSON', () => {
+  let d = detect(Buffer.from(JSON.stringify(mealie)))
+  assert.strictEqual(d.drafts[0].name, 'Lentil soup')
+  assert.strictEqual(d.drafts[0].prepMinutes, 15)
+  assert.strictEqual(d.drafts[0].cookMinutes, 65)
+  assert.deepStrictEqual(d.drafts[0].tags, ['soup', 'dinner'])
+  assert.deepStrictEqual(d.drafts[0].ingredientTexts, ['250 g red lentils', '1 l vegetable stock'])
+
+  d = detect(tandoor)
+  assert.deepStrictEqual(d.drafts[0].ingredientTexts, ['300 g rice', '2 eggs'])
+
+  const tandoorZip = makeZip({ 'export.zip': makeZip({ 'recipe.json': JSON.stringify(tandoor) }) })
+  d = detect(tandoorZip)
+  assert.deepStrictEqual(d.drafts.map(x => x.name), ['Fried rice'])
+
+  const mealieZip = makeZip({ 'recipes/lentil-soup/lentil-soup.json': JSON.stringify(mealie), 'recipes/lentil-soup/images/x.webp': 'xx' })
+  assert.deepStrictEqual(detect(mealieZip).drafts.map(x => x.name), ['Lentil soup'])
+  assert.strictEqual(readZip(mealieZip).length, 2)
+
+  d = detect({ format: 'signalk-galley', version: 1, recipes: [], ingredients: [] })
+  assert.strictEqual(d.kind, 'galley')
+  assert.throws(() => detect(Buffer.from('hello')), /unrecognised file/)
+})

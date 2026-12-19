@@ -1,0 +1,1185 @@
+{
+  "source": {
+    "repository": "openfoodfacts/openfoodfacts-server",
+    "path": "taxonomies/food/ingredients.txt",
+    "commit": "953f42d056561aa0e645ef0e816d4ed57dc75939",
+    "license": "ODbL-1.0"
+  },
+  "ingredients": [
+    {
+      "id": "off:en:rice",
+      "name": "rice",
+      "aliases": [],
+      "category": "dry goods",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:pasta",
+      "name": "pasta",
+      "aliases": [
+        "pastas",
+        "fusilli",
+        "macaroni",
+        "penne",
+        "spaghetti"
+      ],
+      "category": "dry goods",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "gluten"
+      ],
+      "foodClasses": [],
+      "off": {
+        "vegan": "maybe",
+        "vegetarian": "maybe"
+      }
+    },
+    {
+      "id": "off:en:red-lentils",
+      "name": "red lentils",
+      "aliases": [],
+      "category": "dry goods",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:oat-flakes",
+      "name": "rolled oats",
+      "aliases": [
+        "oat flakes",
+        "oatflakes",
+        "oatmeal flakes"
+      ],
+      "category": "dry goods",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "gluten"
+      ],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:couscous",
+      "name": "couscous",
+      "aliases": [
+        "cous cous"
+      ],
+      "category": "dry goods",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "gluten"
+      ],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:wheat-flour",
+      "name": "wheat flour",
+      "aliases": [
+        "wheatflour",
+        "all-purpose flour",
+        "flour",
+        "plain flour"
+      ],
+      "category": "dry goods",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "gluten"
+      ],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:sugar",
+      "name": "sugar",
+      "aliases": [],
+      "category": "dry goods",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "maybe",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:raisin",
+      "name": "raisins",
+      "aliases": [
+        "raisin"
+      ],
+      "category": "dry goods",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:peeled-tomatoes",
+      "name": "canned tomatoes",
+      "aliases": [
+        "peeled tomatoes",
+        "chopped tomatoes",
+        "tinned tomatoes",
+        "diced tomatoes"
+      ],
+      "category": "canned and jarred",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 3,
+      "openedStorageClass": "chilled",
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:tomato-concentrate",
+      "name": "tomato paste",
+      "aliases": [
+        "tomato concentrate",
+        "tomato puree"
+      ],
+      "category": "canned and jarred",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 5,
+      "openedStorageClass": "chilled",
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "maybe",
+        "vegetarian": "maybe"
+      }
+    },
+    {
+      "id": "off:en:kidney-bean",
+      "name": "kidney beans",
+      "aliases": [
+        "kidney bean"
+      ],
+      "category": "canned and jarred",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 3,
+      "openedStorageClass": "chilled",
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:chickpea",
+      "name": "chickpeas",
+      "aliases": [
+        "chickpea",
+        "garbanzo",
+        "garbanzo beans",
+        "chick pea",
+        "chick peas"
+      ],
+      "category": "canned and jarred",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 3,
+      "openedStorageClass": "chilled",
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:white-beans",
+      "name": "white beans",
+      "aliases": [
+        "navy beans",
+        "great northern beans",
+        "haricot beans"
+      ],
+      "category": "canned and jarred",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 3,
+      "openedStorageClass": "chilled",
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:black-bean",
+      "name": "black beans",
+      "aliases": [
+        "black bean",
+        "black field beans"
+      ],
+      "category": "canned and jarred",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 3,
+      "openedStorageClass": "chilled",
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:sweetcorn",
+      "name": "sweetcorn",
+      "aliases": [
+        "sweet corn",
+        "sweet corn in kernels",
+        "tender sweet maize"
+      ],
+      "category": "canned and jarred",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 3,
+      "openedStorageClass": "chilled",
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:tuna",
+      "name": "tuna",
+      "aliases": [
+        "tuna fish"
+      ],
+      "category": "canned and jarred",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 2,
+      "openedStorageClass": "chilled",
+      "allergens": [
+        "fish"
+      ],
+      "foodClasses": [
+        "fish"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "no"
+      }
+    },
+    {
+      "id": "off:en:coconut-milk",
+      "name": "coconut milk",
+      "aliases": [],
+      "category": "canned and jarred",
+      "untracked": false,
+      "baseUnit": "ml",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 3,
+      "openedStorageClass": "chilled",
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:milk",
+      "name": "milk",
+      "aliases": [
+        "milk ingredients"
+      ],
+      "category": "dairy",
+      "untracked": false,
+      "baseUnit": "ml",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 3,
+      "openedStorageClass": "chilled",
+      "allergens": [
+        "milk"
+      ],
+      "foodClasses": [
+        "dairy"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:butter",
+      "name": "butter",
+      "aliases": [],
+      "category": "dairy",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "milk"
+      ],
+      "foodClasses": [
+        "dairy"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:hard-cheese",
+      "name": "hard cheese",
+      "aliases": [
+        "aged hard cheese",
+        "cheddar",
+        "gouda",
+        "parmesan"
+      ],
+      "category": "dairy",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "milk"
+      ],
+      "foodClasses": [
+        "dairy"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "maybe"
+      }
+    },
+    {
+      "id": "off:en:yogurt",
+      "name": "yoghurt",
+      "aliases": [
+        "yogurt",
+        "yogourt",
+        "yoghourt"
+      ],
+      "category": "dairy",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": 5,
+      "openedStorageClass": "chilled",
+      "allergens": [
+        "milk"
+      ],
+      "foodClasses": [
+        "dairy"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:egg",
+      "name": "eggs",
+      "aliases": [
+        "egg"
+      ],
+      "category": "dairy",
+      "untracked": false,
+      "baseUnit": "pc",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "eggs"
+      ],
+      "foodClasses": [
+        "egg"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:bread",
+      "name": "bread",
+      "aliases": [],
+      "category": "bread and baked goods",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "gluten"
+      ],
+      "foodClasses": [],
+      "off": {
+        "vegan": "maybe",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:wheat-tortilla",
+      "name": "wheat tortillas",
+      "aliases": [
+        "wheat tortilla",
+        "wheat flour tortilla",
+        "wheat flour tortilla wrap",
+        "flour tortilla"
+      ],
+      "category": "bread and baked goods",
+      "untracked": false,
+      "baseUnit": "pc",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 7,
+      "openedStorageClass": "ambient",
+      "allergens": [
+        "gluten"
+      ],
+      "foodClasses": [],
+      "off": {
+        "vegan": "maybe",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:onion",
+      "name": "onion",
+      "aliases": [
+        "onions",
+        "red onion",
+        "yellow onion"
+      ],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "pc",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:garlic",
+      "name": "garlic",
+      "aliases": [],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "pc",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:ginger",
+      "name": "ginger",
+      "aliases": [
+        "stem ginger",
+        "ginger root"
+      ],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:bell-pepper",
+      "name": "bell pepper",
+      "aliases": [
+        "sweet pepper",
+        "mixed peppers",
+        "mixed bell peppers",
+        "green pepper",
+        "red pepper"
+      ],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "pc",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:carrot",
+      "name": "carrot",
+      "aliases": [],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:celery",
+      "name": "celery",
+      "aliases": [],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "celery"
+      ],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:potato",
+      "name": "potatoes",
+      "aliases": [
+        "potato"
+      ],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:cucumber",
+      "name": "cucumber",
+      "aliases": [
+        "cucumbers"
+      ],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "pc",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:tomato",
+      "name": "tomatoes",
+      "aliases": [
+        "tomato"
+      ],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:lemon",
+      "name": "lemon",
+      "aliases": [],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "pc",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:apple",
+      "name": "apple",
+      "aliases": [
+        "apples"
+      ],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "pc",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:spring-onion",
+      "name": "spring onion",
+      "aliases": [
+        "green onion",
+        "scallions",
+        "spring onions",
+        "green onions"
+      ],
+      "category": "fresh produce",
+      "untracked": false,
+      "baseUnit": "pc",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:green-peas",
+      "name": "frozen peas",
+      "aliases": [
+        "green peas",
+        "peas"
+      ],
+      "category": "frozen",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "frozen",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:white-fish",
+      "name": "white fish fillet",
+      "aliases": [
+        "white fish",
+        "cod",
+        "haddock",
+        "pollock"
+      ],
+      "category": "frozen",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "frozen",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "fish"
+      ],
+      "foodClasses": [
+        "fish"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "no"
+      }
+    },
+    {
+      "id": "off:en:chicken-thigh",
+      "name": "chicken thighs",
+      "aliases": [
+        "chicken thigh",
+        "chicken drumstick"
+      ],
+      "category": "meat and fish",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [
+        "poultry"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "no"
+      }
+    },
+    {
+      "id": "off:en:beef",
+      "name": "stewing beef",
+      "aliases": [
+        "beef"
+      ],
+      "category": "meat and fish",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [
+        "meat"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "no"
+      }
+    },
+    {
+      "id": "off:en:pork-sausage",
+      "name": "pork sausages",
+      "aliases": [
+        "pork sausage",
+        "sausages"
+      ],
+      "category": "meat and fish",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [
+        "pork"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "no"
+      }
+    },
+    {
+      "id": "off:en:bacon",
+      "name": "bacon",
+      "aliases": [],
+      "category": "meat and fish",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "chilled",
+      "openedShelfLifeDays": 5,
+      "openedStorageClass": "chilled",
+      "allergens": [],
+      "foodClasses": [
+        "pork"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "no"
+      }
+    },
+    {
+      "id": "off:en:honey",
+      "name": "honey",
+      "aliases": [],
+      "category": "spices and condiments",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [
+        "honey"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:baking-powder",
+      "name": "baking powder",
+      "aliases": [],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:vegetable-broth",
+      "name": "vegetable stock",
+      "aliases": [
+        "vegetable broth"
+      ],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "ml",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "maybe",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:beef-broth",
+      "name": "beef stock",
+      "aliases": [
+        "beef broth"
+      ],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "ml",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [
+        "meat"
+      ],
+      "off": {
+        "vegan": "no",
+        "vegetarian": "no"
+      }
+    },
+    {
+      "id": "off:en:soy-sauce",
+      "name": "soy sauce",
+      "aliases": [
+        "soya sauce",
+        "soy sauces"
+      ],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "ml",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "gluten",
+        "soybeans"
+      ],
+      "foodClasses": [],
+      "off": {
+        "vegan": "maybe",
+        "vegetarian": "maybe"
+      }
+    },
+    {
+      "id": "off:en:olive-oil",
+      "name": "olive oil",
+      "aliases": [
+        "olive vegetable oil",
+        "oil",
+        "sunflower oil",
+        "vegetable oil"
+      ],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "ml",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:salt",
+      "name": "salt",
+      "aliases": [
+        "table salt",
+        "common salt",
+        "cooking salt",
+        "dry salt",
+        "edible salt",
+        "edible common salt",
+        "food salt"
+      ],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:black-pepper",
+      "name": "black pepper",
+      "aliases": [
+        "pepper"
+      ],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:cumin",
+      "name": "cumin",
+      "aliases": [],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:chili-powder",
+      "name": "chili powder",
+      "aliases": [],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:paprika",
+      "name": "paprika",
+      "aliases": [],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:curry-powder",
+      "name": "curry powder",
+      "aliases": [],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:cinnamon",
+      "name": "cinnamon",
+      "aliases": [],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:oregano",
+      "name": "oregano",
+      "aliases": [],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:thyme",
+      "name": "thyme",
+      "aliases": [],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
+      "id": "off:en:mustard",
+      "name": "mustard",
+      "aliases": [],
+      "category": "spices and condiments",
+      "untracked": true,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": null,
+      "openedStorageClass": null,
+      "allergens": [
+        "mustard"
+      ],
+      "foodClasses": [],
+      "off": {
+        "vegan": "maybe",
+        "vegetarian": "yes"
+      }
+    }
+  ]
+}

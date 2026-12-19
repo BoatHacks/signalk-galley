@@ -4,11 +4,20 @@
   "description": "Recipe database and provisioning planner for Signal K",
   "keywords": [
     "signalk-node-server-plugin",
+    "signalk-webapp",
     "signalk-category-utility"
   ],
   "signalk-plugin-enabled-by-default": false,
   "signalk": {
     "displayName": "Galley",
+    "appIcon": "./public/icon.png",
+    "screenshots": [
+      "./docs/screenshots/plan.png",
+      "./docs/screenshots/shopping.png",
+      "./docs/screenshots/recipe.png",
+      "./docs/screenshots/portions.png",
+      "./docs/screenshots/phone-plan.png"
+    ],
     "recommends": [
       "signalk-stowage-mgmt"
     ]
@@ -16,6 +25,13 @@
   "main": "plugin/index.js",
   "files": [
     "plugin/",
+    "public/",
+    "data/ingredients.odbl.json",
+    "data/starter-recipes.json",
+    "data/LICENSE-ODbL.txt",
+    "data/ATTRIBUTION.md",
+    "docs/screenshots/",
+    "openApi.json",
     "LICENSE",
     "CHANGELOG.md"
   ],

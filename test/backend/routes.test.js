@@ -35,7 +35,7 @@ function recordingRouter () {
 
 async function startServer (t, options) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'galley-test-'))
-  const plugin = pluginFactory({ debug () {}, error () {}, getDataDirPath: () => dataDir })
+  const plugin = pluginFactory({ debug () {}, error () {}, getDataDirPath: () => dataDir }, { seedData: { ingredients: [], recipes: [] } })
   plugin.start(options || {})
   const { router, levels } = recordingRouter()
   plugin.registerWithRouter(router)

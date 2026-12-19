@@ -7,5 +7,6 @@ module.exports = Object.assign(
   require('./conflicts'),
   require('./portions'),
   require('./prepOffer'),
-  require('./expiring')
+  require('./expiring'),
+  require('./deduction')
 )
