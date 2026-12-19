@@ -46,6 +46,8 @@ test('ingredients, recipes and crew round-trip with their child lists', (t) => {
   assert.deepStrictEqual(r.provenance, { source: 'starter', license: null, attribution: null, aiGenerated: true })
   assert.deepStrictEqual(repos.recipes.list({ q: 'flat' }).map(x => x.id), [r.id])
   assert.deepStrictEqual(repos.recipes.list({ q: '%' }), [])
+  assert.deepStrictEqual(repos.recipes.list({ q: 'RIC' }).map(x => x.id), [r.id])
+  assert.deepStrictEqual(repos.recipes.list({ q: 'long grain' }).map(x => x.id), [r.id])
   assert.deepStrictEqual(r.tags, ['bread', 'quick'])
   assert.deepStrictEqual(repos.recipes.list({ tag: 'quick' }).map(x => x.id), [r.id])
   assert.deepStrictEqual(repos.recipes.list({ tag: 'soup' }), [])
