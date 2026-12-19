@@ -53,6 +53,7 @@ const ROUTES = [
   ['get', '/api/plans/{id}/requirements', 'Planner', 'Per ingredient: required, on hand, covered, shortfall', { params: [p('id')], response: { type: 'object' } }],
   ['get', '/api/plans/{id}/shopping-list', 'Planner', 'Shopping list; never changes stowage-mgmt', { params: [p('id')], response: { type: 'object' } }],
   ['get', '/api/plans/{id}/shopping-list.txt', 'Planner', 'Shopping list as plain text', { params: [p('id')], text: true }],
+  ['get', '/api/plans/{id}/shopping-list.checklist.json', 'Planner', 'Shopping list as a signalk-checklist list document', { params: [p('id')], response: { type: 'object' } }],
   ['get', '/api/plans/{id}/portion-suggestions', 'Planner', 'Empty slots that leftovers or prepped portions could fill', { params: [p('id')], response: { type: 'array', items: { type: 'object' } } }],
   ['post', '/api/plans/{id}/portion-suggestions/apply', 'Planner', 'Plan the chosen suggestions', { params: [p('id')], body: { type: 'object', required: ['suggestionIds'], properties: { suggestionIds: { type: 'array', items: { type: 'string' } } } }, response: { type: 'object' } }],
   ['get', '/api/plans/{id}/prep-offer', 'Planner', 'Passage runs with meals that could be cooked beforehand', { params: [p('id')], response: { type: 'object' } }],

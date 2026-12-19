@@ -91,4 +91,22 @@ function renderShoppingListText (list, opts) {
   return out.join('\n') + '\n'
 }
 
-module.exports = { buildShoppingList, renderShoppingListText, packMapping }
+// List document for signalk-checklist's POST /plugins/signalk-checklist/lists/import
+// (GET /plans/:id/shopping-list.checklist.json): one section per category,
+// one unchecked item per line, labelled like the text rendering. Unresolved
+// recipe lines are left out because they are not counted.
+function renderShoppingListChecklist (list, opts) {
+  const o = opts || {}
+  const items = []
+  let category
+  for (const l of list.lines) {
+    if (l.category !== category) {
+      category = l.category
+      items.push({ type: 'section', label: category || 'other' })
+    }
+    items.push({ type: 'item', label: renderLine(l).slice(2), checked: false })
+  }
+  return { name: o.name || 'Shopping list', items }
+}
+
+module.exports = { buildShoppingList, renderShoppingListText, renderShoppingListChecklist, packMapping }

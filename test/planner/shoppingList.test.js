@@ -1,7 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert')
 const { computeRequirements } = require('../../plugin/planner/requirements')
-const { buildShoppingList, renderShoppingListText, packMapping } = require('../../plugin/planner/shoppingList')
+const { buildShoppingList, renderShoppingListText, renderShoppingListChecklist, packMapping } = require('../../plugin/planner/shoppingList')
 const f = require('../helpers/fixtures')
 
 const tomatoes = f.ingredient('tomatoes', { name: 'canned tomatoes', category: 'canned and jarred' })
@@ -103,4 +103,21 @@ test('plain text groups lines by category', () => {
     '- salt (not mapped)',
     ''
   ].join('\n'))
+})
+
+test('checklist export: one section per category, one unchecked item per line', () => {
+  const l = list([f.mapping('m', 'tomatoes', 'i1', 400)], [{ id: 'i1', quantity: 0, name: 'Tomatoes 400 g' }])
+  const doc = renderShoppingListChecklist(l, { name: 'Shopping: Trip (2027-01-02)' })
+  assert.deepStrictEqual(doc, {
+    name: 'Shopping: Trip (2027-01-02)',
+    items: [
+      { type: 'section', label: 'canned and jarred' },
+      { type: 'item', label: 'canned tomatoes: 2 x 400 g (Tomatoes 400 g)', checked: false },
+      { type: 'section', label: 'dry goods' },
+      { type: 'item', label: 'pasta: 500 g (not mapped)', checked: false },
+      { type: 'section', label: 'spices and condiments' },
+      { type: 'item', label: 'oregano (not mapped)', checked: false },
+      { type: 'item', label: 'salt (not mapped)', checked: false }
+    ]
+  })
 })
