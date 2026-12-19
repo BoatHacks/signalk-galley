@@ -1,6 +1,6 @@
 // Bundled recipe sets in data/recipe-sets/ import into a fresh install with
 // every line resolved against the bundled catalog plus the set's own
-// ingredients.
+// ingredients, and an amount on every line of a tracked ingredient.
 const test = require('node:test')
 const assert = require('node:assert')
 const fs = require('fs')
@@ -19,9 +19,12 @@ for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
     assert.strictEqual(r.status, 201)
     assert.strictEqual(r.body.recipes.length, set.recipes.length)
     assert.deepStrictEqual(r.body.recipes.filter(x => x.unresolved > 0), [])
+    const tracked = new Set(catalog.concat(set.ingredients || []).filter(i => !i.untracked).map(i => i.id))
     for (const recipe of set.recipes) {
-      const lines = recipe.lines.length
-      assert.strictEqual(r.body.recipes.find(x => x.name === recipe.name).lines, lines, recipe.name)
+      assert.strictEqual(r.body.recipes.find(x => x.name === recipe.name).lines, recipe.lines.length, recipe.name)
+      for (const l of recipe.lines) {
+        if (tracked.has(l.ingredientId)) assert.strictEqual(typeof l.amount, 'number', `${recipe.name}: ${l.ingredientId} needs an amount`)
+      }
     }
   })
 }
