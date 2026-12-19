@@ -102,3 +102,18 @@ test('GET /stock without stowage-mgmt says stock is unknown', async (t) => {
   const s = await server(t)
   assert.deepStrictEqual((await s.get('/stock')).body, { stockKnown: false, siteId: null, ingredients: [] })
 })
+
+test('PUT /plans/:id/slots accepts item slots and names a bad item entry', async (t) => {
+  const fake = createFakeStowage()
+  fake.addItem({ id: 'apple', name: 'Apples', placements: [{ location_id: 'loc-locker', quantity: 6 }] })
+  const s = await server(t, { stowage: fake })
+  const plan = (await s.post('/plans', { name: 'Trip', startDate: '2027-06-01', days: 2 })).body
+  const snack = plan.meals.find(m => m.name === 'snack').id
+  let r = await s.put(`/plans/${plan.id}/slots`, { slots: [{ day: 0, meal: snack, items: [{ itemId: 'apple', quantity: 2 }] }] })
+  assert.strictEqual(r.status, 200)
+  assert.deepStrictEqual(r.body.slots[0].items.map(i => [i.itemId, i.name, i.quantity]), [['apple', 'Apples', 2]])
+  r = await s.put(`/plans/${plan.id}/slots`, { slots: [{ day: 1, meal: snack, recipeId: 'starter:chili' }, { day: 1, meal: plan.meals[0].id, items: [{ itemId: 'pear', quantity: 1 }] }] })
+  assert.strictEqual(r.status, 400)
+  assert.match(r.body.error, /^slots\[1\]: unknown stowage item pear/)
+  assert.strictEqual((await s.get('/plans/' + plan.id)).body.slots.length, 1)
+})

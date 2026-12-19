@@ -46,7 +46,8 @@ function slot (id, day, mealId, extra) {
     cookedServings: null,
     eatenServings: null,
     leftoverStorage: null,
-    portionSource: null
+    portionSource: null,
+    items: []
   }, extra)
 }
 

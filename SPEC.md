@@ -24,7 +24,8 @@ Inventory lives in signalk-stowage-mgmt (BoatHacks). signalk-galley does not kee
 - **Plan**: a trip with a start date, a number of days, crew per day, its own list of meals, and meal slots.
 - **Meal**: a named eating time (e.g. breakfast, 07:30) in a plan's meal list. A 6-on/6-off passage plan might have two meals plus snacks.
 - **Ingredient category**: one grouping per ingredient (e.g. dairy, dry goods) that sets how many days before expiry the ingredient is used for recipe suggestions.
-- **Meal slot**: one day x meal in a plan. It holds either a recipe to cook (with cooked servings and eaten servings) or a portion source to eat from.
+- **Meal slot**: one day x meal in a plan. It holds a recipe to cook (with cooked servings and eaten servings), a portion source to eat from, or one or more stowage items to eat as they are.
+- **Item slot**: a meal slot filled with stowage items and quantities instead of a recipe, e.g. a snack of a 500 g bag of trail mix and 2 apples, or a lunch of 2 cups of instant noodle soup.
 - **Prep session**: a recipe cooked on a plan day without a meal being eaten; its servings go to the fridge or freezer. Prep sessions may be dated before the plan's start date (pre-departure prep).
 - **Portion item**: a stowage-mgmt item holding cooked servings of one recipe, created by a prep session or by a meal slot that cooked more servings than were eaten (leftovers).
 - **Base prep**: one ingredient prepared ahead in bulk for several later meals, e.g. potatoes peeled and boiled, or pasta or rice cooked. The result is stowed as an item that only the meal slots the base prep serves use.
@@ -87,6 +88,15 @@ Each ingredient carries food classes: `meat`, `poultry`, `pork`, `fish`, `shellf
 
 Diet tags added in config are a name plus excluded classes.
 
+### 2.2 Item slots
+
+1. An item slot holds one or more stowage-mgmt items, each at most once, each with a quantity in whole stowage units (stowage-mgmt counts whole units). Portion items are not accepted; a slot eats portions through a portion source.
+2. Requirements: a planned item slot needs its quantities of those items, not of any ingredient. Planned item slots take their items' stock at the plan's site first; ingredient requirements (rules 2.1 and 2.10) are covered from what is left of those items.
+3. Shopping list: an item with a shortfall is listed by item name with the missing number of stowage units, under the category of an ingredient the item is mapped to, otherwise under "other". Rule 2.4 does not apply.
+4. Eating: marking an item slot cooked deducts each quantity from the item at the plan's site. When less is in stock than planned, the plugin deducts what is there and reports the difference as a warning; the slot is still cooked. An item reaching zero is deleted if it is transient.
+5. Diet conflicts (rule 2.6) are checked against the ingredients the slot's items are mapped to. An item without a mapping is not checked.
+6. Portion suggestions (rule 2.16) and the prep offer (rule 2.17) leave item slots alone; an item slot adds no galley minutes.
+
 ## 3. Lifecycle
 
 ### 3.1 Plan
@@ -95,7 +105,7 @@ Diet tags added in config are a name plus excluded classes.
 
 ### 3.2 Meal slot
 
-`empty` → `planned` (recipe or portion source assigned) → `cooked` (stock deducted or portions eaten) or `skipped`. `cooked` is final; there is no undo. A `skipped` slot becomes `planned` again when a recipe or portion source is assigned.
+`empty` → `planned` (recipe, portion source or items assigned) → `cooked` (stock deducted or portions eaten) or `skipped`. `cooked` is final; there is no undo. A `skipped` slot becomes `planned` again when a recipe, portion source or items are assigned.
 
 ### 3.3 Prep session
 
@@ -115,7 +125,7 @@ Deleting an ingredient that recipe lines, mappings or base prep sessions use, a 
 - **Crew member**: id, name, diet tags[], allergens[], dislikes[] (catalog ingredient ids). Diet tags and allergens come from fixed lists (section 9). Deleting an ingredient removes it from every crew member's dislikes.
 - **Recipe provenance**: source (own, imported URL, imported file, starter set), license, attribution, AI-generated flag.
 - **Plan**: id, name, stowage-mgmt site id (default: the vessel site), start date, days, state, meals (ordered list of name and optional time of day, copied from the config default when the plan is created), crew-on-board per day, passage flag per day. On hand, deduction, opened items and portion items all use this site.
-- **Meal slot**: plan id, day index, meal id, state, and either (recipe id, cooked servings, eaten servings, leftover storage class) or (portion source: portion item id, prep session id or meal slot id; eaten servings).
+- **Meal slot**: plan id, day index, meal id, state, and one of (recipe id, cooked servings, eaten servings, leftover storage class), (portion source: portion item id, prep session id or meal slot id; eaten servings) or (items: stowage item id, item name as last read from stowage-mgmt, quantity in stowage units).
 - **Prep session**: plan id, day index (negative for pre-departure), recipe id, servings, storage class (chilled or frozen), state.
 - **Base prep session**: plan id, day index (negative for pre-departure), ingredient id, amount to prepare and stock amount (base unit), storage class (chilled or frozen), state, served slot ids.
 - **Portion record**: stowage item id, recipe id, created by (prep session or meal slot), storage class, cook date.
@@ -139,7 +149,7 @@ Base path `/plugins/signalk-galley/api`. Errors are flat `{error: "..."}`, match
 - `POST /import/url` `{url}`, `POST /import/file` (raw body, format auto-detected), `GET /export`
 - `GET/POST /crew`, `PUT/DELETE /crew/:id`
 - `GET/POST /plans`, `GET/PUT/DELETE /plans/:id`
-- `PUT /plans/:id/slots/:day/:meal` `{recipeId, servings, eaten, leftoverStorage}` or `{portionSource: {itemId | prepId | slotId}, eaten}`
+- `PUT /plans/:id/slots/:day/:meal` `{recipeId, servings, eaten, leftoverStorage}` or `{portionSource: {itemId | prepId | slotId}, eaten}` or `{items: [{itemId, quantity}]}`
 - `PUT /plans/:id/slots` `{slots: [{day, meal, ...}]}` several slots with the same bodies, all or none, answered with the plan view and its warnings
 - `GET/POST /plans/:id/prep`, `PUT/DELETE /plans/:id/prep/:prepId`, `POST /plans/:id/prep/:prepId/cook`, `POST .../skip`
 - `GET/POST /plans/:id/base-prep` `{day, ingredientId, amount, stockAmount, storage, slotIds}`, `PUT/DELETE /plans/:id/base-prep/:basePrepId`, `POST .../cook`, `POST .../skip`
@@ -159,7 +169,7 @@ None in MVP.
 
 ## 7. User Interface
 
-Webapp tabs: Recipes, Ingredients (with mappings), Crew, Plan (day x meal grid with conflict and cooked markers, a prep row per day including pre-departure days, and portion suggestions to confirm; passage days marked per day, with the prep offer shown above the grid when rule 2.17 applies and the base prep offer when rule 2.20 does; base prep sessions appear in the prep row), Portions (cooked food in stock), Shopping list (view, print, copy as text; it never changes stowage-mgmt). Visual style and constraints follow the BoatHacks signalk-visuals skill: dark console look in day and night (`environment.mode`) with a per-browser light mode for daytime, buildless, Chromium 69 for MFD use, vendored dependencies, 48 px touch targets on phones, light print stylesheet for the shopping list.
+Webapp tabs: Recipes, Ingredients (with mappings), Crew, Plan (day x meal grid with conflict and cooked markers, a slot editor that assigns a recipe, a portion source or stowage items found by search, a prep row per day including pre-departure days, and portion suggestions to confirm; passage days marked per day, with the prep offer shown above the grid when rule 2.17 applies and the base prep offer when rule 2.20 does; base prep sessions appear in the prep row), Portions (cooked food in stock), Shopping list (view, print, copy as text; it never changes stowage-mgmt). Visual style and constraints follow the BoatHacks signalk-visuals skill: dark console look in day and night (`environment.mode`) with a per-browser light mode for daytime, buildless, Chromium 69 for MFD use, vendored dependencies, 48 px touch targets on phones, light print stylesheet for the shopping list.
 
 ### 7.1 Dates
 

@@ -7,6 +7,7 @@ const {
   compareEvents,
   eatenServings,
   isPortionSlot,
+  isItemSlot,
   plannedCookEvents
 } = require('./plan')
 const { servedLines } = require('./basePrep')
@@ -59,6 +60,8 @@ function allocate (entries, amount, date) {
 function computeRequirements (snapshot, stock) {
   const { plan, recipes, ingredients, mappings } = snapshot
   const stockKnown = Boolean(stock)
+  const itemResult = allocateItemSlots(snapshot, stock)
+  stock = itemResult.remainingStock
   const events = plannedCookEvents(snapshot)
   const served = servedLines(snapshot)
 
@@ -162,8 +165,75 @@ function computeRequirements (snapshot, stock) {
       lines: recipes[recipeId].unresolvedLines.slice(),
       usedBy
     })),
+    items: itemResult.items,
     portions: allocatePortions(snapshot, stock)
   }
+}
+
+// Category of an item for the shopping list (SPEC 2.2.3): the category of an
+// ingredient the item is mapped to (unopened mappings first), else null.
+function itemCategory (itemId, snapshot) {
+  const ms = snapshot.mappings.filter(m => m.itemId === itemId)
+    .sort((a, b) => Number(Boolean(a.opened)) - Number(Boolean(b.opened)))
+  for (const m of ms) {
+    const ing = snapshot.ingredients[m.ingredientId]
+    if (ing && ing.category) return ing.category
+  }
+  return null
+}
+
+// SPEC 2.2.2: planned item slots take their items' site stock first, in date
+// order. Returns per-item rows and a stock copy with the allocated units
+// removed, for the ingredient allocation.
+function allocateItemSlots (snapshot, stock) {
+  const { plan } = snapshot
+  const slots = snapshot.slots
+    .filter(s => s.state === 'planned' && isItemSlot(s))
+    .map(s => Object.assign({ kind: 'slot' }, s))
+    .sort(compareEvents(plan))
+  if (!slots.length) return { items: [], remainingStock: stock }
+
+  const rows = new Map()
+  const left = new Map()
+  for (const slot of slots) {
+    for (const it of slot.items) {
+      if (!rows.has(it.itemId)) {
+        const known = stock && stock.items[it.itemId]
+        const onHand = stock ? (known && known.quantity > 0 ? known.quantity : 0) : null
+        left.set(it.itemId, onHand || 0)
+        rows.set(it.itemId, {
+          itemId: it.itemId,
+          name: (known && known.name) || it.name || it.itemId,
+          category: itemCategory(it.itemId, snapshot),
+          required: 0,
+          onHand,
+          covered: stock ? 0 : null,
+          shortfall: 0,
+          usedBy: []
+        })
+      }
+      const row = rows.get(it.itemId)
+      row.required += it.quantity
+      row.usedBy.push({ kind: 'slot', id: slot.id, day: slot.day, mealId: slot.mealId })
+      if (stock) {
+        const take = Math.min(left.get(it.itemId), it.quantity)
+        left.set(it.itemId, left.get(it.itemId) - take)
+        row.covered += take
+      }
+    }
+  }
+
+  let remainingStock = stock
+  if (stock) {
+    remainingStock = { items: Object.assign({}, stock.items) }
+    for (const [itemId, n] of left) {
+      if (remainingStock.items[itemId]) remainingStock.items[itemId] = Object.assign({}, remainingStock.items[itemId], { quantity: n })
+    }
+  }
+  const items = Array.from(rows.values())
+  for (const row of items) row.shortfall = row.required - (stock ? row.covered : 0)
+  items.sort((a, b) => a.name.localeCompare(b.name))
+  return { items, remainingStock }
 }
 
 // SPEC 2.14: planned slots that eat from existing portion items take servings
@@ -225,4 +295,4 @@ function allocatePortions (snapshot, stock) {
   return out
 }
 
-module.exports = { computeRequirements, allocate, stockEntries }
+module.exports = { computeRequirements, allocate, stockEntries, allocateItemSlots }

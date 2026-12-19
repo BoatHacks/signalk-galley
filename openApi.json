@@ -1326,7 +1326,7 @@
         ],
         "operationId": "setSlot",
         "summary": "Plan one slot",
-        "description": "A recipe, a portion source, or {} to empty the slot. Re-planning a skipped slot is allowed; a cooked slot gives 409.",
+        "description": "A recipe, a portion source, stowage items, or {} to empty the slot. Re-planning a skipped slot is allowed; a cooked slot gives 409.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1460,7 +1460,7 @@
         ],
         "operationId": "cookSlot",
         "summary": "Cook a slot",
-        "description": "Deducts the ingredients in stowage-mgmt, earliest expiry first, and stows leftover servings as a portion item. Changes stock; do not call while only planning. 503 without stowage-mgmt.",
+        "description": "Deducts the ingredients (or an item slot's items) in stowage-mgmt, earliest expiry first, and stows leftover servings as a portion item. Changes stock; do not call while only planning. 503 without stowage-mgmt.",
         "responses": {
           "200": {
             "description": "OK",
@@ -3634,8 +3634,31 @@
           }
         }
       },
+      "SlotItem": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "description": "stowage-mgmt item id",
+            "type": "string"
+          },
+          "name": {
+            "description": "read from stowage-mgmt when it is available",
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "description": "whole stowage units",
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "itemId",
+          "quantity"
+        ]
+      },
       "SlotInput": {
-        "description": "A recipe, a portion source, or {} to empty the slot.",
+        "description": "A recipe, a portion source, stowage items eaten as they are (e.g. 2 apples), or {} to empty the slot.",
         "type": "object",
         "properties": {
           "recipeId": {
@@ -3674,6 +3697,13 @@
                 "type": "string"
               }
             }
+          },
+          "items": {
+            "description": "item slot: 1 to 50 stowage-mgmt items with whole-unit quantities; not portion items",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotItem"
+            }
           }
         }
       },
@@ -3684,7 +3714,7 @@
             "description": "1 to 1000 entries, at most one per day and meal",
             "type": "array",
             "items": {
-              "description": "A recipe, a portion source, or {} to empty the slot.",
+              "description": "A recipe, a portion source, stowage items eaten as they are (e.g. 2 apples), or {} to empty the slot.",
               "type": "object",
               "properties": {
                 "day": {
@@ -3730,6 +3760,13 @@
                       "description": "a recipe slot of this plan; eats its extra servings",
                       "type": "string"
                     }
+                  }
+                },
+                "items": {
+                  "description": "item slot: 1 to 50 stowage-mgmt items with whole-unit quantities; not portion items",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SlotItem"
                   }
                 }
               },
@@ -3790,6 +3827,13 @@
           "portionSource": {
             "nullable": true,
             "$ref": "#/components/schemas/PortionSource"
+          },
+          "items": {
+            "description": "item slots only; empty otherwise",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotItem"
+            }
           },
           "cookedAt": {
             "nullable": true,
@@ -4126,9 +4170,10 @@
               "source-over-allocated",
               "base-prep-window",
               "base-prep-short",
-              "base-prep-stock"
+              "base-prep-stock",
+              "item-missing"
             ],
-            "description": "allergen, diet, dislike: as in RecipeConflict. portion-missing: the portion item is no longer in stock. portion-expired: the portion item expires before the slot's date. source-missing: the portion source was deleted. source-skipped: the portion source was skipped. source-window: the slot is after the source's last day within its shelf life. source-over-allocated: the slots eating from the source eat more servings than it makes. base-prep-window: the slot is after the base prep's last day within its shelf life. base-prep-short: the served slots need more than the session's amount plus stock amount. base-prep-stock: planned stock amounts claim more prepared stock than is on hand."
+            "description": "allergen, diet, dislike: as in RecipeConflict. portion-missing: the portion item is no longer in stock. portion-expired: the portion item expires before the slot's date. source-missing: the portion source was deleted. source-skipped: the portion source was skipped. source-window: the slot is after the source's last day within its shelf life. source-over-allocated: the slots eating from the source eat more servings than it makes. base-prep-window: the slot is after the base prep's last day within its shelf life. base-prep-short: the served slots need more than the session's amount plus stock amount. base-prep-stock: planned stock amounts claim more prepared stock than is on hand. item-missing: an item of an item slot is no longer in stowage-mgmt."
           },
           "slotId": {
             "type": "string"
@@ -4155,7 +4200,12 @@
             "type": "string"
           },
           "itemId": {
-            "description": "portion-missing, portion-expired",
+            "description": "portion-missing, portion-expired, item-missing",
+            "type": "string"
+          },
+          "itemName": {
+            "description": "item-missing",
+            "nullable": true,
             "type": "string"
           },
           "expiresAt": {
@@ -4413,6 +4463,46 @@
               }
             }
           },
+          "items": {
+            "description": "items planned in item slots, in stowage units",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "itemId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "required": {
+                  "description": "units",
+                  "type": "number"
+                },
+                "onHand": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "covered": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "shortfall": {
+                  "nullable": true,
+                  "type": "number"
+                },
+                "usedBy": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UsedBy"
+                  }
+                }
+              }
+            }
+          },
           "portions": {
             "description": "planned slots eating existing portion items",
             "type": "array",
@@ -4467,6 +4557,7 @@
               "type": "object",
               "properties": {
                 "ingredientId": {
+                  "description": "ingredient lines only",
                   "type": "string"
                 },
                 "name": {
@@ -4474,6 +4565,14 @@
                 },
                 "category": {
                   "type": "string"
+                },
+                "item": {
+                  "description": "true for a stowage item from an item slot",
+                  "type": "boolean"
+                },
+                "units": {
+                  "description": "item lines: stowage units to buy",
+                  "type": "number"
                 },
                 "unit": {
                   "description": "tracked only",

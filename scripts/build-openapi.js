@@ -50,8 +50,8 @@ const Conflict = obj({
 }, ['kind', 'crewId', 'ingredientId'])
 
 const PlanWarning = obj({
-  kind: en(['allergen', 'diet', 'dislike', 'portion-missing', 'portion-expired', 'source-missing', 'source-skipped', 'source-window', 'source-over-allocated', 'base-prep-window', 'base-prep-short', 'base-prep-stock'],
-    'allergen, diet, dislike: as in RecipeConflict. portion-missing: the portion item is no longer in stock. portion-expired: the portion item expires before the slot\'s date. source-missing: the portion source was deleted. source-skipped: the portion source was skipped. source-window: the slot is after the source\'s last day within its shelf life. source-over-allocated: the slots eating from the source eat more servings than it makes. base-prep-window: the slot is after the base prep\'s last day within its shelf life. base-prep-short: the served slots need more than the session\'s amount plus stock amount. base-prep-stock: planned stock amounts claim more prepared stock than is on hand.'),
+  kind: en(['allergen', 'diet', 'dislike', 'portion-missing', 'portion-expired', 'source-missing', 'source-skipped', 'source-window', 'source-over-allocated', 'base-prep-window', 'base-prep-short', 'base-prep-stock', 'item-missing'],
+    'allergen, diet, dislike: as in RecipeConflict. portion-missing: the portion item is no longer in stock. portion-expired: the portion item expires before the slot\'s date. source-missing: the portion source was deleted. source-skipped: the portion source was skipped. source-window: the slot is after the source\'s last day within its shelf life. source-over-allocated: the slots eating from the source eat more servings than it makes. base-prep-window: the slot is after the base prep\'s last day within its shelf life. base-prep-short: the served slots need more than the session\'s amount plus stock amount. base-prep-stock: planned stock amounts claim more prepared stock than is on hand. item-missing: an item of an item slot is no longer in stowage-mgmt.'),
   slotId: S,
   day: I,
   mealId: S,
@@ -60,7 +60,8 @@ const PlanWarning = obj({
   allergen: S,
   dietTag: S,
   foodClass: S,
-  itemId: d('portion-missing, portion-expired', S),
+  itemId: d('portion-missing, portion-expired, item-missing', S),
+  itemName: d('item-missing', nul(S)),
   expiresAt: d('portion-expired', S),
   sourceDay: d('source-window', I),
   lastDay: d('source-window: last plan day the source keeps until', I),
@@ -153,12 +154,15 @@ const portionSource = d('exactly one of the three', obj({
   slotId: d('a recipe slot of this plan; eats its extra servings', S)
 }))
 
-const slotInput = d('A recipe, a portion source, or {} to empty the slot.', obj({
+const slotItem = obj({ itemId: d('stowage-mgmt item id', S), name: d('read from stowage-mgmt when it is available', nul(S)), quantity: d('whole stowage units', { type: 'integer', minimum: 1 }) }, ['itemId', 'quantity'])
+
+const slotInput = d('A recipe, a portion source, stowage items eaten as they are (e.g. 2 apples), or {} to empty the slot.', obj({
   recipeId: S,
   servings: d('servings cooked; default: eaten. Servings above eaten become leftover portions.', N),
   eaten: d('servings eaten at this meal; default: crew on board that day', N),
   leftoverStorage: en(PORTION_STORAGE, 'storage for leftover servings; default chilled'),
-  portionSource
+  portionSource,
+  items: d('item slot: 1 to 50 stowage-mgmt items with whole-unit quantities; not portion items', arr(ref('SlotItem')))
 }))
 
 const stockItem = obj({
@@ -230,6 +234,7 @@ const schemas = Object.assign({
     dayInfo: Object.assign({}, dayInfo, { description: 'per-day crew and passage flag, keyed by 0-based day; days left out keep their values' })
   })), { description: 'Fields left out keep their value. Shortening the plan or removing a meal deletes its slots, cooked ones included.' }),
   PortionSource: obj({ itemId: nul(S), prepId: nul(S), slotId: nul(S) }),
+  SlotItem: slotItem,
   SlotInput: slotInput,
   SlotBatch: obj({
     slots: d('1 to 1000 entries, at most one per day and meal', arr(Object.assign({}, slotInput, {
@@ -248,6 +253,7 @@ const schemas = Object.assign({
     eatenServings: nul(N),
     leftoverStorage: nul(S),
     portionSource: nul(ref('PortionSource')),
+    items: d('item slots only; empty otherwise', arr(ref('SlotItem'))),
     cookedAt: nul(S)
   }),
   PrepSession: obj({
@@ -316,6 +322,10 @@ const schemas = Object.assign({
       usedBy: arr(ref('UsedBy'))
     })),
     unresolved: arr(obj({ recipeId: S, recipeName: S, lines: SA, usedBy: arr(ref('UsedBy')) })),
+    items: d('items planned in item slots, in stowage units', arr(obj({
+      itemId: S, name: S, category: S,
+      required: d('units', N), onHand: nul(N), covered: nul(N), shortfall: nul(N), usedBy: arr(ref('UsedBy'))
+    }))),
     portions: d('planned slots eating existing portion items', arr(obj({
       slotId: S, day: I, mealId: S, recipeId: nul(S), eaten: N, covered: nul(N), shortfall: nul(N), itemIds: SA
     })))
@@ -323,9 +333,11 @@ const schemas = Object.assign({
   ShoppingList: obj({
     stockKnown: d('false: full required amounts are listed', B),
     lines: arr(obj({
-      ingredientId: S,
+      ingredientId: d('ingredient lines only', S),
       name: S,
       category: S,
+      item: d('true for a stowage item from an item slot', B),
+      units: d('item lines: stowage units to buy', N),
       unit: d('tracked only', en(BASE_UNITS)),
       untracked: B,
       amount: d('tracked only: base-unit shortfall', N),
@@ -497,12 +509,12 @@ const ROUTES = [
     'Each entry is a SlotInput with day and meal. All entries are applied in one transaction, in list order, or none is: an error names the failing entry as slots[i]. Answers with the plan view including its warnings. 409 for a cooked slot or a slot with a cook in progress.',
     { params: [PLAN], body: ref('SlotBatch'), response: ref('PlanView') }],
   ['put', '/api/plans/{id}/slots/{day}/{meal}', 'Plans', 'setSlot', 'Plan one slot',
-    'A recipe, a portion source, or {} to empty the slot. Re-planning a skipped slot is allowed; a cooked slot gives 409.',
+    'A recipe, a portion source, stowage items, or {} to empty the slot. Re-planning a skipped slot is allowed; a cooked slot gives 409.',
     { params: [PLAN, DAY, MEAL], body: ref('SlotInput'), response: ref('Slot') }],
   ['post', '/api/plans/{id}/slots/{day}/{meal}/skip', 'Plans', 'skipSlot', 'Skip a slot', 'Only a planned slot. A skipped slot needs no ingredients.',
     { params: [PLAN, DAY, MEAL], response: ref('Slot') }],
   ['post', '/api/plans/{id}/slots/{day}/{meal}/cook', 'Cooking', 'cookSlot', 'Cook a slot',
-    'Deducts the ingredients in stowage-mgmt, earliest expiry first, and stows leftover servings as a portion item. Changes stock; do not call while only planning. 503 without stowage-mgmt.',
+    'Deducts the ingredients (or an item slot\'s items) in stowage-mgmt, earliest expiry first, and stows leftover servings as a portion item. Changes stock; do not call while only planning. 503 without stowage-mgmt.',
     { params: [PLAN, DAY, MEAL], response: ref('CookResult') }],
   ['get', '/api/plans/{id}/prep', 'Plans', 'listPrepSessions', 'List prep sessions', 'Batch cooking sessions of the plan.',
     { params: [PLAN], response: arr(ref('PrepSession')) }],

@@ -19,7 +19,7 @@ function tempDb (t) {
 
 test('migrations run once and record the schema version', (t) => {
   const { db, dir } = tempDb(t)
-  assert.strictEqual(db.prepare('SELECT version FROM schema_version').get().version, 3)
+  assert.strictEqual(db.prepare('SELECT version FROM schema_version').get().version, 4)
   const again = openDb(dir)
   assert.strictEqual(again.prepare('SELECT COUNT(*) AS n FROM schema_version').get().n, 1)
   again.close()

@@ -10,10 +10,12 @@ const planner = require('../planner')
 const STATES = ['draft', 'active', 'archived']
 const TRANSITIONS = { draft: ['active'], active: ['archived'], archived: [] }
 
-// Item ids whose stock a plan view needs: every mapped item and every
-// portion item.
+// Item ids whose stock a plan view needs: every mapped item, every portion
+// item and every item of an item slot.
 function stockItemIds (snapshot) {
-  return snapshot.mappings.map(m => m.itemId).concat((snapshot.portions || []).map(p => p.itemId))
+  const slotItems = []
+  for (const s of snapshot.slots) for (const it of s.items || []) slotItems.push(it.itemId)
+  return snapshot.mappings.map(m => m.itemId).concat((snapshot.portions || []).map(p => p.itemId), slotItems)
 }
 
 module.exports = function registerPlanRoutes (router, ctx) {
@@ -152,7 +154,8 @@ module.exports = function registerPlanRoutes (router, ctx) {
   function emptyOrphanedPortionSlots (planId) {
     ctx.db().prepare(`UPDATE slots SET state = 'empty', eaten_servings = NULL
       WHERE plan_id = ? AND state = 'planned' AND recipe_id IS NULL
-        AND source_item_id IS NULL AND source_prep_id IS NULL AND source_slot_id IS NULL`).run(planId)
+        AND source_item_id IS NULL AND source_prep_id IS NULL AND source_slot_id IS NULL
+        AND NOT EXISTS (SELECT 1 FROM slot_items WHERE slot_items.slot_id = slots.id)`).run(planId)
   }
 
   // Slots
@@ -164,13 +167,47 @@ module.exports = function registerPlanRoutes (router, ctx) {
     return { day, mealId: meal.id }
   }
 
-  // Validates one slot body and assigns it. body {} or without recipeId and
-  // portionSource empties the slot.
-  function assignSlot (repos, plan, day, mealId, body) {
+  // SPEC 2.2.1: validates an item slot body and reads item names from
+  // stowage-mgmt when it is available.
+  async function itemSlotData (body) {
+    const list = body.items
+    if (!Array.isArray(list) || !list.length) v.fail('items must be a non-empty list')
+    if (list.length > 50) v.fail('items may hold at most 50 entries')
+    const seen = new Set()
+    const items = list.map((it, i) => {
+      if (!v.isObject(it)) v.fail(`items[${i}] must be an object`)
+      v.str(it, 'itemId', { required: true })
+      v.num(it, 'quantity', { required: true, integer: true, min: 1 })
+      v.str(it, 'name', { max: 200 })
+      if (seen.has(it.itemId)) v.fail(`item ${it.itemId} is listed twice`)
+      seen.add(it.itemId)
+      if (ctx.repos().portions.get(it.itemId)) v.fail('portion items are eaten through a portion source, not as items')
+      return { itemId: it.itemId, quantity: it.quantity, name: it.name || null }
+    })
+    const s = ctx.stowage()
+    if (s && s.isAvailable()) {
+      const found = await s.getItems(items.map(i => i.itemId))
+      const byId = new Map(found.map(f => [f.id, f]))
+      const missing = items.find(i => !byId.has(i.itemId))
+      if (missing) v.fail(`unknown stowage item ${missing.itemId}`)
+      for (const i of items) i.name = byId.get(i.itemId).name
+    }
+    return { items }
+  }
+
+  function isItemBody (body) {
+    return v.isObject(body) && body.items !== undefined && !body.recipeId && !body.portionSource
+  }
+
+  // Validates one slot body and assigns it. body {} or without recipeId,
+  // portionSource and items empties the slot. itemData: itemSlotData(body),
+  // resolved beforehand because it reads stowage-mgmt.
+  function assignSlot (repos, plan, day, mealId, body, itemData) {
     const existing = repos.slots.getAt(plan.id, day, mealId)
     if (existing && (existing.state === 'cooked' || existing.state === 'cooking')) {
       throw new ConflictError(existing.state === 'cooked' ? 'slot is cooked' : 'slot has a cook in progress; retry the cook')
     }
+    if (itemData) return repos.slots.assign(plan.id, day, mealId, itemData)
     if (!v.isObject(body) || (!body.recipeId && !body.portionSource)) {
       return repos.slots.assign(plan.id, day, mealId, null)
     }
@@ -207,12 +244,13 @@ module.exports = function registerPlanRoutes (router, ctx) {
     return repos.slots.assign(plan.id, day, mealId, { portionSource: { [keys[0]]: ps[keys[0]] }, eatenServings: body.eaten })
   }
 
-  router.put('/api/plans/:id/slots/:day/:meal', h((req, res) => {
+  router.put('/api/plans/:id/slots/:day/:meal', h(async (req, res) => {
     const repos = ctx.repos()
     const plan = repos.plans.get(req.params.id)
     if (!plan) throw new NotFoundError('plan not found')
     const { day, mealId } = slotParams(req, plan)
-    res.json(assignSlot(repos, plan, day, mealId, req.body))
+    const itemData = isItemBody(req.body) ? await itemSlotData(req.body) : null
+    res.json(assignSlot(repos, plan, day, mealId, req.body, itemData))
   }))
 
   // Several slots in one transaction (SPEC 6.1): all are assigned or none.
@@ -225,6 +263,16 @@ module.exports = function registerPlanRoutes (router, ctx) {
       v.fail('slots must be a non-empty list of { day, meal, ... }')
     }
     if (req.body.slots.length > 1000) v.fail('at most 1000 slots per request')
+    const itemData = []
+    for (const [i, entry] of req.body.slots.entries()) {
+      if (!isItemBody(entry)) continue
+      try {
+        itemData[i] = await itemSlotData(entry)
+      } catch (err) {
+        if (err instanceof HttpError) err.message = `slots[${i}]: ${err.message}`
+        throw err
+      }
+    }
     const seen = new Set()
     runInTransaction(ctx.db(), () => {
       req.body.slots.forEach((entry, i) => {
@@ -236,7 +284,7 @@ module.exports = function registerPlanRoutes (router, ctx) {
         if (seen.has(key)) v.fail(`${at}: day ${entry.day} meal ${entry.meal} is listed twice`)
         seen.add(key)
         try {
-          assignSlot(repos, plan, entry.day, entry.meal, entry)
+          assignSlot(repos, plan, entry.day, entry.meal, entry, itemData[i])
         } catch (err) {
           if (err instanceof HttpError) err.message = `${at}: ${err.message}`
           throw err

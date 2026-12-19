@@ -61,6 +61,11 @@ function isPortionSlot (slot) {
   return !slot.recipeId && Boolean(slot.portionSource)
 }
 
+// SPEC 2.2: a slot filled with stowage items instead of a recipe.
+function isItemSlot (slot) {
+  return !slot.recipeId && !slot.portionSource && Array.isArray(slot.items) && slot.items.length > 0
+}
+
 // Planned events that need ingredients (SPEC 2.1, 2.19): planned recipe
 // slots and planned prep sessions, each with its cooked servings, and planned
 // base prep sessions with their ingredient and amount, in date order.
@@ -119,6 +124,7 @@ module.exports = {
   cookedServings,
   isRecipeSlot,
   isPortionSlot,
+  isItemSlot,
   plannedCookEvents,
   slotAt
 }
