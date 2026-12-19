@@ -527,6 +527,13 @@ module.exports = function registerPlanRoutes (router, ctx) {
     }))
   }))
 
+  router.get('/api/plans/:id/shopping-list.checklist.json', h(async (req, res) => {
+    const { snapshot, list } = await shoppingList(req.params.id)
+    res.json(planner.renderShoppingListChecklist(list, {
+      name: `Shopping: ${snapshot.plan.name} (${snapshot.plan.startDate})`
+    }))
+  }))
+
   router.get('/api/plans/:id/portion-suggestions', h((req, res) => {
     const snapshot = snapshotOr404(req.params.id)
     res.json(planner.portionSuggestions(snapshot, ctx.config()))

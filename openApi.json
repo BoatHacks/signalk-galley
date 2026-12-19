@@ -2271,6 +2271,50 @@
         "x-signalk-access": "readonly"
       }
     },
+    "/api/plans/{id}/shopping-list.checklist.json": {
+      "get": {
+        "tags": [
+          "Planner"
+        ],
+        "operationId": "getShoppingListChecklist",
+        "summary": "Shopping list as a signalk-checklist document",
+        "description": "The shopping list in the format signalk-checklist's POST /plugins/signalk-checklist/lists/import reads: one section per category, one unchecked item per line.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistDocument"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          }
+        ],
+        "x-signalk-access": "readonly"
+      }
+    },
     "/api/plans/{id}/portion-suggestions": {
       "get": {
         "tags": [
@@ -4636,6 +4680,40 @@
                   }
                 }
               }
+            }
+          }
+        }
+      },
+      "ChecklistDocument": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "section",
+                    "item"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "checked": {
+                  "description": "items only; always false",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "type",
+                "label"
+              ]
             }
           }
         }

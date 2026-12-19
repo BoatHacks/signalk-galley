@@ -349,6 +349,10 @@ const schemas = Object.assign({
     })),
     unresolved: arr(obj({ recipeId: S, recipeName: S, lines: SA, usedBy: arr(ref('UsedBy')) }))
   }),
+  ChecklistDocument: obj({
+    name: S,
+    items: arr(obj({ type: en(['section', 'item']), label: S, checked: d('items only; always false', B) }, ['type', 'label']))
+  }),
   PortionSuggestion: obj({
     id: d('pass to POST .../portion-suggestions/apply; stable while the plan is unchanged', S),
     sourceKind: en(['prep', 'slot']),
@@ -555,6 +559,9 @@ const ROUTES = [
     { params: [PLAN], response: ref('ShoppingList') }],
   ['get', '/api/plans/{id}/shopping-list.txt', 'Planner', 'getShoppingListText', 'Shopping list as plain text', 'Grouped by category, for printing or sharing.',
     { params: [PLAN], text: true }],
+  ['get', '/api/plans/{id}/shopping-list.checklist.json', 'Planner', 'getShoppingListChecklist', 'Shopping list as a signalk-checklist document',
+    'The shopping list in the format signalk-checklist\'s POST /plugins/signalk-checklist/lists/import reads: one section per category, one unchecked item per line.',
+    { params: [PLAN], response: ref('ChecklistDocument') }],
   ['get', '/api/plans/{id}/portion-suggestions', 'Planner', 'listPortionSuggestions', 'Empty slots that planned extra servings could fill',
     'For prep sessions and recipe slots with servings above eaten: empty slots within the shelf life, earliest first.',
     { params: [PLAN], response: arr(ref('PortionSuggestion')) }],

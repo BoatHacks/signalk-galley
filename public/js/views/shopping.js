@@ -1,7 +1,8 @@
 // Shopping tab: shopping list grouped by category, requirements, print and
-// copy as text. It never changes stowage-mgmt (SPEC 7).
+// copy as text, export to signalk-checklist. It never changes stowage-mgmt
+// (SPEC 7).
 import { html, useState, useEffect } from '../lib.js'
-import { api, enc, BASE } from '../api.js'
+import { api, enc, BASE, exportShoppingListToChecklist } from '../api.js'
 import { currentPlan, config, names, lastUpdated, reportError, showToast } from '../store.js'
 import { formatAmount, groupByCategory, requirementTheme } from '../helpers.js'
 import { Panel, Btn, Toggle, Empty, Tag } from '../components.js'
@@ -44,6 +45,13 @@ export function ShoppingView () {
     } catch (err) { reportError(err) }
   }
 
+  async function toChecklist () {
+    try {
+      const created = await exportShoppingListToChecklist(plan.id)
+      showToast('Exported to Checklist as "' + created.name + '"', 'green')
+    } catch (err) { reportError(err) }
+  }
+
   return html`<div class="shopping">
     <div class="toolbar no-print">
       <div class="toolbar-main"><${Toggle} value=${!showReq} onChange=${v => setShowReq(!v)} labels=${['TO BUY', 'ALL NEEDED']} /></div>
@@ -51,6 +59,7 @@ export function ShoppingView () {
         <${Btn} onClick=${() => window.print()}><i class="bi bi-printer"></i> Print<//>
         <${Btn} onClick=${copy}><i class="bi bi-clipboard"></i> Copy<//>
         <a class="btn" href=${BASE + '/plans/' + enc(plan.id) + '/shopping-list.txt'} download=${plan.name + '.txt'}><i class="bi bi-download"></i> .txt</a>
+        <${Btn} onClick=${toChecklist} disabled=${!list || !list.lines.length} title="Create a list in signalk-checklist"><i class="bi bi-list-check"></i> To Checklist<//>
       </div>
     </div>
     <h2 class="print-title">${plan.name}: ${showReq ? 'ingredients needed' : 'shopping list'} (${plan.startDate}, ${plan.days} days)</h2>
