@@ -121,7 +121,8 @@ function build (entries, source, warn) {
       openedStorageClass: s.openedStorageClass || null,
       allergens,
       foodClasses: classes.slice().sort(),
-      off: { vegan: vegan || null, vegetarian: vegetarian || null }
+      off: { vegan: vegan || null, vegetarian: vegetarian || null },
+      ...(s.basePrep ? { basePrep: s.basePrep } : {})
     })
   }
   return out

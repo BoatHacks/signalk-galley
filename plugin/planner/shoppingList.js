@@ -6,7 +6,7 @@ const { formatAmount } = require('./units')
 // Mapping used for pack rounding: the preferred one, else the largest pack.
 // Opened mappings never count.
 function packMapping (ingredientId, mappings) {
-  const candidates = mappings.filter(m => m.ingredientId === ingredientId && !m.opened)
+  const candidates = mappings.filter(m => m.ingredientId === ingredientId && !m.opened && !m.prepared)
   if (!candidates.length) return null
   const preferred = candidates.filter(m => m.preferred)
   const pool = preferred.length ? preferred : candidates

@@ -1586,6 +1586,290 @@
         ]
       }
     },
+    "/api/plans/{id}/base-prep": {
+      "get": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "List base prep sessions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BasePrepSession"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Add a base prep session: one ingredient prepared ahead for the listed slots",
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasePrepSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BasePrepSession"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plans/{id}/base-prep/{basePrepId}": {
+      "put": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Update a base prep session",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasePrepSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "basePrepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BasePrepSession"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Delete a base prep session",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "basePrepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/plans/{id}/base-prep/{basePrepId}/skip": {
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "summary": "Skip a base prep session",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasePrepSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "basePrepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/plans/{id}/base-prep/{basePrepId}/cook": {
+      "post": {
+        "tags": [
+          "Cooking"
+        ],
+        "summary": "Cook a base prep session: deduct the raw ingredient and stow the prepared amount",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "basePrepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/plans/{id}/requirements": {
       "get": {
         "tags": [
@@ -1919,6 +2203,118 @@
         }
       }
     },
+    "/api/plans/{id}/base-prep-offer": {
+      "get": {
+        "tags": [
+          "Planner"
+        ],
+        "summary": "Ingredients with base prep steps that recur across planned meals, grouped into batches",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/plans/{id}/base-prep-offer/apply": {
+      "post": {
+        "tags": [
+          "Planner"
+        ],
+        "summary": "Turn the chosen uses into base prep sessions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "uses"
+                ],
+                "properties": {
+                  "uses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "integer"
+                        },
+                        "meal": {
+                          "type": "string"
+                        },
+                        "ingredientId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/portions": {
       "get": {
         "tags": [
@@ -2050,6 +2446,35 @@
             "items": {
               "type": "string"
             }
+          },
+          "basePrep": {
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "refAmount": {
+                "nullable": true,
+                "type": "number"
+              },
+              "activeMinutes": {
+                "nullable": true,
+                "type": "integer"
+              },
+              "cookMinutes": {
+                "nullable": true,
+                "type": "integer"
+              },
+              "chilledShelfLifeDays": {
+                "nullable": true,
+                "type": "integer"
+              },
+              "frozenShelfLifeDays": {
+                "nullable": true,
+                "type": "integer"
+              }
+            }
           }
         }
       },
@@ -2077,6 +2502,13 @@
           "sourceMappingId": {
             "nullable": true,
             "type": "string"
+          },
+          "basePrepId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "prepared": {
+            "type": "boolean"
           }
         }
       },
@@ -2417,6 +2849,49 @@
           }
         }
       },
+      "BasePrepSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "day": {
+            "type": "integer"
+          },
+          "ingredientId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "stockAmount": {
+            "type": "number"
+          },
+          "storage": {
+            "type": "string",
+            "enum": [
+              "chilled",
+              "frozen"
+            ]
+          },
+          "state": {
+            "type": "string"
+          },
+          "cookedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "slotIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "PlanView": {
         "type": "object",
         "properties": {
@@ -2433,6 +2908,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PrepSession"
+            }
+          },
+          "basePrep": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BasePrepSession"
             }
           },
           "conflicts": {

@@ -98,6 +98,7 @@ module.exports = function registerPlanRoutes (router, ctx) {
       plan: snapshot.plan,
       slots: snapshot.slots,
       prep: snapshot.prep,
+      basePrep: snapshot.basePrep,
       conflicts: planner.findConflicts(snapshot, ctx.config(), stock),
       stockKnown: Boolean(stock)
     })
@@ -292,6 +293,122 @@ module.exports = function registerPlanRoutes (router, ctx) {
     const p = prepOr404(plan, req.params.prepId)
     const result = await ctx.cook().cook(plan.id, 'prep', p.id)
     res.json(Object.assign({ prep: ctx.repos().prep.get(p.id) }, result))
+  }))
+
+  // Base prep sessions (SPEC 2.19)
+  function basePrepBody (body, plan, creating) {
+    const repos = ctx.repos()
+    if (!v.isObject(body)) v.fail('body must be an object')
+    v.num(body, 'day', { required: creating, integer: true })
+    if (typeof body.day === 'number' && body.day >= plan.days) v.fail('day is after the plan ends')
+    v.str(body, 'ingredientId', { required: creating })
+    if (body.ingredientId) {
+      const ing = repos.ingredients.get(body.ingredientId)
+      if (!ing) v.fail('unknown ingredient')
+      if (ing.untracked) v.fail('an untracked ingredient has no amounts to prepare')
+    }
+    v.num(body, 'amount', { required: creating, min: 0 })
+    v.num(body, 'stockAmount', { min: 0 })
+    const amount = body.amount !== undefined ? body.amount : null
+    if (creating && !(amount > 0) && !(body.stockAmount > 0)) v.fail('amount or stockAmount must be greater than 0')
+    v.str(body, 'storage', { required: creating, oneOf: PORTION_STORAGE })
+    v.strList(body, 'slotIds')
+    for (const id of body.slotIds || []) {
+      const s = repos.slots.get(id)
+      if (!s || s.planId !== plan.id || !s.recipeId) v.fail(`slotIds: ${id} is not a recipe slot in this plan`)
+    }
+    const out = {}
+    for (const k of ['day', 'ingredientId', 'amount', 'stockAmount', 'storage', 'slotIds']) if (body[k] !== undefined) out[k] = body[k]
+    return out
+  }
+
+  // A slot is served for one ingredient by at most one planned or cooked
+  // session (ARCHITECTURE.md 2.4).
+  function checkServedOnce (planId, ingredientId, slotIds, exceptId) {
+    const taken = new Set()
+    for (const bp of ctx.repos().basePrep.listForPlan(planId)) {
+      if (bp.id === exceptId || bp.ingredientId !== ingredientId || bp.state === 'skipped') continue
+      for (const id of bp.slotIds) taken.add(id)
+    }
+    const dup = slotIds.find(id => taken.has(id))
+    if (dup) throw new ConflictError(`slot ${dup} is already served by another base prep session of this ingredient`)
+  }
+
+  function basePrepOr404 (plan, basePrepId) {
+    const bp = ctx.repos().basePrep.get(basePrepId)
+    if (!bp || bp.planId !== plan.id) throw new NotFoundError('base prep session not found')
+    return bp
+  }
+
+  router.get('/api/plans/:id/base-prep', h((req, res) => {
+    const plan = planOr404(req.params.id)
+    res.json(ctx.repos().basePrep.listForPlan(plan.id))
+  }))
+
+  router.post('/api/plans/:id/base-prep', h((req, res) => {
+    const plan = planOr404(req.params.id)
+    const data = basePrepBody(req.body, plan, true)
+    checkServedOnce(plan.id, data.ingredientId, data.slotIds || [])
+    res.status(201).json(ctx.repos().basePrep.create(plan.id, data))
+  }))
+
+  router.put('/api/plans/:id/base-prep/:basePrepId', h((req, res) => {
+    const plan = planOr404(req.params.id)
+    const bp = basePrepOr404(plan, req.params.basePrepId)
+    if (bp.state === 'cooked' || bp.state === 'cooking') throw new ConflictError(`base prep session is ${bp.state}`)
+    const data = basePrepBody(req.body, plan, false)
+    const merged = Object.assign({}, bp, data)
+    if (!(merged.amount > 0) && !(merged.stockAmount > 0)) v.fail('amount or stockAmount must be greater than 0')
+    checkServedOnce(plan.id, merged.ingredientId, merged.slotIds, bp.id)
+    const updated = ctx.repos().basePrep.update(bp.id, data)
+    res.json(bp.state === 'skipped' ? ctx.repos().basePrep.setState(bp.id, 'planned') : updated)
+  }))
+
+  router.delete('/api/plans/:id/base-prep/:basePrepId', h((req, res) => {
+    const plan = planOr404(req.params.id)
+    const bp = basePrepOr404(plan, req.params.basePrepId)
+    if (bp.state === 'cooked' || bp.state === 'cooking') throw new ConflictError(`base prep session is ${bp.state}`)
+    ctx.repos().basePrep.remove(bp.id)
+    res.status(204).end()
+  }))
+
+  router.post('/api/plans/:id/base-prep/:basePrepId/skip', h((req, res) => {
+    const plan = planOr404(req.params.id)
+    const bp = basePrepOr404(plan, req.params.basePrepId)
+    if (bp.state !== 'planned') throw new ConflictError('only a planned base prep session can be skipped')
+    res.json(ctx.repos().basePrep.setState(bp.id, 'skipped'))
+  }))
+
+  router.post('/api/plans/:id/base-prep/:basePrepId/cook', h(async (req, res) => {
+    const plan = planOr404(req.params.id)
+    const bp = basePrepOr404(plan, req.params.basePrepId)
+    if (!(bp.amount > 0) && bp.state === 'planned') throw new ConflictError('nothing to prepare: this base prep session uses prepared stock only')
+    const result = await ctx.cook().cook(plan.id, 'basePrep', bp.id)
+    res.json(Object.assign({ basePrep: ctx.repos().basePrep.get(bp.id) }, result))
+  }))
+
+  router.get('/api/plans/:id/base-prep-offer', h(async (req, res) => {
+    const snapshot = snapshotOr404(req.params.id)
+    const stock = await stockFor(snapshot).catch(() => null)
+    res.json(Object.assign({ stockKnown: Boolean(stock) }, planner.basePrepOffer(snapshot, ctx.config(), stock)))
+  }))
+
+  router.post('/api/plans/:id/base-prep-offer/apply', h(async (req, res) => {
+    const snapshot = snapshotOr404(req.params.id)
+    const stock = await stockFor(snapshot).catch(() => null)
+    if (!v.isObject(req.body) || !Array.isArray(req.body.uses)) v.fail('uses must be a list of { day, meal, ingredientId }')
+    req.body.uses.forEach((u, i) => {
+      if (!v.isObject(u) || !Number.isInteger(u.day) || typeof u.meal !== 'string' || typeof u.ingredientId !== 'string') {
+        v.fail(`uses[${i}] must be { day, meal, ingredientId }`)
+      }
+    })
+    const result = planner.applyBasePrepOffer(planner.basePrepOffer(snapshot, ctx.config(), stock), req.body.uses)
+    const repos = ctx.repos()
+    const created = []
+    runInTransaction(ctx.db(), () => {
+      for (const s of result.sessions) created.push(repos.basePrep.create(snapshot.plan.id, s, true))
+    })
+    res.json({ basePrep: created, unknown: result.unknown })
   }))
 
   // Planner views
