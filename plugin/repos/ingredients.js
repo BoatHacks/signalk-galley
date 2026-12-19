@@ -1,6 +1,25 @@
 const { newId, bool, numOrNull, strOrNull } = require('./util')
 const { runInTransaction } = require('../tx')
 
+// Base prep steps (SPEC 2.19), or null when no label is set.
+function basePrepFromRow (row) {
+  if (!row.base_prep_label) return null
+  return {
+    label: row.base_prep_label,
+    refAmount: row.base_prep_ref_amount,
+    activeMinutes: row.base_prep_active_minutes,
+    cookMinutes: row.base_prep_cook_minutes,
+    chilledShelfLifeDays: row.base_prep_chilled_days,
+    frozenShelfLifeDays: row.base_prep_frozen_days
+  }
+}
+
+function basePrepValues (bp) {
+  const b = bp || {}
+  return [strOrNull(bp ? b.label : null), numOrNull(b.refAmount), numOrNull(b.activeMinutes), numOrNull(b.cookMinutes),
+    numOrNull(b.chilledShelfLifeDays), numOrNull(b.frozenShelfLifeDays)]
+}
+
 function createIngredientsRepo (db) {
   const children = [
     ['ingredient_aliases', 'alias', 'aliases'],
@@ -21,7 +40,8 @@ function createIngredientsRepo (db) {
       baseUnit: row.base_unit,
       storageClass: row.storage_class,
       openedShelfLifeDays: row.opened_shelf_life_days,
-      openedStorageClass: row.opened_storage_class
+      openedStorageClass: row.opened_storage_class,
+      basePrep: basePrepFromRow(row)
     }
     for (const [table, column, key] of children) o[key] = childValues(table, column, row.id)
     return o
@@ -49,10 +69,12 @@ function createIngredientsRepo (db) {
     const id = data.id || newId()
     runInTransaction(db, () => {
       db.prepare(`INSERT INTO ingredients
-        (id, name, category, untracked, base_unit, storage_class, opened_shelf_life_days, opened_storage_class)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(
+        (id, name, category, untracked, base_unit, storage_class, opened_shelf_life_days, opened_storage_class,
+         base_prep_label, base_prep_ref_amount, base_prep_active_minutes, base_prep_cook_minutes, base_prep_chilled_days, base_prep_frozen_days)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
         id, data.name, data.category || 'other', bool(data.untracked), data.baseUnit,
-        data.storageClass || 'ambient', numOrNull(data.openedShelfLifeDays), strOrNull(data.openedStorageClass)
+        data.storageClass || 'ambient', numOrNull(data.openedShelfLifeDays), strOrNull(data.openedStorageClass),
+        ...basePrepValues(data.basePrep)
       )
       writeChildren(id, data)
     })
@@ -65,10 +87,12 @@ function createIngredientsRepo (db) {
     const merged = Object.assign({}, current, data)
     runInTransaction(db, () => {
       db.prepare(`UPDATE ingredients SET name = ?, category = ?, untracked = ?, base_unit = ?,
-        storage_class = ?, opened_shelf_life_days = ?, opened_storage_class = ?, updated_at = datetime('now')
+        storage_class = ?, opened_shelf_life_days = ?, opened_storage_class = ?,
+        base_prep_label = ?, base_prep_ref_amount = ?, base_prep_active_minutes = ?, base_prep_cook_minutes = ?,
+        base_prep_chilled_days = ?, base_prep_frozen_days = ?, updated_at = datetime('now')
         WHERE id = ?`).run(
         merged.name, merged.category, bool(merged.untracked), merged.baseUnit, merged.storageClass,
-        numOrNull(merged.openedShelfLifeDays), strOrNull(merged.openedStorageClass), id
+        numOrNull(merged.openedShelfLifeDays), strOrNull(merged.openedStorageClass), ...basePrepValues(merged.basePrep), id
       )
       writeChildren(id, data)
     })

@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Galley",
-    "description": "Recipe database and provisioning planner for Signal K\n\nAll amounts are in the ingredient's base unit (g, ml or pc). Days are 0-based plan days; day 0 is the plan's start date, negative days are before departure. Errors are `{ \"error\": \"...\" }`. GET routes need Signal K read access, all others read/write access.\n\nBuilding a meal plan (for example with an LLM):\n\n1. `GET /api/webapp-config`: diet tags, allergens, meals, ship date, whether stowage-mgmt is available.\n2. `GET /api/crew`, then `GET /api/recipes?crew=<ids>&excludeConflicts=true` for recipes every crew member can eat. `GET /api/ingredients` names the ingredient ids in recipe lines and dislikes.\n3. `GET /api/stock`, `GET /api/suggestions/expiring` and `GET /api/portions`: what is on board, what should be eaten first, and cooked portions to use up.\n4. `POST /api/plans` (draft), then `PUT /api/plans/{id}` with `dayInfo` for crew changes and passage days.\n5. `PUT /api/plans/{id}/slots` with every slot in one call. A recipe slot with servings above eaten makes leftovers; `GET` and `POST .../portion-suggestions/apply` plan them into later empty slots. `GET` and `POST .../prep-offer/apply` move passage meals into prep sessions.\n6. `GET /api/plans/{id}`: replace slots with allergen or diet warnings. `GET .../requirements` and `GET .../shopping-list` show what has to be bought.\n\nPlanning never changes stowage-mgmt stock; only the cook routes do.",
+    "description": "Recipe database and provisioning planner for Signal K\n\nAll amounts are in the ingredient's base unit (g, ml or pc). Days are 0-based plan days; day 0 is the plan's start date, negative days are before departure. Errors are `{ \"error\": \"...\" }`. GET routes need Signal K read access, all others read/write access.\n\nBuilding a meal plan (for example with an LLM):\n\n1. `GET /api/webapp-config`: diet tags, allergens, meals, ship date, whether stowage-mgmt is available.\n2. `GET /api/crew`, then `GET /api/recipes?crew=<ids>&excludeConflicts=true` for recipes every crew member can eat. `GET /api/ingredients` names the ingredient ids in recipe lines and dislikes.\n3. `GET /api/stock`, `GET /api/suggestions/expiring` and `GET /api/portions`: what is on board, what should be eaten first, and cooked portions to use up.\n4. `POST /api/plans` (draft), then `PUT /api/plans/{id}` with `dayInfo` for crew changes and passage days.\n5. `PUT /api/plans/{id}/slots` with every slot in one call. A recipe slot with servings above eaten makes leftovers; `GET` and `POST .../portion-suggestions/apply` plan them into later empty slots. `GET` and `POST .../prep-offer/apply` move passage meals into prep sessions; `GET` and `POST .../base-prep-offer/apply` batch single ingredients such as boiled potatoes.\n6. `GET /api/plans/{id}`: replace slots with allergen or diet warnings. `GET .../requirements` and `GET .../shopping-list` show what has to be bought.\n\nPlanning never changes stowage-mgmt stock; only the cook routes do.",
     "version": "0.0.0",
     "license": {
       "name": "EUPL-1.2",
@@ -1827,6 +1827,318 @@
         "x-signalk-access": "readwrite"
       }
     },
+    "/api/plans/{id}/base-prep": {
+      "get": {
+        "tags": [
+          "Plans"
+        ],
+        "operationId": "listBasePrepSessions",
+        "summary": "List base prep sessions",
+        "description": "Single ingredients prepared ahead in bulk (SPEC 2.19), e.g. potatoes boiled for three meals.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BasePrepSession"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          }
+        ],
+        "x-signalk-access": "readonly"
+      },
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "operationId": "createBasePrepSession",
+        "summary": "Add a base prep session",
+        "description": "Prepares an amount of one ingredient on a day for the listed recipe slots, whose lines of that ingredient then add nothing to requirements. amount or stockAmount must be above 0. 409 when a slot is already served for that ingredient.",
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasePrepSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BasePrepSessionCreate"
+              }
+            }
+          }
+        },
+        "x-signalk-access": "readwrite"
+      }
+    },
+    "/api/plans/{id}/base-prep/{basePrepId}": {
+      "put": {
+        "tags": [
+          "Plans"
+        ],
+        "operationId": "updateBasePrepSession",
+        "summary": "Update a base prep session",
+        "description": "Fields left out keep their value. 409 once cooked.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasePrepSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          },
+          {
+            "name": "basePrepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "base prep session id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BasePrepSessionUpdate"
+              }
+            }
+          }
+        },
+        "x-signalk-access": "readwrite"
+      },
+      "delete": {
+        "tags": [
+          "Plans"
+        ],
+        "operationId": "deleteBasePrepSession",
+        "summary": "Delete a base prep session",
+        "description": "The served slots count their lines again. 409 once cooked.",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          },
+          {
+            "name": "basePrepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "base prep session id"
+          }
+        ],
+        "x-signalk-access": "readwrite"
+      }
+    },
+    "/api/plans/{id}/base-prep/{basePrepId}/skip": {
+      "post": {
+        "tags": [
+          "Plans"
+        ],
+        "operationId": "skipBasePrepSession",
+        "summary": "Skip a base prep session",
+        "description": "Only a planned session; the served slots count their lines again.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasePrepSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          },
+          {
+            "name": "basePrepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "base prep session id"
+          }
+        ],
+        "x-signalk-access": "readwrite"
+      }
+    },
+    "/api/plans/{id}/base-prep/{basePrepId}/cook": {
+      "post": {
+        "tags": [
+          "Cooking"
+        ],
+        "operationId": "cookBasePrepSession",
+        "summary": "Cook a base prep session",
+        "description": "Deducts the raw ingredient and stows the prepared amount as an item only the served slots use. Changes stock. 409 for a stock-only session (amount 0); 503 without stowage-mgmt.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          },
+          {
+            "name": "basePrepId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "base prep session id"
+          }
+        ],
+        "x-signalk-access": "readwrite"
+      }
+    },
     "/api/plans/{id}/requirements": {
       "get": {
         "tags": [
@@ -2229,6 +2541,157 @@
         "x-signalk-access": "readwrite"
       }
     },
+    "/api/plans/{id}/base-prep-offer": {
+      "get": {
+        "tags": [
+          "Planner"
+        ],
+        "operationId": "getBasePrepOffer",
+        "summary": "Ingredients worth preparing in bulk",
+        "description": "For ingredients with base prep steps: planned slots that use them, grouped by shelf life into batches (SPEC 2.20), with amount, stock amount and minutes saved.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BasePrepOffer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          }
+        ],
+        "x-signalk-access": "readonly"
+      }
+    },
+    "/api/plans/{id}/base-prep-offer/apply": {
+      "post": {
+        "tags": [
+          "Planner"
+        ],
+        "operationId": "applyBasePrepOffer",
+        "summary": "Turn chosen uses into base prep sessions",
+        "description": "Creates base prep sessions for the chosen slot and ingredient pairs; pairs not in the current offer come back in unknown.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "basePrep": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BasePrepSession"
+                      }
+                    },
+                    "unknown": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "type": "integer"
+                          },
+                          "meal": {
+                            "type": "string"
+                          },
+                          "ingredientId": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "plan id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "uses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "day": {
+                          "type": "integer"
+                        },
+                        "meal": {
+                          "description": "meal id",
+                          "type": "string"
+                        },
+                        "ingredientId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "day",
+                        "meal",
+                        "ingredientId"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "uses"
+                ]
+              }
+            }
+          }
+        },
+        "x-signalk-access": "readwrite"
+      }
+    },
     "/api/portions": {
       "get": {
         "tags": [
@@ -2570,6 +3033,40 @@
                 "gelatin"
               ]
             }
+          },
+          "basePrep": {
+            "description": "base prep steps (SPEC 2.19), e.g. potatoes peeled and boiled; null for none. Needs a chilled or a frozen shelf life.",
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "label": {
+                "description": "e.g. \"peeled and boiled\"",
+                "type": "string"
+              },
+              "refAmount": {
+                "description": "base-unit amount activeMinutes refers to",
+                "nullable": true,
+                "type": "number"
+              },
+              "activeMinutes": {
+                "description": "peeling, cutting per refAmount",
+                "nullable": true,
+                "type": "integer"
+              },
+              "cookMinutes": {
+                "description": "per batch",
+                "nullable": true,
+                "type": "integer"
+              },
+              "chilledShelfLifeDays": {
+                "nullable": true,
+                "type": "integer"
+              },
+              "frozenShelfLifeDays": {
+                "nullable": true,
+                "type": "integer"
+              }
+            }
           }
         }
       },
@@ -2605,6 +3102,16 @@
             "readOnly": true,
             "nullable": true,
             "type": "string"
+          },
+          "prepared": {
+            "description": "the item holds the ingredient already in its base prep form (bought or prepared earlier); packSize is the raw amount it replaces",
+            "type": "boolean"
+          },
+          "basePrepId": {
+            "readOnly": true,
+            "description": "set on the item a cooked base prep session created",
+            "nullable": true,
+            "type": "string"
           }
         }
       },
@@ -2618,6 +3125,9 @@
             "type": "number"
           },
           "preferred": {
+            "type": "boolean"
+          },
+          "prepared": {
             "type": "boolean"
           }
         },
@@ -2636,6 +3146,9 @@
             "type": "number"
           },
           "preferred": {
+            "type": "boolean"
+          },
+          "prepared": {
             "type": "boolean"
           }
         }
@@ -3377,6 +3890,225 @@
           }
         }
       },
+      "BasePrepSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "readOnly": true,
+            "type": "string"
+          },
+          "planId": {
+            "readOnly": true,
+            "type": "string"
+          },
+          "day": {
+            "description": "0-based plan day; negative before departure",
+            "type": "integer"
+          },
+          "ingredientId": {
+            "description": "a tracked ingredient with base prep steps",
+            "type": "string"
+          },
+          "amount": {
+            "description": "raw base-unit amount to prepare; 0 when stock covers everything",
+            "type": "number"
+          },
+          "stockAmount": {
+            "description": "raw base-unit amount taken from prepared items in stock",
+            "type": "number"
+          },
+          "storage": {
+            "type": "string",
+            "enum": [
+              "chilled",
+              "frozen"
+            ]
+          },
+          "slotIds": {
+            "description": "planned recipe slots of this plan the session serves",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "state": {
+            "readOnly": true,
+            "type": "string",
+            "enum": [
+              "planned",
+              "cooking",
+              "cooked",
+              "skipped"
+            ]
+          },
+          "cookedAt": {
+            "readOnly": true,
+            "nullable": true,
+            "type": "string"
+          }
+        }
+      },
+      "BasePrepSessionCreate": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "description": "0-based plan day; negative before departure",
+            "type": "integer"
+          },
+          "ingredientId": {
+            "description": "a tracked ingredient with base prep steps",
+            "type": "string"
+          },
+          "amount": {
+            "description": "raw base-unit amount to prepare; 0 when stock covers everything",
+            "type": "number"
+          },
+          "stockAmount": {
+            "description": "raw base-unit amount taken from prepared items in stock",
+            "type": "number"
+          },
+          "storage": {
+            "type": "string",
+            "enum": [
+              "chilled",
+              "frozen"
+            ]
+          },
+          "slotIds": {
+            "description": "planned recipe slots of this plan the session serves",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "day",
+          "ingredientId",
+          "amount",
+          "storage"
+        ]
+      },
+      "BasePrepSessionUpdate": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "description": "0-based plan day; negative before departure",
+            "type": "integer"
+          },
+          "ingredientId": {
+            "description": "a tracked ingredient with base prep steps",
+            "type": "string"
+          },
+          "amount": {
+            "description": "raw base-unit amount to prepare; 0 when stock covers everything",
+            "type": "number"
+          },
+          "stockAmount": {
+            "description": "raw base-unit amount taken from prepared items in stock",
+            "type": "number"
+          },
+          "storage": {
+            "type": "string",
+            "enum": [
+              "chilled",
+              "frozen"
+            ]
+          },
+          "slotIds": {
+            "description": "planned recipe slots of this plan the session serves",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "BasePrepOffer": {
+        "type": "object",
+        "properties": {
+          "stockKnown": {
+            "type": "boolean"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "ingredientId": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "prepDay": {
+                  "type": "integer"
+                },
+                "storage": {
+                  "type": "string",
+                  "enum": [
+                    "chilled",
+                    "frozen"
+                  ]
+                },
+                "shelfLife": {
+                  "type": "integer"
+                },
+                "needed": {
+                  "description": "raw amount the group's slots need",
+                  "type": "number"
+                },
+                "stockAmount": {
+                  "description": "covered by prepared items in stock",
+                  "type": "number"
+                },
+                "amount": {
+                  "description": "to prepare",
+                  "type": "number"
+                },
+                "skipPrep": {
+                  "description": "stock covers the whole group",
+                  "type": "boolean"
+                },
+                "minutes": {
+                  "description": "galley minutes for the batch",
+                  "type": "number"
+                },
+                "minutesSeparate": {
+                  "description": "galley minutes preparing it for each slot separately",
+                  "type": "number"
+                },
+                "uses": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "slotId": {
+                        "type": "string"
+                      },
+                      "day": {
+                        "type": "integer"
+                      },
+                      "mealId": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "minutes": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "PlanWarning": {
         "type": "object",
         "properties": {
@@ -3391,9 +4123,12 @@
               "source-missing",
               "source-skipped",
               "source-window",
-              "source-over-allocated"
+              "source-over-allocated",
+              "base-prep-window",
+              "base-prep-short",
+              "base-prep-stock"
             ],
-            "description": "allergen, diet, dislike: as in RecipeConflict. portion-missing: the portion item is no longer in stock. portion-expired: the portion item expires before the slot's date. source-missing: the portion source was deleted. source-skipped: the portion source was skipped. source-window: the slot is after the source's last day within its shelf life. source-over-allocated: the slots eating from the source eat more servings than it makes."
+            "description": "allergen, diet, dislike: as in RecipeConflict. portion-missing: the portion item is no longer in stock. portion-expired: the portion item expires before the slot's date. source-missing: the portion source was deleted. source-skipped: the portion source was skipped. source-window: the slot is after the source's last day within its shelf life. source-over-allocated: the slots eating from the source eat more servings than it makes. base-prep-window: the slot is after the base prep's last day within its shelf life. base-prep-short: the served slots need more than the session's amount plus stock amount. base-prep-stock: planned stock amounts claim more prepared stock than is on hand."
           },
           "slotId": {
             "type": "string"
@@ -3454,6 +4189,30 @@
           "produced": {
             "description": "source-over-allocated: servings the source makes",
             "type": "number"
+          },
+          "basePrepId": {
+            "description": "base-prep-*",
+            "type": "string"
+          },
+          "prepDay": {
+            "description": "base-prep-window",
+            "type": "integer"
+          },
+          "needed": {
+            "description": "base-prep-short: raw amount the served slots need",
+            "type": "number"
+          },
+          "amount": {
+            "description": "base-prep-short: amount + stock amount of the session",
+            "type": "number"
+          },
+          "claimed": {
+            "description": "base-prep-stock",
+            "type": "number"
+          },
+          "onHand": {
+            "description": "base-prep-stock",
+            "type": "number"
           }
         },
         "required": [
@@ -3480,6 +4239,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PrepSession"
+            }
+          },
+          "basePrep": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BasePrepSession"
             }
           },
           "conflicts": {
@@ -3524,6 +4289,10 @@
           "prep": {
             "description": "prep cooks only",
             "$ref": "#/components/schemas/PrepSession"
+          },
+          "basePrep": {
+            "description": "base prep cooks only",
+            "$ref": "#/components/schemas/BasePrepSession"
           }
         }
       },
@@ -4055,6 +4824,10 @@
                         "description": "an opened pack managed by galley",
                         "type": "boolean"
                       },
+                      "prepared": {
+                        "description": "a prepared item (SPEC 2.19); counts only for slots a base prep session serves",
+                        "type": "boolean"
+                      },
                       "expiresAt": {
                         "type": "string",
                         "format": "date",
@@ -4198,6 +4971,40 @@
                 "gelatin"
               ]
             }
+          },
+          "basePrep": {
+            "description": "base prep steps (SPEC 2.19), e.g. potatoes peeled and boiled; null for none. Needs a chilled or a frozen shelf life.",
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "label": {
+                "description": "e.g. \"peeled and boiled\"",
+                "type": "string"
+              },
+              "refAmount": {
+                "description": "base-unit amount activeMinutes refers to",
+                "nullable": true,
+                "type": "number"
+              },
+              "activeMinutes": {
+                "description": "peeling, cutting per refAmount",
+                "nullable": true,
+                "type": "integer"
+              },
+              "cookMinutes": {
+                "description": "per batch",
+                "nullable": true,
+                "type": "integer"
+              },
+              "chilledShelfLifeDays": {
+                "nullable": true,
+                "type": "integer"
+              },
+              "frozenShelfLifeDays": {
+                "nullable": true,
+                "type": "integer"
+              }
+            }
           }
         },
         "required": [
@@ -4279,6 +5086,40 @@
                 "alcohol",
                 "gelatin"
               ]
+            }
+          },
+          "basePrep": {
+            "description": "base prep steps (SPEC 2.19), e.g. potatoes peeled and boiled; null for none. Needs a chilled or a frozen shelf life.",
+            "nullable": true,
+            "type": "object",
+            "properties": {
+              "label": {
+                "description": "e.g. \"peeled and boiled\"",
+                "type": "string"
+              },
+              "refAmount": {
+                "description": "base-unit amount activeMinutes refers to",
+                "nullable": true,
+                "type": "number"
+              },
+              "activeMinutes": {
+                "description": "peeling, cutting per refAmount",
+                "nullable": true,
+                "type": "integer"
+              },
+              "cookMinutes": {
+                "description": "per batch",
+                "nullable": true,
+                "type": "integer"
+              },
+              "chilledShelfLifeDays": {
+                "nullable": true,
+                "type": "integer"
+              },
+              "frozenShelfLifeDays": {
+                "nullable": true,
+                "type": "integer"
+              }
             }
           }
         },

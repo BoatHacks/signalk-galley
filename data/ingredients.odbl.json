@@ -21,6 +21,14 @@
       "off": {
         "vegan": "yes",
         "vegetarian": "yes"
+      },
+      "basePrep": {
+        "label": "cooked",
+        "refAmount": 500,
+        "activeMinutes": 2,
+        "cookMinutes": 20,
+        "chilledShelfLifeDays": 1,
+        "frozenShelfLifeDays": null
       }
     },
     {
@@ -46,6 +54,14 @@
       "off": {
         "vegan": "maybe",
         "vegetarian": "maybe"
+      },
+      "basePrep": {
+        "label": "cooked",
+        "refAmount": 500,
+        "activeMinutes": 2,
+        "cookMinutes": 12,
+        "chilledShelfLifeDays": 3,
+        "frozenShelfLifeDays": null
       }
     },
     {
@@ -650,6 +666,14 @@
       "off": {
         "vegan": "yes",
         "vegetarian": "yes"
+      },
+      "basePrep": {
+        "label": "peeled and boiled",
+        "refAmount": 1000,
+        "activeMinutes": 15,
+        "cookMinutes": 25,
+        "chilledShelfLifeDays": 3,
+        "frozenShelfLifeDays": null
       }
     },
     {

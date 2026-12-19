@@ -50,8 +50,8 @@ const Conflict = obj({
 }, ['kind', 'crewId', 'ingredientId'])
 
 const PlanWarning = obj({
-  kind: en(['allergen', 'diet', 'dislike', 'portion-missing', 'portion-expired', 'source-missing', 'source-skipped', 'source-window', 'source-over-allocated'],
-    'allergen, diet, dislike: as in RecipeConflict. portion-missing: the portion item is no longer in stock. portion-expired: the portion item expires before the slot\'s date. source-missing: the portion source was deleted. source-skipped: the portion source was skipped. source-window: the slot is after the source\'s last day within its shelf life. source-over-allocated: the slots eating from the source eat more servings than it makes.'),
+  kind: en(['allergen', 'diet', 'dislike', 'portion-missing', 'portion-expired', 'source-missing', 'source-skipped', 'source-window', 'source-over-allocated', 'base-prep-window', 'base-prep-short', 'base-prep-stock'],
+    'allergen, diet, dislike: as in RecipeConflict. portion-missing: the portion item is no longer in stock. portion-expired: the portion item expires before the slot\'s date. source-missing: the portion source was deleted. source-skipped: the portion source was skipped. source-window: the slot is after the source\'s last day within its shelf life. source-over-allocated: the slots eating from the source eat more servings than it makes. base-prep-window: the slot is after the base prep\'s last day within its shelf life. base-prep-short: the served slots need more than the session\'s amount plus stock amount. base-prep-stock: planned stock amounts claim more prepared stock than is on hand.'),
   slotId: S,
   day: I,
   mealId: S,
@@ -67,7 +67,13 @@ const PlanWarning = obj({
   sourceKind: d('source-over-allocated', en(['prep', 'slot'])),
   sourceId: d('source-over-allocated', S),
   allocated: d('source-over-allocated: servings planned from the source', N),
-  produced: d('source-over-allocated: servings the source makes', N)
+  produced: d('source-over-allocated: servings the source makes', N),
+  basePrepId: d('base-prep-*', S),
+  prepDay: d('base-prep-window', I),
+  needed: d('base-prep-short: raw amount the served slots need', N),
+  amount: d('base-prep-short: amount + stock amount of the session', N),
+  claimed: d('base-prep-stock', N),
+  onHand: d('base-prep-stock', N)
 }, ['kind', 'slotId', 'day', 'mealId'])
 
 const ingredientProps = {
@@ -80,7 +86,15 @@ const ingredientProps = {
   openedStorageClass: nul(en(STORAGE_CLASSES)),
   aliases: SA,
   allergens: d('from the configured allergen list', SA),
-  foodClasses: arr(en(FOOD_CLASSES))
+  foodClasses: arr(en(FOOD_CLASSES)),
+  basePrep: d('base prep steps (SPEC 2.19), e.g. potatoes peeled and boiled; null for none. Needs a chilled or a frozen shelf life.', nul(obj({
+    label: d('e.g. "peeled and boiled"', S),
+    refAmount: d('base-unit amount activeMinutes refers to', nul(N)),
+    activeMinutes: d('peeling, cutting per refAmount', nul(I)),
+    cookMinutes: d('per batch', nul(I)),
+    chilledShelfLifeDays: nul(I),
+    frozenShelfLifeDays: nul(I)
+  })))
 }
 
 const recipeLine = obj({
@@ -154,6 +168,7 @@ const stockItem = obj({
   packSize: d('base-unit amount per item, from the mapping', N),
   amount: d('quantity x packSize', N),
   opened: d('an opened pack managed by galley', B),
+  prepared: d('a prepared item (SPEC 2.19); counts only for slots a base prep session serves', B),
   expiresAt: date('stowage-mgmt expiry, or null')
 })
 
@@ -181,10 +196,12 @@ const schemas = Object.assign({
     packSize: d('base-unit amount one item holds', N),
     preferred: d('used for pack rounding on the shopping list; one per ingredient', B),
     opened: ro(d('an opened-pack mapping created by cooking', B)),
-    sourceMappingId: ro(nul(S))
+    sourceMappingId: ro(nul(S)),
+    prepared: d('the item holds the ingredient already in its base prep form (bought or prepared earlier); packSize is the raw amount it replaces', B),
+    basePrepId: ro(d('set on the item a cooked base prep session created', nul(S)))
   }),
-  MappingCreate: obj({ itemId: S, packSize: N, preferred: B }, ['itemId', 'packSize']),
-  MappingUpdate: obj({ itemId: S, packSize: N, preferred: B }),
+  MappingCreate: obj({ itemId: S, packSize: N, preferred: B, prepared: B }, ['itemId', 'packSize']),
+  MappingUpdate: obj({ itemId: S, packSize: N, preferred: B, prepared: B }),
   RecipeLine: recipeLine,
   Recipe: obj(Object.assign({ id: ro(S) }, recipeProps, {
     needsFridge: ro(d('derived: an ingredient is chilled or frozen', B)),
@@ -245,11 +262,29 @@ const schemas = Object.assign({
   }),
   PrepSessionCreate: obj({ day: I, recipeId: S, servings: N, storage: en(PORTION_STORAGE) }, ['day', 'recipeId', 'servings', 'storage']),
   PrepSessionUpdate: obj({ day: I, recipeId: S, servings: N, storage: en(PORTION_STORAGE) }),
+  BasePrepSession: obj(Object.assign({ id: ro(S), planId: ro(S) }, { day: d('0-based plan day; negative before departure', I), ingredientId: d('a tracked ingredient with base prep steps', S), amount: d('raw base-unit amount to prepare; 0 when stock covers everything', N), stockAmount: d('raw base-unit amount taken from prepared items in stock', N), storage: en(PORTION_STORAGE), slotIds: d('planned recipe slots of this plan the session serves', SA) }, { state: ro(en(['planned', 'cooking', 'cooked', 'skipped'])), cookedAt: ro(nul(S)) })),
+  BasePrepSessionCreate: obj({ day: d('0-based plan day; negative before departure', I), ingredientId: d('a tracked ingredient with base prep steps', S), amount: d('raw base-unit amount to prepare; 0 when stock covers everything', N), stockAmount: d('raw base-unit amount taken from prepared items in stock', N), storage: en(PORTION_STORAGE), slotIds: d('planned recipe slots of this plan the session serves', SA) }, ['day', 'ingredientId', 'amount', 'storage']),
+  BasePrepSessionUpdate: obj({ day: d('0-based plan day; negative before departure', I), ingredientId: d('a tracked ingredient with base prep steps', S), amount: d('raw base-unit amount to prepare; 0 when stock covers everything', N), stockAmount: d('raw base-unit amount taken from prepared items in stock', N), storage: en(PORTION_STORAGE), slotIds: d('planned recipe slots of this plan the session serves', SA) }),
+  BasePrepOffer: obj({
+    stockKnown: B,
+    groups: arr(obj({
+      id: S, ingredientId: S, label: S,
+      prepDay: I, storage: en(PORTION_STORAGE), shelfLife: I,
+      needed: d('raw amount the group\'s slots need', N),
+      stockAmount: d('covered by prepared items in stock', N),
+      amount: d('to prepare', N),
+      skipPrep: d('stock covers the whole group', B),
+      minutes: d('galley minutes for the batch', N),
+      minutesSeparate: d('galley minutes preparing it for each slot separately', N),
+      uses: arr(obj({ slotId: S, day: I, mealId: S, amount: N, minutes: N }))
+    }))
+  }),
   PlanWarning,
   PlanView: obj({
     plan: ref('Plan'),
     slots: d('slots that were ever set; a day and meal without a slot is empty', arr(ref('Slot'))),
     prep: arr(ref('PrepSession')),
+    basePrep: arr(ref('BasePrepSession')),
     conflicts: arr(ref('PlanWarning')),
     stockKnown: d('false when stowage-mgmt is not available; portion stock warnings are then left out', B)
   }),
@@ -259,7 +294,8 @@ const schemas = Object.assign({
     journalId: S,
     resumed: d('true when this call finished an earlier failed cook', B),
     slot: d('slot cooks only', ref('Slot')),
-    prep: d('prep cooks only', ref('PrepSession'))
+    prep: d('prep cooks only', ref('PrepSession')),
+    basePrep: d('base prep cooks only', ref('BasePrepSession'))
   }),
 
   UsedBy: obj({ kind: en(['slot', 'prep']), id: S, day: I, mealId: nul(S) }),
@@ -483,6 +519,22 @@ const ROUTES = [
     'Deducts the ingredients and stows the servings as a portion item. Changes stock. 503 without stowage-mgmt.',
     { params: [PLAN, PREP], response: ref('CookResult') }],
 
+  ['get', '/api/plans/{id}/base-prep', 'Plans', 'listBasePrepSessions', 'List base prep sessions',
+    'Single ingredients prepared ahead in bulk (SPEC 2.19), e.g. potatoes boiled for three meals.',
+    { params: [PLAN], response: arr(ref('BasePrepSession')) }],
+  ['post', '/api/plans/{id}/base-prep', 'Plans', 'createBasePrepSession', 'Add a base prep session',
+    'Prepares an amount of one ingredient on a day for the listed recipe slots, whose lines of that ingredient then add nothing to requirements. amount or stockAmount must be above 0. 409 when a slot is already served for that ingredient.',
+    { params: [PLAN], body: ref('BasePrepSessionCreate'), response: ref('BasePrepSession'), status: 201 }],
+  ['put', '/api/plans/{id}/base-prep/{basePrepId}', 'Plans', 'updateBasePrepSession', 'Update a base prep session', 'Fields left out keep their value. 409 once cooked.',
+    { params: [PLAN, p('basePrepId', 'base prep session id')], body: ref('BasePrepSessionUpdate'), response: ref('BasePrepSession') }],
+  ['delete', '/api/plans/{id}/base-prep/{basePrepId}', 'Plans', 'deleteBasePrepSession', 'Delete a base prep session', 'The served slots count their lines again. 409 once cooked.',
+    { params: [PLAN, p('basePrepId', 'base prep session id')], status: 204 }],
+  ['post', '/api/plans/{id}/base-prep/{basePrepId}/skip', 'Plans', 'skipBasePrepSession', 'Skip a base prep session', 'Only a planned session; the served slots count their lines again.',
+    { params: [PLAN, p('basePrepId', 'base prep session id')], response: ref('BasePrepSession') }],
+  ['post', '/api/plans/{id}/base-prep/{basePrepId}/cook', 'Cooking', 'cookBasePrepSession', 'Cook a base prep session',
+    'Deducts the raw ingredient and stows the prepared amount as an item only the served slots use. Changes stock. 409 for a stock-only session (amount 0); 503 without stowage-mgmt.',
+    { params: [PLAN, p('basePrepId', 'base prep session id')], response: ref('CookResult') }],
+
   ['get', '/api/plans/{id}/requirements', 'Planner', 'getRequirements', 'Ingredient requirements of a plan',
     'Per ingredient: required, on hand at the plan\'s site, covered by stock in date and expiry order, and shortfall.',
     { params: [PLAN], response: ref('Requirements') }],
@@ -507,6 +559,16 @@ const ROUTES = [
       body: obj({ slots: arr(obj({ day: I, meal: d('meal id', S) }, ['day', 'meal'])) }, ['slots']),
       response: obj({ prepSessions: arr(ref('PrepSession')), slotsChanged: I, unknown: arr(obj({ day: I, meal: S })) })
     }],
+  ['get', '/api/plans/{id}/base-prep-offer', 'Planner', 'getBasePrepOffer', 'Ingredients worth preparing in bulk',
+    'For ingredients with base prep steps: planned slots that use them, grouped by shelf life into batches (SPEC 2.20), with amount, stock amount and minutes saved.',
+    { params: [PLAN], response: ref('BasePrepOffer') }],
+  ['post', '/api/plans/{id}/base-prep-offer/apply', 'Planner', 'applyBasePrepOffer', 'Turn chosen uses into base prep sessions',
+    'Creates base prep sessions for the chosen slot and ingredient pairs; pairs not in the current offer come back in unknown.',
+    {
+      params: [PLAN],
+      body: obj({ uses: arr(obj({ day: I, meal: d('meal id', S), ingredientId: S }, ['day', 'meal', 'ingredientId'])) }, ['uses']),
+      response: obj({ basePrep: arr(ref('BasePrepSession')), unknown: arr(obj({ day: I, meal: S, ingredientId: S })) })
+    }],
   ['get', '/api/portions', 'Cooking', 'listPortions', 'Cooked portions in stock',
     'Leftovers and prepped food galley stowed, with servings left and expiry. Plan them with portionSource.itemId.',
     { response: ref('Portions') }],
@@ -528,7 +590,7 @@ Building a meal plan (for example with an LLM):
 2. \`GET /api/crew\`, then \`GET /api/recipes?crew=<ids>&excludeConflicts=true\` for recipes every crew member can eat. \`GET /api/ingredients\` names the ingredient ids in recipe lines and dislikes.
 3. \`GET /api/stock\`, \`GET /api/suggestions/expiring\` and \`GET /api/portions\`: what is on board, what should be eaten first, and cooked portions to use up.
 4. \`POST /api/plans\` (draft), then \`PUT /api/plans/{id}\` with \`dayInfo\` for crew changes and passage days.
-5. \`PUT /api/plans/{id}/slots\` with every slot in one call. A recipe slot with servings above eaten makes leftovers; \`GET\` and \`POST .../portion-suggestions/apply\` plan them into later empty slots. \`GET\` and \`POST .../prep-offer/apply\` move passage meals into prep sessions.
+5. \`PUT /api/plans/{id}/slots\` with every slot in one call. A recipe slot with servings above eaten makes leftovers; \`GET\` and \`POST .../portion-suggestions/apply\` plan them into later empty slots. \`GET\` and \`POST .../prep-offer/apply\` move passage meals into prep sessions; \`GET\` and \`POST .../base-prep-offer/apply\` batch single ingredients such as boiled potatoes.
 6. \`GET /api/plans/{id}\`: replace slots with allergen or diet warnings. \`GET .../requirements\` and \`GET .../shopping-list\` show what has to be bought.
 
 Planning never changes stowage-mgmt stock; only the cook routes do.`

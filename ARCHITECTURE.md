@@ -59,6 +59,7 @@ Pure functions with no I/O, given a plan snapshot (plan, slots, prep sessions, r
 | `conflicts.js` | 2.6, 2.1 table, 2.15 source warnings |
 | `portions.js` | 2.11 to 2.16 (validity of planned portions, suggestions) |
 | `prepOffer.js` | 2.17, including galley-minute totals |
+| `basePrep.js` | 2.19 served lines and warnings, 2.20 base prep offer |
 | `expiring.js` | expiry suggestions, using each ingredient category's window |
 | `deduction.js` | 2.7 to 2.10, 2.14: the list of stowage writes for one cook, used by the cook executor (2.5) |
 
@@ -69,6 +70,7 @@ Planner input, as built by `loadPlanSnapshot()` in `plugin/repos/index.js`:
 - `plan`: `{id, name, siteId, startDate, days, state, meals: [{id, name, time}], dayInfo: {<day>: {crew: [crewId], passage}}}`; `meals` is in display order.
 - `slots`: `{id, day, mealId, state, recipeId, cookedServings, eatenServings, leftoverStorage, portionSource}`, where `portionSource` is `null`, `{itemId}`, `{prepId}` or `{slotId}`. `null` servings mean the SPEC 2.2 defaults.
 - `prep`: `{id, day, recipeId, servings, storage, state}`.
+- `basePrep`: `{id, day, ingredientId, amount, storage, state, slotIds}`.
 - `recipes`, `ingredients`, `crew`: objects keyed by id, in the repo shapes. `mappings`: a list. `portions`: portion records `{itemId, recipeId, storage, cookDate}`.
 - Stock: `{items: {<itemId>: {name, quantity, expiresAt}}}` with `quantity` at the plan's site, or `null` when stowage-mgmt is unavailable.
 
@@ -79,11 +81,12 @@ Implementation rules the SPEC leaves open:
 - Unopened items past their `expires_at` still count as stock; only opened items and portion items are skipped when expired (SPEC 2.10, 2.14).
 - Portion suggestions handle sources in date order, give each empty slot to one source only, and propose `min(crew on board, servings left)`, marking a slot with fewer servings than crew as `partial`. Only planned sources are used. Suggestion ids are `<prep|slot>:<sourceId>:<day>:<mealId>`, so the apply route recomputes the list and matches ids.
 - Prep offer: a prep session's servings are the summed cooked servings of its slots, so extra servings meant as leftovers are kept. Galley minutes count prep + cook minutes of planned recipe slots and reheat minutes of slots already eating portions; "after" replaces each proposed slot's prep + cook minutes with its reheat minutes.
+- Base prep: a cooked base prep session's item is a mapping with `opened: true` and `basePrepId` set; a bought prepared item is a mapping with `prepared: true`. Requirements, pack rounding, expiry suggestions and the deduction of unserved lines skip both; a served line takes from its own session's items and from prepared items first (earliest expiry), then from the usual opened-then-unopened order. Requirements count a session's `amount` only; its `stockAmount` is checked against prepared stock by a warning in `conflicts.js`, not added to the shopping list. A slot is served for an ingredient by at most one planned or cooked session. Offer group ids are `<ingredientId>:<prepDay>:<first slot id>`, so the apply route recomputes the offer and matches `{day, meal, ingredientId}` against it.
 - Expiry suggestions: a recipe's score is the sum, over its ingredients with expiring stock, of the share of that stock one batch (the recipe's yield) uses. Untracked ingredients are not scored.
 
 ### 2.5 Cook executor (`plugin/cook.js`)
 
-Runs SPEC 2.7 to 2.14 for one meal slot or prep session.
+Runs SPEC 2.7 to 2.14 and 2.19 for one meal slot, prep session or base prep session (journal `target_kind` `slot`, `prep` or `basePrep`). A base prep cook is a deduction of one line (the ingredient and its amount) followed by a `createOpened` write carrying `basePrepId`.
 
 1. Read fresh stock for the mapped items from StowageClient.
 2. Compute the full list of stowage writes (quantity sets, opened-item creates, portion-item creates, deletes) with planner functions, without writing anything.
@@ -158,7 +161,7 @@ Follows the BoatHacks `signalk-visuals` skill (BoatHacks/claude-skills, 44bbc34)
 
 ## 3. Data Models
 
-Tables follow SPEC 4 one to one: `ingredients` (+ `ingredient_aliases`, `ingredient_allergens`, `ingredient_classes`), `mappings`, `recipes` (+ `recipe_lines`, `recipe_unresolved_lines`, `recipe_tags`), `crew` (+ `crew_diet_tags`, `crew_allergens`, `crew_dislikes` with `ON DELETE CASCADE` on both keys, migration 002), `plans` (+ `plan_meals`, `plan_days` holding crew-on-board and passage flag), `plan_day_crew`, `slots`, `prep_sessions`, `portions`, `cook_journal` (+ `cook_journal_entries`, one row per stowage write). Ids are UUIDs, except bundled ingredients and starter recipes, which use stable string ids (`off:en:chopped-tomatoes`, `starter:chili-sin-carne`). Amounts are stored in the ingredient's base unit as REAL. Dates are ISO 8601 strings; day indices are integers relative to the plan's start date, negative for pre-departure prep.
+Tables follow SPEC 4 one to one: `ingredients` (+ `ingredient_aliases`, `ingredient_allergens`, `ingredient_classes`), `mappings`, `recipes` (+ `recipe_lines`, `recipe_unresolved_lines`, `recipe_tags`), `crew` (+ `crew_diet_tags`, `crew_allergens`, `crew_dislikes` with `ON DELETE CASCADE` on both keys, migration 002), `plans` (+ `plan_meals`, `plan_days` holding crew-on-board and passage flag), `plan_day_crew`, `slots`, `prep_sessions`, `base_prep` (+ `base_prep_slots`, migration 003), `portions`, `cook_journal` (+ `cook_journal_entries`, one row per stowage write). Ids are UUIDs, except bundled ingredients and starter recipes, which use stable string ids (`off:en:chopped-tomatoes`, `starter:chili-sin-carne`). Base prep steps are nullable `base_prep_*` columns on `ingredients`; `mappings.prepared` marks a bought prepared item, `base_prep.stock_amount` the part taken from them, `mappings.base_prep_id` marks a base prep item (no foreign key, so the item stays reserved if its plan is deleted). Migration 003 rebuilds `cook_journal` to allow `target_kind` `basePrep` and fills base prep steps for the bundled potato, pasta and rice where they are empty. Amounts are stored in the ingredient's base unit as REAL. Dates are ISO 8601 strings; day indices are integers relative to the plan's start date, negative for pre-departure prep.
 
 Config lists (categories with expiry windows, diet tags, allergens, default meals, storage locations per site) live in the plugin configuration via `app.savePluginOptions`, not in the database. Diet tags and allergens are full lists in the configuration, defaulting to `plugin/constants.js`. signalk-server saves plugin options without asking the plugin, so a removed default can't be refused at save time; on start, `resolveConfig()` puts back any default diet tag a crew member uses and any default allergen a crew member or ingredient uses, and names them in the plugin status.
 
