@@ -80,7 +80,7 @@ const nul = t => Object.assign({ nullable: true }, t)
 const schemas = {
   Error: { type: 'object', required: ['error'], properties: { error: S } },
   Ingredient: obj({ id: S, name: S, category: nul(S), untracked: B, baseUnit: { type: 'string', enum: ['g', 'ml', 'pc'] }, storageClass: { type: 'string', enum: ['ambient', 'chilled', 'frozen'] }, openedShelfLifeDays: nul(I), openedStorageClass: nul(S), aliases: SA, allergens: SA, foodClasses: SA, basePrep: nul(obj({ label: S, refAmount: nul(N), activeMinutes: nul(I), cookMinutes: nul(I), chilledShelfLifeDays: nul(I), frozenShelfLifeDays: nul(I) })) }),
-  Mapping: obj({ id: S, ingredientId: S, itemId: S, packSize: N, preferred: B, opened: B, sourceMappingId: nul(S), basePrepId: nul(S) }),
+  Mapping: obj({ id: S, ingredientId: S, itemId: S, packSize: N, preferred: B, opened: B, sourceMappingId: nul(S), basePrepId: nul(S), prepared: B }),
   RecipeLine: obj({ ingredientId: S, amount: nul(N), note: nul(S) }),
   Recipe: obj({ id: S, name: S, yield: N, prepMinutes: nul(I), cookMinutes: nul(I), reheatMinutes: nul(I), chilledShelfLifeDays: nul(I), frozenShelfLifeDays: nul(I), steps: S, heavyWeather: B, tags: SA, sourceUrl: nul(S), provenance: obj({ source: S, license: nul(S), attribution: nul(S), aiGenerated: B }), lines: { type: 'array', items: ref('RecipeLine') }, unresolvedLines: SA, needsFridge: B }),
   ImportResult: obj({ recipes: { type: 'array', items: ref('Recipe') } }),
@@ -91,7 +91,7 @@ const schemas = {
   SlotInput: obj({ recipeId: S, servings: N, eaten: N, leftoverStorage: { type: 'string', enum: ['chilled', 'frozen'] }, portionSource: ref('PortionSource') }),
   Slot: obj({ id: S, planId: S, day: I, mealId: S, state: { type: 'string', enum: ['empty', 'planned', 'cooking', 'cooked', 'skipped'] }, recipeId: nul(S), cookedServings: nul(N), eatenServings: nul(N), leftoverStorage: nul(S), portionSource: nul(ref('PortionSource')), cookedAt: nul(S) }),
   PrepSession: obj({ id: S, planId: S, day: I, recipeId: S, servings: N, storage: { type: 'string', enum: ['chilled', 'frozen'] }, state: S, cookedAt: nul(S) }),
-  BasePrepSession: obj({ id: S, planId: S, day: I, ingredientId: S, amount: N, storage: { type: 'string', enum: ['chilled', 'frozen'] }, state: S, cookedAt: nul(S), slotIds: SA }),
+  BasePrepSession: obj({ id: S, planId: S, day: I, ingredientId: S, amount: N, stockAmount: N, storage: { type: 'string', enum: ['chilled', 'frozen'] }, state: S, cookedAt: nul(S), slotIds: SA }),
   PlanView: obj({ plan: ref('Plan'), slots: { type: 'array', items: ref('Slot') }, prep: { type: 'array', items: ref('PrepSession') }, basePrep: { type: 'array', items: ref('BasePrepSession') }, conflicts: { type: 'array', items: { type: 'object' } }, stockKnown: B }),
   CookResult: obj({ state: S, warnings: SA, journalId: S, resumed: B }),
   WebappConfig: obj({ stowageAvailable: B, stowageState: { type: 'string', enum: ['absent', 'available', 'unsupported'] }, shipDate: S, categories: { type: 'array', items: obj({ name: S, expiryWindowDays: nul(I) }) }, globalExpiryWindowDays: I, dietTags: { type: 'array', items: obj({ name: S, excludedClasses: SA }) }, allergens: SA, foodClasses: SA, defaultMeals: { type: 'array', items: obj({ name: S, time: nul(S) }) }, portionShelfLife: obj({ chilled: I, frozen: I }) })

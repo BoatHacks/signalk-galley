@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert')
-const { basePrepOffer, applyBasePrepOffer, basePrepIssues, basePrepMinutes } = require('../../plugin/planner/basePrep')
+const { basePrepOffer, applyBasePrepOffer, basePrepIssues, basePrepStockIssues, basePrepMinutes } = require('../../plugin/planner/basePrep')
 const { computeRequirements } = require('../../plugin/planner/requirements')
 const { deductIngredients } = require('../../plugin/planner/deduction')
 const f = require('../helpers/fixtures')
@@ -91,7 +91,7 @@ test('2.20: accepting part of a group sums the chosen slots only', () => {
     { day: 2, meal: 'dinner', ingredientId: 'potato' },
     { day: 3, meal: 'dinner', ingredientId: 'potato' }
   ])
-  assert.deepStrictEqual(r.sessions, [{ day: 0, ingredientId: 'potato', storage: 'chilled', amount: 600, slotIds: ['a', 'c'] }])
+  assert.deepStrictEqual(r.sessions, [{ day: 0, ingredientId: 'potato', storage: 'chilled', amount: 600, stockAmount: 0, slotIds: ['a', 'c'] }])
   assert.deepStrictEqual(r.unknown, [{ day: 3, meal: 'dinner', ingredientId: 'potato' }])
 })
 
@@ -151,4 +151,58 @@ test('2.19: a served line takes from its base prep item first, then raw stock', 
   assert.deepStrictEqual(served.ops.filter(o => o.op !== 'createOpened').map(o => [o.op, o.itemId || o.mappingId]), [['useOpened', 'box'], ['consume', 'sack']])
   const unserved = deductIngredients(input)
   assert.deepStrictEqual(unserved.ops.map(o => [o.op, o.itemId]), [['consume', 'sack']])
+})
+
+test('2.20: prepared stock that covers a group turns the offer into skipping the prep', () => {
+  const s = snap({
+    days: 4,
+    slots: [
+      f.slot('a', 0, 'dinner', { recipeId: 'hash' }), // 400 g
+      f.slot('b', 1, 'dinner', { recipeId: 'hash' })
+    ],
+    mappings: [f.mapping('jar', 'potato', 'jars', 500, { prepared: true })]
+  })
+  const offer = st => basePrepOffer(s, f.config(), f.stock(st)).groups[0]
+  let g = offer([{ id: 'jars', quantity: 2, expiresAt: '2028-01-01' }])
+  assert.deepStrictEqual([g.needed, g.stockAmount, g.amount, g.skipPrep, g.minutes], [800, 800, 0, true, 0])
+  g = offer([{ id: 'jars', quantity: 1, expiresAt: '2028-01-01' }])
+  assert.deepStrictEqual([g.stockAmount, g.amount, g.skipPrep], [500, 300, false])
+  // a jar expiring before the last meal does not count
+  g = offer([{ id: 'jars', quantity: 2, expiresAt: '2027-06-01' }])
+  assert.deepStrictEqual([g.stockAmount, g.amount], [0, 800])
+  const r = applyBasePrepOffer(basePrepOffer(s, f.config(), f.stock([{ id: 'jars', quantity: 1 }])), [{ day: 1, meal: 'dinner', ingredientId: 'potato' }])
+  assert.deepStrictEqual(r.sessions.map(x => [x.amount, x.stockAmount]), [[0, 400]])
+})
+
+test('2.20: a single harbour meal is offered when prepared stock covers it', () => {
+  const s = snap({
+    days: 2,
+    slots: [f.slot('a', 0, 'dinner', { recipeId: 'hash' })],
+    mappings: [f.mapping('jar', 'potato', 'jars', 500, { prepared: true })]
+  })
+  assert.strictEqual(basePrepOffer(s, f.config(), null).groups.length, 0)
+  assert.strictEqual(basePrepOffer(s, f.config(), f.stock([{ id: 'jars', quantity: 1 }])).groups[0].skipPrep, true)
+})
+
+test('2.19: stock-only sessions add nothing to requirements and warn when the jars are gone', () => {
+  const s = snap({
+    days: 3,
+    slots: [f.slot('a', 1, 'dinner', { recipeId: 'hash' })],
+    mappings: [f.mapping('jar', 'potato', 'jars', 500, { prepared: true }), f.mapping('raw', 'potato', 'sack', 1000)],
+    basePrep: [f.basePrep('bp', 0, 'potato', 0, ['a'], { stockAmount: 400 })]
+  })
+  const r = computeRequirements(s, f.stock([{ id: 'jars', quantity: 0 }, { id: 'sack', quantity: 1 }]))
+  assert.strictEqual(r.ingredients.find(i => i.ingredientId === 'potato'), undefined)
+  assert.deepStrictEqual(basePrepStockIssues(s, f.stock([{ id: 'jars', quantity: 1 }])), [])
+  assert.deepStrictEqual(basePrepStockIssues(s, f.stock([{ id: 'jars', quantity: 0 }])).map(i => [i.slotId, i.claimed, i.onHand]), [['a', 400, 0]])
+})
+
+test('2.19: prepared items serve only served lines and never round the shopping list', () => {
+  const mappings = [f.mapping('raw', 'potato', 'sack', 1000), f.mapping('jar', 'potato', 'jars', 500, { prepared: true })]
+  const stock = f.stock([{ id: 'sack', quantity: 2 }, { id: 'jars', quantity: 1 }])
+  const input = { recipe: hash, servings: 2, ingredients: { potato, onion }, mappings, stock, cookDate: '2027-06-01', config: f.config(), siteId: 's1', label: 'x' }
+  assert.deepStrictEqual(deductIngredients(Object.assign({ servedBy: { potato: 'bp' } }, input)).ops.map(o => [o.op, o.itemId]), [['consume', 'jars']])
+  assert.deepStrictEqual(deductIngredients(input).ops.map(o => [o.op, o.itemId]), [['consume', 'sack']])
+  const { packMapping } = require('../../plugin/planner/shoppingList')
+  assert.strictEqual(packMapping('potato', [mappings[1]]), null)
 })

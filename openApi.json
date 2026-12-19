@@ -2506,6 +2506,9 @@
           "basePrepId": {
             "nullable": true,
             "type": "string"
+          },
+          "prepared": {
+            "type": "boolean"
           }
         }
       },
@@ -2862,6 +2865,9 @@
             "type": "string"
           },
           "amount": {
+            "type": "number"
+          },
+          "stockAmount": {
             "type": "number"
           },
           "storage": {

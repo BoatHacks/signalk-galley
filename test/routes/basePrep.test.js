@@ -83,3 +83,20 @@ test('a slot is served once per ingredient; a new recipe takes it out of the ses
   const del = await s.del(`/ingredients/${encodeURIComponent(potato.id)}`)
   assert.strictEqual(del.status, 409)
 })
+
+test('a jar of prepared potatoes covers a meal without a prep step', async (t) => {
+  const { s, fake, potato, hash, plan, dinner } = await setup(t)
+  const jar = fake.addItem({ id: 'jar', name: 'Boiled potatoes jar', quantity: 1, expires_at: '2028-01-01' })
+  const m = await s.post(`/ingredients/${encodeURIComponent(potato.id)}/mappings`, { itemId: jar, packSize: 500, prepared: true })
+  assert.strictEqual(m.body.prepared, true)
+  await s.put(`/plans/${plan.id}/slots/1/${dinner}`, { recipeId: hash.id, servings: 2 }) // 400 g
+  const offer = (await s.get(`/plans/${plan.id}/base-prep-offer`)).body
+  assert.deepStrictEqual(offer.groups.map(g => [g.stockAmount, g.amount, g.skipPrep]), [[400, 0, true]])
+  const bp = (await s.post(`/plans/${plan.id}/base-prep-offer/apply`, { uses: [{ day: 1, meal: dinner, ingredientId: potato.id }] })).body.basePrep[0]
+  assert.deepStrictEqual([bp.amount, bp.stockAmount], [0, 400])
+  assert.strictEqual((await s.post(`/plans/${plan.id}/base-prep/${bp.id}/cook`)).status, 409)
+  const r = await s.post(`/plans/${plan.id}/slots/1/${dinner}/cook`)
+  assert.strictEqual(r.status, 200, r.text)
+  assert.strictEqual(fake.items.get('sack').actual_quantity, 3)
+  assert.strictEqual(fake.items.get('jar').actual_quantity, 0)
+})

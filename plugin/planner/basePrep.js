@@ -1,6 +1,7 @@
 // SPEC 2.19 and 2.20: base prep of single ingredients. Served lines, warnings
 // and the base prep offer.
-const { EPSILON, dayInfo, cookedServings, isRecipeSlot, mealIndex } = require('./plan')
+const { EPSILON, dayInfo, dayDate, cookedServings, isRecipeSlot, mealIndex } = require('./plan')
+const { isoDate } = require('./dates')
 
 function finite (v) {
   return typeof v === 'number' && Number.isFinite(v)
@@ -74,10 +75,58 @@ function basePrepIssues (snapshot, config) {
     }
     if (bp.state === 'planned') {
       const needed = served.reduce((sum, s) => sum + (s.state === 'skipped' ? 0 : slotIngredientAmount(snapshot, s, bp.ingredientId)), 0)
-      if (needed > bp.amount + EPSILON) {
+      const amount = bp.amount + (bp.stockAmount || 0)
+      if (needed > amount + EPSILON) {
         for (const s of open) {
-          issues.push({ kind: 'base-prep-short', slotId: s.id, day: s.day, mealId: s.mealId, basePrepId: bp.id, ingredientId: bp.ingredientId, needed, amount: bp.amount })
+          issues.push({ kind: 'base-prep-short', slotId: s.id, day: s.day, mealId: s.mealId, basePrepId: bp.id, ingredientId: bp.ingredientId, needed, amount })
         }
+      }
+    }
+  }
+  return issues
+}
+
+// Prepared items of one ingredient with stock at the plan's site:
+// [{ amount, expiresAt }] (SPEC 2.19).
+function preparedStock (snapshot, stock, ingredientId) {
+  const out = []
+  if (!stock) return out
+  for (const m of snapshot.mappings) {
+    if (m.ingredientId !== ingredientId || !m.prepared || m.basePrepId) continue
+    const item = stock.items[m.itemId]
+    if (!item || !(item.quantity > 0)) continue
+    out.push({ amount: m.opened ? m.packSize : item.quantity * m.packSize, expiresAt: isoDate(item.expiresAt) })
+  }
+  return out
+}
+
+// Stock amount planned sessions of an ingredient still claim: each one's
+// stock amount, capped at what its planned served slots need.
+function claimedStock (snapshot, ingredientId) {
+  let claimed = 0
+  for (const bp of snapshot.basePrep || []) {
+    if (bp.ingredientId !== ingredientId || bp.state !== 'planned' || !(bp.stockAmount > 0)) continue
+    const open = snapshot.slots.filter(s => s.state === 'planned' && (bp.slotIds || []).includes(s.id))
+    const needed = open.reduce((sum, s) => sum + slotIngredientAmount(snapshot, s, ingredientId), 0)
+    claimed += Math.min(bp.stockAmount, needed)
+  }
+  return claimed
+}
+
+// SPEC 2.19: with stock known, planned sessions claiming more prepared stock
+// than the site holds. One warning per planned served slot of those sessions.
+function basePrepStockIssues (snapshot, stock) {
+  const issues = []
+  if (!stock) return issues
+  const ids = new Set((snapshot.basePrep || []).filter(b => b.state === 'planned' && b.stockAmount > 0).map(b => b.ingredientId))
+  for (const ingredientId of ids) {
+    const onHand = preparedStock(snapshot, stock, ingredientId).reduce((sum, e) => sum + e.amount, 0)
+    const claimed = claimedStock(snapshot, ingredientId)
+    if (claimed <= onHand + EPSILON) continue
+    for (const bp of snapshot.basePrep) {
+      if (bp.ingredientId !== ingredientId || bp.state !== 'planned' || !(bp.stockAmount > 0)) continue
+      for (const s of snapshot.slots.filter(x => x.state === 'planned' && (bp.slotIds || []).includes(x.id))) {
+        issues.push({ kind: 'base-prep-stock', slotId: s.id, day: s.day, mealId: s.mealId, basePrepId: bp.id, ingredientId, claimed, onHand })
       }
     }
   }
@@ -92,10 +141,11 @@ function prepDayFor (plan, day) {
   return d
 }
 
-// SPEC 2.20. Returns { groups: [{ id, ingredientId, label, prepDay, storage,
-// shelfLife, amount, minutes, minutesSeparate, uses: [{ slotId, day, mealId,
+// SPEC 2.20. stock: { items } or null. Returns { groups: [{ id, ingredientId,
+// label, prepDay, storage, shelfLife, needed, stockAmount, amount (to
+// prepare), skipPrep, minutes, minutesSeparate, uses: [{ slotId, day, mealId,
 // amount, minutes }] }] } in date order.
-function basePrepOffer (snapshot, config) {
+function basePrepOffer (snapshot, config, stock) {
   const { plan } = snapshot
   const served = servedLines(snapshot)
   const order = (a, b) => a.day - b.day || mealIndex(plan, a.mealId) - mealIndex(plan, b.mealId)
@@ -113,6 +163,8 @@ function basePrepOffer (snapshot, config) {
     }
     const storage = finite(steps.chilledShelfLifeDays) ? 'chilled' : 'frozen'
     const shelfLife = storage === 'chilled' ? steps.chilledShelfLifeDays : steps.frozenShelfLifeDays
+    const prepared = preparedStock(snapshot, stock, ing.id)
+    let used = claimedStock(snapshot, ing.id)
     let i = 0
     while (i < uses.length) {
       const prepDay = prepDayFor(plan, uses[i].day)
@@ -124,8 +176,14 @@ function basePrepOffer (snapshot, config) {
         i++
         continue
       }
-      if (group.length < 2 && prepDay >= group[0].day) continue
-      const amount = group.reduce((sum, u) => sum + u.amount, 0)
+      const needed = group.reduce((sum, u) => sum + u.amount, 0)
+      const lastDate = dayDate(plan, group[group.length - 1].day)
+      const fresh = prepared.filter(e => !e.expiresAt || e.expiresAt >= lastDate).reduce((sum, e) => sum + e.amount, 0)
+      let stockAmount = Math.max(0, Math.min(needed, fresh - used))
+      if (stockAmount < EPSILON) stockAmount = 0
+      if (group.length < 2 && prepDay >= group[0].day && stockAmount === 0) continue
+      used += stockAmount
+      const amount = needed - stockAmount < EPSILON ? 0 : needed - stockAmount
       groups.push({
         id: `${ing.id}:${prepDay}:${group[0].slotId}`,
         ingredientId: ing.id,
@@ -133,8 +191,11 @@ function basePrepOffer (snapshot, config) {
         prepDay,
         storage,
         shelfLife,
+        needed,
+        stockAmount,
         amount,
-        minutes: basePrepMinutes(steps, amount),
+        skipPrep: amount === 0,
+        minutes: amount > 0 ? basePrepMinutes(steps, amount) : 0,
         minutesSeparate: group.reduce((sum, u) => sum + u.minutes, 0),
         uses: group
       })
@@ -146,7 +207,8 @@ function basePrepOffer (snapshot, config) {
 
 // Base prep sessions for the accepted uses (POST
 // /plans/:id/base-prep-offer/apply). selection: [{ day, meal, ingredientId }].
-// Each session gets the summed amount of its chosen uses only.
+// Each session needs the summed amount of its chosen uses only; the group's
+// stock amount covers as much of it as it can, the rest is prepared.
 function applyBasePrepOffer (offer, selection) {
   const key = (day, meal, ingredientId) => `${day}|${meal}|${ingredientId}`
   const wanted = new Set(selection.map(s => key(s.day, s.meal, s.ingredientId)))
@@ -155,11 +217,14 @@ function applyBasePrepOffer (offer, selection) {
     const chosen = g.uses.filter(u => wanted.has(key(u.day, u.mealId, g.ingredientId)))
     for (const u of chosen) wanted.delete(key(u.day, u.mealId, g.ingredientId))
     if (!chosen.length) continue
+    const needed = chosen.reduce((sum, u) => sum + u.amount, 0)
+    const stockAmount = Math.min(g.stockAmount || 0, needed)
     sessions.push({
       day: g.prepDay,
       ingredientId: g.ingredientId,
       storage: g.storage,
-      amount: chosen.reduce((sum, u) => sum + u.amount, 0),
+      amount: needed - stockAmount < EPSILON ? 0 : needed - stockAmount,
+      stockAmount,
       slotIds: chosen.map(u => u.slotId)
     })
   }
@@ -177,6 +242,8 @@ module.exports = {
   slotIngredientAmount,
   servedLines,
   basePrepIssues,
+  basePrepStockIssues,
+  preparedStock,
   basePrepOffer,
   applyBasePrepOffer
 }

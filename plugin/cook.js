@@ -127,7 +127,8 @@ function createCookExecutor (ctx) {
     const out = {}
     for (const bp of snapshot.basePrep || []) {
       if (!(bp.slotIds || []).includes(slot.id) || bp.state === 'skipped') continue
-      if (bp.state !== 'cooked') {
+      // A stock-only session (amount 0) has nothing to cook (SPEC 2.19).
+      if (bp.state !== 'cooked' && !(bp.state === 'planned' && !(bp.amount > 0))) {
         const ing = snapshot.ingredients[bp.ingredientId]
         throw new ConflictError(`the base prep of ${ing ? ing.name : bp.ingredientId} for this meal is not cooked yet; cook or skip it first`)
       }
@@ -195,7 +196,7 @@ function createCookExecutor (ctx) {
           transient: true,
           note: op.note
         })
-        r.mappings.create({ ingredientId: op.ingredientId, itemId: item.id, packSize: op.packSize, opened: true, sourceMappingId: op.sourceMappingId, basePrepId: op.basePrepId || null })
+        r.mappings.create({ ingredientId: op.ingredientId, itemId: item.id, packSize: op.packSize, opened: true, sourceMappingId: op.sourceMappingId, basePrepId: op.basePrepId || null, prepared: Boolean(op.prepared) })
         return
       }
       case 'createPortion': {

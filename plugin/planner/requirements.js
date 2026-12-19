@@ -19,7 +19,7 @@ function stockEntries (ingredientId, mappings, stock) {
     if (m.ingredientId !== ingredientId) continue
     const item = stock.items[m.itemId]
     if (!item || !(item.quantity > 0)) continue
-    if (m.basePrepId) continue // reserved for the slots its base prep serves (SPEC 2.19)
+    if (m.basePrepId || m.prepared) continue // only for lines a base prep session serves (SPEC 2.19)
     entries.push({
       itemId: m.itemId,
       mappingId: m.id,
@@ -103,7 +103,7 @@ function computeRequirements (snapshot, stock) {
   const result = []
   for (const [ingredientId, t] of tracked) {
     const ing = ingredients[ingredientId]
-    const mapped = mappings.some(m => m.ingredientId === ingredientId && !m.opened)
+    const mapped = mappings.some(m => m.ingredientId === ingredientId && !m.opened && !m.prepared)
     const row = {
       ingredientId,
       name: ing.name,
@@ -132,7 +132,7 @@ function computeRequirements (snapshot, stock) {
 
   for (const [ingredientId, usedBy] of untracked) {
     const ing = ingredients[ingredientId]
-    const mapped = mappings.some(m => m.ingredientId === ingredientId && !m.opened)
+    const mapped = mappings.some(m => m.ingredientId === ingredientId && !m.opened && !m.prepared)
     let inStock = null
     if (stockKnown) inStock = stockEntries(ingredientId, mappings, stock).length > 0
     result.push({

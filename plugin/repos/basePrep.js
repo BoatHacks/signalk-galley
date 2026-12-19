@@ -15,6 +15,7 @@ function createBasePrepRepo (db) {
       day: row.day,
       ingredientId: row.ingredient_id,
       amount: row.amount,
+      stockAmount: row.stock_amount,
       storage: row.storage,
       state: row.state,
       cookedAt: row.cooked_at,
@@ -41,8 +42,8 @@ function createBasePrepRepo (db) {
   function create (planId, data, inTx) {
     const id = data.id || newId()
     const write = () => {
-      db.prepare('INSERT INTO base_prep (id, plan_id, day, ingredient_id, amount, storage) VALUES (?, ?, ?, ?, ?, ?)')
-        .run(id, planId, data.day, data.ingredientId, data.amount, data.storage)
+      db.prepare('INSERT INTO base_prep (id, plan_id, day, ingredient_id, amount, stock_amount, storage) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .run(id, planId, data.day, data.ingredientId, data.amount, data.stockAmount || 0, data.storage)
       writeSlots(id, data.slotIds || [])
     }
     if (inTx) write()
@@ -55,8 +56,8 @@ function createBasePrepRepo (db) {
     if (!current) return null
     const p = Object.assign({}, current, data)
     runInTransaction(db, () => {
-      db.prepare('UPDATE base_prep SET day = ?, ingredient_id = ?, amount = ?, storage = ? WHERE id = ?')
-        .run(p.day, p.ingredientId, p.amount, p.storage, id)
+      db.prepare('UPDATE base_prep SET day = ?, ingredient_id = ?, amount = ?, stock_amount = ?, storage = ? WHERE id = ?')
+        .run(p.day, p.ingredientId, p.amount, p.stockAmount || 0, p.storage, id)
       if (Array.isArray(data.slotIds)) writeSlots(id, data.slotIds)
     })
     return get(id)

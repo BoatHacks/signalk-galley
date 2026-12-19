@@ -173,8 +173,9 @@ module.exports = function registerCatalogRoutes (router, ctx) {
     v.str(body, 'itemId', { required: creating })
     v.num(body, 'packSize', { required: creating, positive: true })
     v.bool(body, 'preferred')
+    v.bool(body, 'prepared')
     const out = {}
-    for (const k of ['itemId', 'packSize', 'preferred']) if (body[k] !== undefined) out[k] = body[k]
+    for (const k of ['itemId', 'packSize', 'preferred', 'prepared']) if (body[k] !== undefined) out[k] = body[k]
     return out
   }
 

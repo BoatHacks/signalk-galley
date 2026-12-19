@@ -117,7 +117,7 @@ function Mappings ({ ingredient }) {
     ${list && list.length ? html`<table class="kv mappings">${list.map(m => {
       const it = items[m.itemId]
       return html`<tr key=${m.id}>
-        <td>${it ? it.name : m.itemId}${m.basePrepId ? html` <${Tag} theme="orange">base prep<//>` : m.opened ? html` <${Tag} theme="orange">opened<//>` : null}${m.preferred ? html` <${Tag} theme="green">preferred<//>` : null}</td>
+        <td>${it ? it.name : m.itemId}${m.basePrepId ? html` <${Tag} theme="orange">base prep<//>` : m.prepared ? html` <${Tag} theme="teal">${ingredient.basePrep ? ingredient.basePrep.label : 'prepared'}<//>` : m.opened ? html` <${Tag} theme="orange">opened<//>` : null}${m.preferred ? html` <${Tag} theme="green">preferred<//>` : null}</td>
         <td>${formatAmount(m.packSize, ingredient.baseUnit)} per unit
           ${canWrite.value ? html`<span class="row inline-actions">
             ${m.preferred ? null : html`<${Btn} small onClick=${() => update(m, { preferred: true })}>Prefer<//>`}
@@ -135,6 +135,7 @@ function AddMapping ({ ingredient, onDone }) {
   const [results, setResults] = useState([])
   const [itemId, setItemId] = useState('')
   const [pack, setPack] = useState('')
+  const [prepared, setPrepared] = useState(false)
   useEffect(() => {
     if (!q.trim()) { setResults([]); return }
     let live = true
@@ -149,7 +150,7 @@ function AddMapping ({ ingredient, onDone }) {
     if (!itemId) return reportError('Choose a stowage item')
     if (!(p > 0)) return reportError('Pack size must be more than 0')
     try {
-      await api.post('/ingredients/' + enc(ingredient.id) + '/mappings', { itemId, packSize: p })
+      await api.post('/ingredients/' + enc(ingredient.id) + '/mappings', { itemId, packSize: p, prepared })
       showToast('Mapped', 'green')
       onDone()
     } catch (err) { reportError(err) }
@@ -160,6 +161,8 @@ function AddMapping ({ ingredient, onDone }) {
       <button type="button" class="chip" aria-pressed=${itemId === it.id ? 'true' : 'false'} onClick=${() => setItemId(it.id)}>
         ${it.name} <span class="sub mono">x${it.actual_quantity}</span></button></li>`)}</ul>
     <${Field} label=${'Amount per stowage unit, ' + ingredient.baseUnit} hint="a 400 g can: 400"><${TextInput} value=${pack} onInput=${setPack} inputmode="decimal" /><//>
+    ${ingredient.basePrep ? html`<${Field} label="Form" hint=${'already ' + ingredient.basePrep.label + ', e.g. bought in a jar: used only for meals with a base prep of ' + ingredient.name}>
+      <${Toggle} value=${!prepared} onChange=${v => setPrepared(!v)} labels=${['RAW', ingredient.basePrep.label.toUpperCase()]} /><//>` : null}
     <div class="row"><${Btn} type="submit" theme="green">Add mapping<//><${Btn} onClick=${onDone}>Cancel<//></div>
   </form>`
 }

@@ -1,5 +1,6 @@
 // Base prep (SPEC 2.19, 2.20): base prep steps on ingredients, base prep
-// sessions with the slots they serve, the base prep item marker on mappings,
+// sessions with the slots they serve, the base prep item and prepared item
+// markers on mappings,
 // and cook_journal rebuilt so target_kind accepts 'basePrep'.
 const BUNDLED = [
   // [id, label, reference amount, active minutes, cook minutes, chilled days, frozen days]
@@ -21,13 +22,15 @@ module.exports = {
       ALTER TABLE ingredients ADD COLUMN base_prep_frozen_days INTEGER CHECK (base_prep_frozen_days IS NULL OR base_prep_frozen_days >= 0);
 
       ALTER TABLE mappings ADD COLUMN base_prep_id TEXT;
+      ALTER TABLE mappings ADD COLUMN prepared INTEGER NOT NULL DEFAULT 0 CHECK (prepared IN (0, 1));
 
       CREATE TABLE base_prep (
         id TEXT PRIMARY KEY,
         plan_id TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE,
         day INTEGER NOT NULL,
         ingredient_id TEXT NOT NULL REFERENCES ingredients(id) ON DELETE RESTRICT,
-        amount REAL NOT NULL CHECK (amount > 0),
+        amount REAL NOT NULL CHECK (amount >= 0),
+        stock_amount REAL NOT NULL DEFAULT 0 CHECK (stock_amount >= 0),
         storage TEXT NOT NULL CHECK (storage IN ('chilled', 'frozen')),
         state TEXT NOT NULL DEFAULT 'planned' CHECK (state IN ('planned', 'cooking', 'cooked', 'skipped')),
         cooked_at TEXT,

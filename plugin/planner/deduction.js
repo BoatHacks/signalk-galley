@@ -58,8 +58,10 @@ function deductIngredients (input) {
     const candidates = []
     for (const m of mappings) {
       if (m.ingredientId !== ing.id) continue
-      // Base prep items serve only the lines their session serves.
+      // Base prep items serve only the lines their session serves; prepared
+      // items serve lines any session serves (SPEC 2.19).
       if (m.basePrepId && m.basePrepId !== servedBy[ing.id]) continue
+      if (m.prepared && !servedBy[ing.id]) continue
       const item = stock.items[m.itemId]
       if (!item) continue
       const units = remainingUnits.has(m.itemId) ? remainingUnits.get(m.itemId) : item.quantity
@@ -69,14 +71,17 @@ function deductIngredients (input) {
         if (expiresAt && expiresAt < cookDate) continue // SPEC 2.10
         const size = openedLeft.has(m.id) ? openedLeft.get(m.id) : m.packSize
         if (size <= EPSILON) continue
-        candidates.push({ opened: true, basePrep: Boolean(m.basePrepId), mapping: m, item, expiresAt, size })
+        candidates.push({ opened: true, basePrep: Boolean(m.basePrepId || m.prepared), mapping: m, item, expiresAt, size })
+      } else if (m.prepared) {
+        if (expiresAt && expiresAt < cookDate) continue
+        candidates.push({ opened: false, basePrep: true, mapping: m, item, expiresAt, units })
       } else {
         candidates.push({ opened: false, mapping: m, item, expiresAt, units })
       }
     }
     const ordered = candidates.filter(c => c.basePrep).sort(byExpiry)
       .concat(candidates.filter(c => c.opened && !c.basePrep).sort(byExpiry))
-      .concat(candidates.filter(c => !c.opened).sort(byExpiry))
+      .concat(candidates.filter(c => !c.opened && !c.basePrep).sort(byExpiry))
 
     for (const c of ordered) {
       if (need <= EPSILON) break
@@ -110,6 +115,7 @@ function deductIngredients (input) {
             ingredientId: ing.id,
             sourceItemId: c.item.id,
             sourceMappingId: c.mapping.id,
+            prepared: Boolean(c.mapping.prepared),
             name: `${c.item.name} (opened)`,
             packSize: pack - rest,
             expiresAt: minDate(addDays(cookDate, ing.openedShelfLifeDays), isoDate(c.item.expiresAt)),

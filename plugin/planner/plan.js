@@ -90,7 +90,7 @@ function plannedCookEvents (snapshot) {
     })
   }
   for (const bp of snapshot.basePrep || []) {
-    if (bp.state !== 'planned') continue
+    if (bp.state !== 'planned' || !(bp.amount > 0)) continue
     events.push({
       kind: 'basePrep',
       id: bp.id,

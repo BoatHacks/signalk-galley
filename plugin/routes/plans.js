@@ -307,7 +307,10 @@ module.exports = function registerPlanRoutes (router, ctx) {
       if (!ing) v.fail('unknown ingredient')
       if (ing.untracked) v.fail('an untracked ingredient has no amounts to prepare')
     }
-    v.num(body, 'amount', { required: creating, positive: true })
+    v.num(body, 'amount', { required: creating, min: 0 })
+    v.num(body, 'stockAmount', { min: 0 })
+    const amount = body.amount !== undefined ? body.amount : null
+    if (creating && !(amount > 0) && !(body.stockAmount > 0)) v.fail('amount or stockAmount must be greater than 0')
     v.str(body, 'storage', { required: creating, oneOf: PORTION_STORAGE })
     v.strList(body, 'slotIds')
     for (const id of body.slotIds || []) {
@@ -315,7 +318,7 @@ module.exports = function registerPlanRoutes (router, ctx) {
       if (!s || s.planId !== plan.id || !s.recipeId) v.fail(`slotIds: ${id} is not a recipe slot in this plan`)
     }
     const out = {}
-    for (const k of ['day', 'ingredientId', 'amount', 'storage', 'slotIds']) if (body[k] !== undefined) out[k] = body[k]
+    for (const k of ['day', 'ingredientId', 'amount', 'stockAmount', 'storage', 'slotIds']) if (body[k] !== undefined) out[k] = body[k]
     return out
   }
 
@@ -354,7 +357,9 @@ module.exports = function registerPlanRoutes (router, ctx) {
     const bp = basePrepOr404(plan, req.params.basePrepId)
     if (bp.state === 'cooked' || bp.state === 'cooking') throw new ConflictError(`base prep session is ${bp.state}`)
     const data = basePrepBody(req.body, plan, false)
-    checkServedOnce(plan.id, data.ingredientId || bp.ingredientId, data.slotIds || bp.slotIds, bp.id)
+    const merged = Object.assign({}, bp, data)
+    if (!(merged.amount > 0) && !(merged.stockAmount > 0)) v.fail('amount or stockAmount must be greater than 0')
+    checkServedOnce(plan.id, merged.ingredientId, merged.slotIds, bp.id)
     const updated = ctx.repos().basePrep.update(bp.id, data)
     res.json(bp.state === 'skipped' ? ctx.repos().basePrep.setState(bp.id, 'planned') : updated)
   }))
@@ -377,24 +382,27 @@ module.exports = function registerPlanRoutes (router, ctx) {
   router.post('/api/plans/:id/base-prep/:basePrepId/cook', h(async (req, res) => {
     const plan = planOr404(req.params.id)
     const bp = basePrepOr404(plan, req.params.basePrepId)
+    if (!(bp.amount > 0) && bp.state === 'planned') throw new ConflictError('nothing to prepare: this base prep session uses prepared stock only')
     const result = await ctx.cook().cook(plan.id, 'basePrep', bp.id)
     res.json(Object.assign({ basePrep: ctx.repos().basePrep.get(bp.id) }, result))
   }))
 
-  router.get('/api/plans/:id/base-prep-offer', h((req, res) => {
+  router.get('/api/plans/:id/base-prep-offer', h(async (req, res) => {
     const snapshot = snapshotOr404(req.params.id)
-    res.json(planner.basePrepOffer(snapshot, ctx.config()))
+    const stock = await stockFor(snapshot).catch(() => null)
+    res.json(Object.assign({ stockKnown: Boolean(stock) }, planner.basePrepOffer(snapshot, ctx.config(), stock)))
   }))
 
-  router.post('/api/plans/:id/base-prep-offer/apply', h((req, res) => {
+  router.post('/api/plans/:id/base-prep-offer/apply', h(async (req, res) => {
     const snapshot = snapshotOr404(req.params.id)
+    const stock = await stockFor(snapshot).catch(() => null)
     if (!v.isObject(req.body) || !Array.isArray(req.body.uses)) v.fail('uses must be a list of { day, meal, ingredientId }')
     req.body.uses.forEach((u, i) => {
       if (!v.isObject(u) || !Number.isInteger(u.day) || typeof u.meal !== 'string' || typeof u.ingredientId !== 'string') {
         v.fail(`uses[${i}] must be { day, meal, ingredientId }`)
       }
     })
-    const result = planner.applyBasePrepOffer(planner.basePrepOffer(snapshot, ctx.config()), req.body.uses)
+    const result = planner.applyBasePrepOffer(planner.basePrepOffer(snapshot, ctx.config(), stock), req.body.uses)
     const repos = ctx.repos()
     const created = []
     runInTransaction(ctx.db(), () => {
