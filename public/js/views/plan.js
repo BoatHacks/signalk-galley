@@ -350,18 +350,25 @@ function Grid ({ view, selected, onSelect, planning, focusDay, setFocusDay, preD
     const w = slot ? warningsFor(view, slot.id) : []
     const theme = slotTheme(slot, w)
     const isEmpty = !slot || slot.state === 'empty'
-    const drop = planning && isEmpty ? {
-      onDragOver: e => { if (dragChip) { e.preventDefault(); e.currentTarget.classList.add('drop-over') } },
+    const movable = planning && slot && (slot.state === 'planned' || slot.state === 'skipped')
+    const canDrop = planning && (!slot || (slot.state !== 'cooked' && slot.state !== 'cooking'))
+    const drop = canDrop ? {
+      draggable: movable ? 'true' : undefined,
+      onDragStart: movable ? e => { dragChip = { move: { day: d, meal: meal.id } }; e.dataTransfer.setData('text/plain', 'slot'); e.dataTransfer.effectAllowed = 'move' } : undefined,
+      onDragEnd: movable ? () => { dragChip = null } : undefined,
+      onDragOver: e => { if (dragChip && !(dragChip.move && dragChip.move.day === d && dragChip.move.meal === meal.id) && (isEmpty || dragChip.move)) { e.preventDefault(); e.currentTarget.classList.add('drop-over') } },
       onDragLeave: e => e.currentTarget.classList.remove('drop-over'),
       onDrop: e => {
         e.preventDefault()
         e.currentTarget.classList.remove('drop-over')
         const chip = dragChip
         dragChip = null
-        if (chip) placeChip(view.plan.id, d, meal.id, chip)
+        if (!chip) return
+        if (chip.move) moveSlot(view.plan.id, chip.move, { day: d, meal: meal.id })
+        else if (isEmpty) placeChip(view.plan.id, d, meal.id, chip)
       }
     } : {}
-    return html`<button type="button" ...${drop} class=${'cell slot sk-card theme-' + theme + (isSel('slot', d, meal.id) ? ' sel' : '') + (slot && slot.state === 'cooking' ? ' pulse' : '') + (isEmpty ? ' empty' : '') + (planning && isEmpty ? ' droppable' : '')}
+    return html`<button type="button" ...${drop} class=${'cell slot sk-card theme-' + theme + (isSel('slot', d, meal.id) ? ' sel' : '') + (slot && slot.state === 'cooking' ? ' pulse' : '') + (isEmpty ? ' empty' : '') + (canDrop && isEmpty ? ' droppable' : '') + (movable ? ' movable' : '')}
       onClick=${() => onSelect({ kind: 'slot', day: d, mealId: meal.id })}>
       <span class="slot-name">${slotLabel(slot, view) || html`<span class="sub">-</span>`}</span>
       ${slot && slot.state !== 'planned' && slot.state !== 'empty' ? html`<span class="sub">${slot.state === 'cooking' ? 'cook failed, retry' : slot.state}</span>` : null}
@@ -397,6 +404,10 @@ let dragChip = null
 function placeChip (planId, day, mealId, chip) {
   const body = chip.recipeId ? { recipeId: chip.recipeId } : { portionSource: chip.portionSource }
   return act(() => api.put('/plans/' + enc(planId) + '/slots/' + day + '/' + enc(mealId), body), 'Planned ' + chip.label)
+}
+
+function moveSlot (planId, from, to) {
+  return act(() => api.post('/plans/' + enc(planId) + '/slots/move', { from, to }), 'Moved')
 }
 
 // Planning mode: recipe chips to drag onto empty slots. Drag and drop needs a
