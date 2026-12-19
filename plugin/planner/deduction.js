@@ -107,7 +107,10 @@ function deductIngredients (input) {
       let opened = null
       if (rest > 0 && c.units > whole) {
         used += 1 // the partly used pack leaves the source item either way
-        if (typeof ing.openedShelfLifeDays === 'number') {
+        // SPEC 2.21: an item counted in g or ml has no opened pack to keep;
+        // less than one base unit left of a kg or l is not kept either.
+        const keep = !c.mapping.itemUnit || pack - rest >= 1 - EPSILON
+        if (keep && typeof ing.openedShelfLifeDays === 'number') {
           // SPEC 2.8: the remainder becomes an opened item
           const storage = ing.openedStorageClass || ing.storageClass
           opened = {

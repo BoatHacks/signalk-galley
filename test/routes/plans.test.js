@@ -111,6 +111,22 @@ test('requirements use stock at the plan site when stowage-mgmt is available', a
   assert.deepStrictEqual(list.lines.find(l => l.ingredientId === 'ing:tomatoes').packs, 1)
 })
 
+test('2.21: an item counted in g counts 1 g per unit, whatever pack size its mapping stores', async (t) => {
+  const fake = createFakeStowage()
+  fake.addItem({ id: 'loose', name: 'Tomatoes loose', unit: 'g', quantity: 250 })
+  const s = await server(t, { stowage: fake })
+  const { plan, meal } = await crewAndPlan(s)
+  await s.post('/ingredients/ing:tomatoes/mappings', { itemId: 'loose', packSize: 500, preferred: true })
+  await s.put(`/plans/${plan.id}/slots/0/${meal('dinner')}`, { recipeId: 'starter:chili', servings: 4 })
+  const tomatoes = (await s.get(`/plans/${plan.id}/requirements`)).body.ingredients.find(i => i.ingredientId === 'ing:tomatoes')
+  assert.deepStrictEqual([tomatoes.required, tomatoes.onHand, tomatoes.shortfall], [600, 250, 350])
+  const line = (await s.get(`/plans/${plan.id}/shopping-list`)).body.lines.find(l => l.ingredientId === 'ing:tomatoes')
+  assert.deepStrictEqual([line.packs, line.packSize, line.itemUnit], [350, 1, 'g'])
+  assert.match((await s.get(`/plans/${plan.id}/shopping-list.txt`)).text, /- canned tomatoes: 350 g \(Tomatoes loose\)/i)
+  const stock = (await s.get('/stock')).body.ingredients.find(i => i.ingredientId === 'ing:tomatoes')
+  assert.deepStrictEqual([stock.onHand, stock.items[0].itemUnit], [250, 'g'])
+})
+
 test('portion suggestions apply once; a second apply changes nothing', async (t) => {
   const s = await server(t)
   const { plan, meal } = await crewAndPlan(s)

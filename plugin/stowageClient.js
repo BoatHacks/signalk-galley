@@ -117,6 +117,7 @@ function toStockItems (items, siteId) {
       quantity: siteQuantity(it, siteId),
       totalQuantity: it.actual_quantity,
       expiresAt: it.expires_at || null,
+      unit: it.unit || null,
       transient: it.transient === 1 || it.transient === true,
       locationId: it.location_id || null,
       placements: (it.placements || []).map(p => ({ id: p.id, locationId: p.location_id, quantity: p.quantity }))

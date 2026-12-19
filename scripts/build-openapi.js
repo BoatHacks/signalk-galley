@@ -169,7 +169,8 @@ const stockItem = obj({
   itemId: S,
   name: d('stowage-mgmt item name', S),
   quantity: d('item quantity at the site', N),
-  packSize: d('base-unit amount per item, from the mapping', N),
+  packSize: d('base-unit amount per item, from the mapping or from the item unit (SPEC 2.21)', N),
+  itemUnit: d('the item unit (g, kg, ml, l...) packSize was taken from, SPEC 2.21', nul(S)),
   amount: d('quantity x packSize', N),
   opened: d('an opened pack managed by galley', B),
   prepared: d('a prepared item (SPEC 2.19); counts only for slots a base prep session serves', B),
@@ -345,7 +346,8 @@ const schemas = Object.assign({
       itemId: d('mapped only: item used for pack rounding', S),
       itemName: nul(S),
       packSize: N,
-      packs: d('packs to buy', I)
+      packs: d('packs to buy; for an item counted in g, kg, ml or l, item units to buy', I),
+      itemUnit: d('set when packSize comes from the item unit (SPEC 2.21)', S)
     })),
     unresolved: arr(obj({ recipeId: S, recipeName: S, lines: SA, usedBy: arr(ref('UsedBy')) }))
   }),

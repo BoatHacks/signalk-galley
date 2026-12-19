@@ -46,6 +46,7 @@ function buildShoppingList (requirements, snapshot, stock) {
       line.itemId = mapping.itemId
       line.packSize = mapping.packSize
       line.packs = Math.ceil(r.shortfall / mapping.packSize - EPSILON)
+      if (mapping.itemUnit) line.itemUnit = mapping.itemUnit // SPEC 2.21
       const item = stock && stock.items[mapping.itemId]
       line.itemName = item && item.name ? item.name : null
     }
@@ -76,7 +77,8 @@ function renderLine (l) {
   if (l.item) return `- ${l.name}: ${l.units} x`
   if (l.untracked) return `- ${l.name}${l.notMapped ? ' (not mapped)' : ''}`
   if (l.notMapped) return `- ${l.name}: ${formatAmount(l.amount, l.unit)} (not mapped)`
-  const pack = `${l.packs} x ${formatAmount(l.packSize, l.unit)}`
+  // SPEC 2.21: an item counted in g, kg, ml or l is bought by amount.
+  const pack = l.itemUnit ? formatAmount(l.packs * l.packSize, l.unit) : `${l.packs} x ${formatAmount(l.packSize, l.unit)}`
   return `- ${l.name}: ${pack}${l.itemName ? ` (${l.itemName})` : ''}`
 }
 

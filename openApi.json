@@ -4650,8 +4650,12 @@
                   "type": "number"
                 },
                 "packs": {
-                  "description": "packs to buy",
+                  "description": "packs to buy; for an item counted in g, kg, ml or l, item units to buy",
                   "type": "integer"
+                },
+                "itemUnit": {
+                  "description": "set when packSize comes from the item unit (SPEC 2.21)",
+                  "type": "string"
                 }
               }
             }
@@ -4990,8 +4994,13 @@
                         "type": "number"
                       },
                       "packSize": {
-                        "description": "base-unit amount per item, from the mapping",
+                        "description": "base-unit amount per item, from the mapping or from the item unit (SPEC 2.21)",
                         "type": "number"
+                      },
+                      "itemUnit": {
+                        "description": "the item unit (g, kg, ml, l...) packSize was taken from, SPEC 2.21",
+                        "nullable": true,
+                        "type": "string"
                       },
                       "amount": {
                         "description": "quantity x packSize",
