@@ -1,5 +1,6 @@
 // schema.org Recipe from JSON-LD in an HTML page (ARCHITECTURE.md 2.6).
 const { isoMinutes, parseYield, text, uniqueStrings } = require('./common')
+const hellofresh = require('./hellofresh')
 
 const MAX_BYTES = 2 * 1024 * 1024
 const TIMEOUT_MS = 10000
@@ -40,18 +41,22 @@ function jsonLdBlocks (html) {
   return out
 }
 
-// HelloFresh steps give "2 EL [3 EL | 4 EL] Butter\*" for 2, 3 and 4 servings;
-// the first value matches the recipe's yield, "\*" marks items not in the box.
-function cleanStep (s) {
-  return s.replace(/\s*\[[^\]|]*\|[^\]]*\]/g, '').replace(/\\\*/g, '')
+// HelloFresh steps give "2 EL [3 EL | 4 EL] Butter\*" for 2, 3 and 4 servings.
+// pick 'last' keeps the largest serving count's value, otherwise the first
+// value, which matches the recipe's yield of 2. "\*" marks items not in the box.
+function cleanStep (s, pick) {
+  const t = pick === 'last'
+    ? s.replace(/\d+(?:[.,]\d+)?(?:\s+[^\s[\]\d|]+)?\s*\[[^\]|]*\|\s*([^\]|]*?)\s*\]/g, '$1')
+    : s
+  return t.replace(/\s*\[[^\]|]*\|[^\]]*\]/g, '').replace(/\\\*/g, '')
 }
 
-function instructions (value) {
+function instructions (value, pick) {
   const steps = []
   function walk (v) {
     if (!v) return
     if (typeof v === 'string') {
-      steps.push(cleanStep(text(v)))
+      steps.push(cleanStep(text(v), pick))
       return
     }
     if (Array.isArray(v)) {
@@ -85,7 +90,7 @@ function tags (recipe) {
 }
 
 // Recipe object -> importer result: recipe fields plus ingredient texts.
-function fromRecipe (recipe, sourceUrl) {
+function fromRecipe (recipe, sourceUrl, opts) {
   const license = typeof recipe.license === 'string' ? recipe.license : (recipe.license && recipe.license.url) || null
   const author = names(recipe.author).join(', ') || null
   const prep = isoMinutes(recipe.prepTime)
@@ -96,7 +101,7 @@ function fromRecipe (recipe, sourceUrl) {
     yield: parseYield(recipe.recipeYield) || 4,
     prepMinutes: prep,
     cookMinutes: cook !== null ? cook : (total !== null && prep !== null ? Math.max(0, total - prep) : total),
-    steps: instructions(recipe.recipeInstructions),
+    steps: instructions(recipe.recipeInstructions, opts && opts.pick),
     sourceUrl: sourceUrl || (typeof recipe.url === 'string' ? recipe.url : null),
     tags: tags(recipe),
     license,
@@ -109,7 +114,12 @@ function fromRecipe (recipe, sourceUrl) {
 function parseHtml (html, sourceUrl) {
   for (const block of jsonLdBlocks(html)) {
     const r = findRecipe(block)
-    if (r) return fromRecipe(r, sourceUrl)
+    if (!r) continue
+    // Pages that give amounts for several serving counts: use the largest.
+    const scaled = hellofresh.scaledIngredients(html)
+    if (!scaled) return fromRecipe(r, sourceUrl)
+    const d = fromRecipe(r, sourceUrl, { pick: 'last' })
+    return Object.assign(d, scaled)
   }
   return null
 }

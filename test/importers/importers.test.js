@@ -206,3 +206,30 @@ test('a captured HelloFresh page: every ingredient row and step on the page is i
   assert.deepStrictEqual(res.unresolvedLines, ['2 Esslöffel Butter'])
   assert.strictEqual(res.lines.length, 11)
 })
+
+test('HelloFresh yields: amounts per serving scale the recipe to the largest serving count', () => {
+  const { resolveLines } = require('../../plugin/importers/ingredientLine')
+  const fx = require('../fixtures/hellofresh-capture.json')
+  const html = '<script type="application/ld+json">' + JSON.stringify(fx.jsonLd) + '</script>' +
+    '<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify({ props: { pageProps: { recipe: fx.nextData } } }) + '</script>'
+  const r = parseHtml(html, fx.source)
+  assert.strictEqual(r.yield, 4)
+  // the page's rows for 4 servings, except the amounts that package sizes make uneven
+  const page4 = fx.pageIngredientsByYield['4']
+  const got = r.ingredientTexts
+  assert.strictEqual(got.length, page4.length)
+  const differs = got.filter((g, i) => g !== page4[i])
+  // Petersilie is 10 g for 2, 3 and 4 servings: median 3.33 g per serving
+  assert.deepStrictEqual(differs, ['13.33 g Petersilie'])
+  // per serving, the result matches the page at 2 servings wherever the page scales evenly
+  const perServing = got.map(g => Number(g.split(' ')[0]) / 4)
+  assert.strictEqual(perServing[0] * 2, 250)
+  assert.strictEqual(perServing[3] * 2, 150)
+  // steps use the 4-serving amounts
+  assert.ok(r.steps.includes('4 EL Butter erhitzen'))
+  assert.ok(r.steps.includes('Erhitze 600 ml Wasser'))
+  assert.ok(r.steps.includes('200 ml Wasser und Kochsahne'))
+  assert.ok(!r.steps.includes('['))
+  const res = resolveLines(got, catalog)
+  assert.deepStrictEqual(res.unresolvedLines, ['4 Esslöffel Butter'])
+})
