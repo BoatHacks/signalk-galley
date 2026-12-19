@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Importing a recipe from a URL opens the imported recipe.
 - HelloFresh URL import reads the amounts for 2, 3 and 4 servings from the page data and imports the recipe at the largest count with the median amount per serving, so it scales to any number of people. Steps use the amounts of that count.
 - Piece weight on ingredients (SPEC 2.23): "2 Stück Karotte" and "2 carrots" convert to grams on import. Editable on the ingredient, bundled for carrot, celery, potato and tomato. Plain water lines are dropped on import.
 - 26 more bundled ingredients (chicken breast, leek, cream, sour cream, salmon, zucchini, mushrooms, nuts and seeds and others) with German names.

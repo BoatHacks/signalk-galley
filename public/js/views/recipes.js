@@ -85,7 +85,12 @@ function ImportPanel () {
     e.preventDefault()
     if (!url.trim()) return
     setBusy(true)
-    try { await done(await api.post('/import/url', { url: url.trim() })); setUrl('') } catch (err) { reportError(err) }
+    try {
+      const r = await api.post('/import/url', { url: url.trim() })
+      await done(r)
+      setUrl('')
+      if (r.recipes && r.recipes.length === 1) window.location.hash = '#/recipes/' + enc(r.recipes[0].id)
+    } catch (err) { reportError(err) }
     setBusy(false)
   }
   async function fromFile (e) {
