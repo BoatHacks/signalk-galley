@@ -297,3 +297,9 @@ button.slot.sel { background: rgba(var(--theme-color-rgb), 0.22); border-color: 
 /* Item slot editor (SPEC 2.2) */
 .toggle.choice button { white-space: nowrap; padding: 0 8px; min-width: 0; letter-spacing: 0.05em; }
 .slot-items input.qty { width: 4.5rem; display: inline-block; vertical-align: middle; margin-right: 8px; text-align: right; }
+
+.recipe-palette { position: sticky; top: 0; z-index: 5; background: var(--bg-panel); }
+.recipe-chips { max-height: 18vh; overflow-y: auto; }
+.recipe-chips .chip { cursor: grab; }
+button.slot.droppable { border-color: var(--color-teal); }
+button.slot.drop-over { background: rgba(var(--color-teal-rgb), 0.22); }

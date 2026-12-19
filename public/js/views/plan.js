@@ -76,6 +76,7 @@ export function PlanView () {
   const [selected, setSelected] = useState(null)
   const [focusDay, setFocusDay] = useState(0)
   const [preDays, setPreDays] = useState(0)
+  const [planning, setPlanning] = useState(false)
 
   useEffect(() => { setSelected(null); setPreDays(0); setRepeating(false) }, [plan && plan.id])
   useEffect(() => {
@@ -105,8 +106,10 @@ export function PlanView () {
     ${v ? html`
       <${PrepOffer} plan=${plan} />
       <${BasePrepOffer} plan=${plan} />
+      ${canWrite.value ? html`<div class="row"><${Btn} small theme=${planning ? 'green' : undefined} onClick=${() => setPlanning(!planning)} title="Drag recipes onto empty slots"><i class="bi bi-grid-3x2-gap"></i> Planning mode<//></div>` : null}
+      ${planning && canWrite.value ? html`<${RecipePalette} view=${v} selected=${selected} />` : null}
       <div class=${'plan-layout' + (selected && wide.value ? ' with-detail' : '')}>
-        <${Grid} view=${v} selected=${selected} onSelect=${setSelected}
+        <${Grid} view=${v} selected=${selected} onSelect=${setSelected} planning=${planning && canWrite.value}
           focusDay=${focusDay} setFocusDay=${setFocusDay} preDays=${preDays} setPreDays=${setPreDays} />
         ${selected ? html`<div class="detail">
           ${selected.kind === 'slot' ? html`<${SlotEditor} key=${selected.day + ':' + selected.mealId} view=${v} day=${selected.day} mealId=${selected.mealId} onClose=${() => setSelected(null)} />` : null}
@@ -301,7 +304,7 @@ function warningsFor (view, slotId) {
   return view.conflicts.filter(c => c.slotId === slotId)
 }
 
-function Grid ({ view, selected, onSelect, focusDay, setFocusDay, preDays, setPreDays }) {
+function Grid ({ view, selected, onSelect, planning, focusDay, setFocusDay, preDays, setPreDays }) {
   const plan = view.plan
   const minPrep = view.prep.concat(view.basePrep || []).reduce((m, p) => Math.min(m, p.day), 0)
   const first = Math.min(minPrep, -preDays)
@@ -346,7 +349,19 @@ function Grid ({ view, selected, onSelect, focusDay, setFocusDay, preDays, setPr
     const slot = slotAt(d, meal.id)
     const w = slot ? warningsFor(view, slot.id) : []
     const theme = slotTheme(slot, w)
-    return html`<button type="button" class=${'cell slot sk-card theme-' + theme + (isSel('slot', d, meal.id) ? ' sel' : '') + (slot && slot.state === 'cooking' ? ' pulse' : '') + (!slot || slot.state === 'empty' ? ' empty' : '')}
+    const isEmpty = !slot || slot.state === 'empty'
+    const drop = planning && isEmpty ? {
+      onDragOver: e => { if (dragChip) { e.preventDefault(); e.currentTarget.classList.add('drop-over') } },
+      onDragLeave: e => e.currentTarget.classList.remove('drop-over'),
+      onDrop: e => {
+        e.preventDefault()
+        e.currentTarget.classList.remove('drop-over')
+        const chip = dragChip
+        dragChip = null
+        if (chip) placeChip(view.plan.id, d, meal.id, chip)
+      }
+    } : {}
+    return html`<button type="button" ...${drop} class=${'cell slot sk-card theme-' + theme + (isSel('slot', d, meal.id) ? ' sel' : '') + (slot && slot.state === 'cooking' ? ' pulse' : '') + (isEmpty ? ' empty' : '') + (planning && isEmpty ? ' droppable' : '')}
       onClick=${() => onSelect({ kind: 'slot', day: d, mealId: meal.id })}>
       <span class="slot-name">${slotLabel(slot, view) || html`<span class="sub">-</span>`}</span>
       ${slot && slot.state !== 'planned' && slot.state !== 'empty' ? html`<span class="sub">${slot.state === 'cooking' ? 'cook failed, retry' : slot.state}</span>` : null}
@@ -374,6 +389,56 @@ function Grid ({ view, selected, onSelect, focusDay, setFocusDay, preDays, setPr
     </div>
     ${!wide.value && minPrep >= 0 ? html`<div class="row"><${Btn} small onClick=${() => { setPreDays(preDays + 1); setFocusDay(-preDays - 1) }}>Prep before departure<//></div>` : null}
   </div>`
+}
+
+// A chip is { label, recipeId } or { label, portionSource: { slotId | prepId | itemId } }.
+let dragChip = null
+
+function placeChip (planId, day, mealId, chip) {
+  const body = chip.recipeId ? { recipeId: chip.recipeId } : { portionSource: chip.portionSource }
+  return act(() => api.put('/plans/' + enc(planId) + '/slots/' + day + '/' + enc(mealId), body), 'Planned ' + chip.label)
+}
+
+// Planning mode: recipe chips to drag onto empty slots. Drag and drop needs a
+// mouse; tapping a chip fills the selected empty slot for touch screens.
+function RecipePalette ({ view, selected }) {
+  const [filter, setFilter] = useState('')
+  const [stockPortions, setStockPortions] = useState([])
+  const q = filter.trim().toLowerCase()
+  useEffect(() => {
+    if (!stowageAvailable.value) return
+    api.get('/portions').then(r => setStockPortions(r.portions || [])).catch(() => {})
+  }, [view.plan.id])
+  const plan = view.plan
+  const dayOf = d => ' (day ' + (d + 1) + ')'
+  const chips = recipes.value.slice().sort(byName)
+    .filter(r => !q || r.name.toLowerCase().indexOf(q) >= 0 || (r.tags || []).some(t => String(t).toLowerCase().indexOf(q) >= 0))
+    .map(r => ({ key: 'r' + r.id, label: r.name, recipeId: r.id }))
+  const leftovers = []
+  view.slots.filter(s => s.recipeId && s.state !== 'skipped' && s.cookedServings > s.eatenServings).forEach(s => {
+    leftovers.push({ key: 's' + s.id, label: 'Leftover: ' + recipeName(s.recipeId) + dayOf(s.day), search: recipeName(s.recipeId), portionSource: { slotId: s.id } })
+  })
+  view.prep.filter(p => p.state !== 'skipped').forEach(p => {
+    leftovers.push({ key: 'p' + p.id, label: 'Prepped: ' + recipeName(p.recipeId) + dayOf(p.day), search: recipeName(p.recipeId), portionSource: { prepId: p.id } })
+  })
+  stockPortions.forEach(p => {
+    leftovers.push({ key: 'i' + p.itemId, label: 'In stock: ' + (p.name || recipeName(p.recipeId)), search: p.name || recipeName(p.recipeId), portionSource: { itemId: p.itemId } })
+  })
+  const list = leftovers.filter(c => !q || c.search.toLowerCase().indexOf(q) >= 0 || 'leftover prepped in stock'.indexOf(q) >= 0).concat(chips)
+  const target = selected && selected.kind === 'slot' ? view.slots.find(s => s.day === selected.day && s.mealId === selected.mealId) : null
+  const targetEmpty = selected && selected.kind === 'slot' && (!target || target.state === 'empty')
+  const meal = targetEmpty ? view.plan.meals.find(m => m.id === selected.mealId) : null
+  return html`<${Panel} label="Recipes" cls="recipe-palette">
+    <${TextInput} value=${filter} onInput=${setFilter} placeholder="Filter by name or tag" />
+    <p class="sub">${targetEmpty ? 'Drag a recipe or leftover onto an empty slot, or tap one to fill ' + (meal ? meal.name : '') + ' on day ' + (selected.day + 1) + '.' : 'Drag a recipe or leftover onto an empty slot, or select an empty slot and tap a chip.'}</p>
+    <div class="chips recipe-chips">
+      ${list.map(c => html`<button type="button" key=${c.key} class=${'chip' + (c.portionSource ? ' portion-chip' : '')} draggable="true"
+        onDragStart=${e => { dragChip = c; e.dataTransfer.setData('text/plain', c.label); e.dataTransfer.effectAllowed = 'copy' }}
+        onDragEnd=${() => { dragChip = null }}
+        onClick=${() => { if (targetEmpty) placeChip(plan.id, selected.day, selected.mealId, c) }}>${c.label}</button>`)}
+      ${list.length ? null : html`<span class="sub">No recipe matches.</span>`}
+    </div>
+  <//>`
 }
 
 function crewCount (plan, day) {
