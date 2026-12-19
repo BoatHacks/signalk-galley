@@ -66,6 +66,13 @@ REST API under `/plugins/signalk-galley/api`, described in
 [`openApi.json`](openApi.json) and shown in the server's OpenAPI viewer.
 Errors are `{ "error": "..." }`.
 
+The document is complete enough for an LLM to build a meal plan: give it
+`openApi.json` and a Signal K access token with read/write access. Its
+`info.description` lists the calls in order: crew and compatible recipes,
+stock and expiring food, plan creation, all slots in one
+`PUT /api/plans/{id}/slots`, then warnings and the shopping list. Planning
+never changes stowage-mgmt stock; only the cook routes do.
+
 ## Development
 
 ```
