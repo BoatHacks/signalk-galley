@@ -67,7 +67,10 @@ function ShoppingList ({ list, n, cats }) {
   if (!list) return html`<p class="sub">Loading...</p>`
   if (!list.lines.length) return html`<${Empty}>Nothing to buy for this plan.<//>`
   return html`<div class="grid shop-grid">${groupByCategory(list.lines, cats).map(g => html`<${Panel} key=${g.category} label=${g.category} theme="teal">
-    <table class="kv">${g.lines.map(l => html`<tr key=${l.ingredientId}>
+    <table class="kv">${g.lines.map(l => l.item ? html`<tr key=${'item:' + l.itemId}>
+      <td>${l.name}</td>
+      <td>${l.units} x</td>
+    </tr>` : html`<tr key=${l.ingredientId}>
       <td>${n[l.ingredientId] || l.ingredientId}${l.notMapped && list.stockKnown && !l.untracked ? html` <${Tag} theme="offline">not in stowage<//>` : null}</td>
       <td>${l.untracked ? 'check' : formatAmount(l.amount, l.unit)}</td>
     </tr>`)}</table>
@@ -76,12 +79,23 @@ function ShoppingList ({ list, n, cats }) {
 
 function Requirements ({ req, n, cats }) {
   if (!req) return html`<p class="sub">Loading...</p>`
-  if (!req.ingredients.length) return html`<${Empty}>The plan has no recipes yet.<//>`
-  return html`<div class="grid shop-grid">${groupByCategory(req.ingredients, cats).map(g => html`<${Panel} key=${g.category} label=${g.category} theme="teal">
+  // Items planned in item slots (SPEC 2.2) count in stowage units.
+  const items = (req.items || []).map(i => Object.assign({ item: true }, i))
+  const lines = req.ingredients.concat(items)
+  if (!lines.length) return html`<${Empty}>The plan has no recipes or items yet.<//>`
+  return html`<div class="grid shop-grid">${groupByCategory(lines, cats).map(g => html`<${Panel} key=${g.category} label=${g.category} theme="teal">
     <table class="kv req">
       <tr class="sub"><td></td><td>needed</td><td>on hand</td><td>short</td></tr>
       ${g.lines.map(l => {
         const th = requirementTheme(l, req.stockKnown)
+        if (l.item) {
+          return html`<tr key=${'item:' + l.itemId} class=${'theme-' + th}>
+            <td><span class="state-dot"></span>${l.name}</td>
+            <td>${l.required} x</td>
+            <td>${req.stockKnown ? l.onHand + ' x' : '-'}</td>
+            <td>${req.stockKnown ? l.shortfall + ' x' : '-'}</td>
+          </tr>`
+        }
         return html`<tr key=${l.ingredientId} class=${'theme-' + th}>
           <td><span class="state-dot"></span>${n[l.ingredientId] || l.ingredientId}</td>
           <td>${l.untracked ? '-' : formatAmount(l.required, l.unit)}</td>

@@ -51,6 +51,14 @@ export function Toggle ({ value, onChange, labels, disabled }) {
   </span>`
 }
 
+// Bracket toggle with more than two choices: [ A ] [ B ] [ C ].
+export function Choice ({ value, onChange, options, disabled }) {
+  return html`<span class="toggle choice">
+    ${options.map(o => html`<button type="button" key=${o.value} aria-pressed=${value === o.value ? 'true' : 'false'}
+      disabled=${disabled} onClick=${() => onChange(o.value)}>[ ${o.label} ]</button>`)}
+  </span>`
+}
+
 // Multi-select as a row of chip buttons.
 export function Chips ({ options, selected, onChange, disabled }) {
   const set = selected || []

@@ -1127,7 +1127,7 @@
         "tags": [
           "Plans"
         ],
-        "summary": "Plan a slot: a recipe, a portion source, or empty ({})",
+        "summary": "Plan a slot: a recipe, a portion source, stowage items, or empty ({})",
         "responses": {
           "200": {
             "description": "OK",
@@ -1251,7 +1251,7 @@
         "tags": [
           "Cooking"
         ],
-        "summary": "Cook a slot: deduct ingredients in stowage-mgmt and stow leftovers (503 without stowage-mgmt)",
+        "summary": "Cook a slot: deduct ingredients or items in stowage-mgmt and stow leftovers (503 without stowage-mgmt)",
         "responses": {
           "200": {
             "description": "OK",
@@ -2308,6 +2308,22 @@
           }
         }
       },
+      "SlotItem": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
       "SlotInput": {
         "type": "object",
         "properties": {
@@ -2329,6 +2345,12 @@
           },
           "portionSource": {
             "$ref": "#/components/schemas/PortionSource"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotItem"
+            }
           }
         }
       },
@@ -2376,6 +2398,12 @@
           "portionSource": {
             "nullable": true,
             "$ref": "#/components/schemas/PortionSource"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlotItem"
+            }
           },
           "cookedAt": {
             "nullable": true,

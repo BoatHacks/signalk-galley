@@ -1,4 +1,4 @@
-// SPEC 2.4, 2.5 and 2.18: shopping list from computed requirements, and its
+// SPEC 2.4, 2.5, 2.18 and 2.2.3: shopping list from computed requirements, and its
 // plain-text rendering.
 const { EPSILON } = require('./plan')
 const { formatAmount } = require('./units')
@@ -51,6 +51,19 @@ function buildShoppingList (requirements, snapshot, stock) {
     }
     lines.push(line)
   }
+  // SPEC 2.2.3: items planned in item slots, in stowage units.
+  for (const r of requirements.items || []) {
+    if (!(r.shortfall > EPSILON)) continue
+    lines.push({
+      itemId: r.itemId,
+      name: r.name,
+      category: r.category,
+      untracked: false,
+      item: true,
+      units: r.shortfall,
+      notMapped: false
+    })
+  }
   lines.sort((a, b) => (a.category || '').localeCompare(b.category || '') || a.name.localeCompare(b.name))
   return {
     stockKnown: requirements.stockKnown,
@@ -60,6 +73,7 @@ function buildShoppingList (requirements, snapshot, stock) {
 }
 
 function renderLine (l) {
+  if (l.item) return `- ${l.name}: ${l.units} x`
   if (l.untracked) return `- ${l.name}${l.notMapped ? ' (not mapped)' : ''}`
   if (l.notMapped) return `- ${l.name}: ${formatAmount(l.amount, l.unit)} (not mapped)`
   const pack = `${l.packs} x ${formatAmount(l.packSize, l.unit)}`

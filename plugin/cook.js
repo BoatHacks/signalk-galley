@@ -12,7 +12,7 @@ const { newId } = require('./repos/util')
 const { loadPlanSnapshot } = require('./repos')
 const { ConflictError, NotFoundError, StowageUnavailableError } = require('./errors')
 const { deductIngredients, portionOp, eatPortions } = require('./planner/deduction')
-const { eatenServings, cookedServings, dayDate } = require('./planner/plan')
+const { eatenServings, cookedServings, dayDate, isItemSlot } = require('./planner/plan')
 
 function mealName (plan, mealId) {
   const m = plan.meals.find(x => x.id === mealId)
@@ -65,6 +65,8 @@ function createCookExecutor (ctx) {
       ? `plan ${plan.name} day ${target.day + 1} ${mealName(plan, target.mealId)}`
       : `plan ${plan.name} prep day ${target.day + 1}`
 
+    if (kind === 'slot' && isItemSlot(target)) return itemSlotOps(target, siteId, where)
+
     if (kind === 'slot' && !target.recipeId) {
       const recipeId = portionRecipeId(db(), portions, target)
       const recipe = recipes[recipeId]
@@ -93,6 +95,24 @@ function createCookExecutor (ctx) {
       const ing = ingredients[s.ingredientId]
       return `${ing ? ing.name : s.ingredientId}: ${Math.round(s.missing * 100) / 100} ${ing ? ing.baseUnit : ''} not in stock`
     })
+    return { ops, warnings }
+  }
+
+  // SPEC 2.2.4: an item slot consumes its items at the plan's site, capped at
+  // what is in stock; the rest is reported as warnings.
+  async function itemSlotOps (target, siteId, where) {
+    const stock = await stowage().stockSnapshot(target.items.map(i => i.itemId), siteId)
+    const ops = []
+    const warnings = []
+    for (const it of target.items) {
+      const item = stock.items[it.itemId]
+      const name = (item && item.name) || it.name || it.itemId
+      const have = item && item.quantity > 0 ? item.quantity : 0
+      const units = Math.min(have, it.quantity)
+      if (units > 0) ops.push({ op: 'consume', itemId: it.itemId, units, note: `eaten at ${where}` })
+      if (!item) warnings.push(`${name}: not in stowage-mgmt`)
+      else if (units < it.quantity) warnings.push(`${name}: ${it.quantity - units} not in stock`)
+    }
     return { ops, warnings }
   }
 
