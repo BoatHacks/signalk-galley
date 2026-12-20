@@ -34,6 +34,8 @@ const DESCRIPTORS = ['chopped', 'diced', 'minced', 'sliced', 'grated', 'crushed'
   'large', 'small', 'medium', 'finely', 'roughly', 'whole', 'peeled', 'of', 'a', 'an', 'the',
   'about', 'some', 'cooked', 'raw', 'frozen', 'drained', 'rinsed', 'optional']
 
+const SPOONS = ['tsp', 'teaspoon', 'teaspoons', 'tbsp', 'tablespoon', 'tablespoons', 'tbs', 'el', 'esslöffel', 'tl', 'teelöffel']
+
 const WATER = ['water', 'wasser', 'hot water', 'cold water', 'warm water', 'heißes wasser', 'kaltes wasser', 'warmes wasser', 'lauwarmes wasser']
 
 function parseNumber (s) {
@@ -117,9 +119,12 @@ function buildIndex (ingredients) {
 }
 
 function matchName (name, index) {
+  // The whole name, with what follows a comma ("Weißer Reis, vorgekocht"),
+  // is tried before the part in front of the comma.
+  const whole = cleanName(String(name).replace(/,/g, ' '))
   const c = cleanName(name)
   const st = normalizeName(name)
-  for (const key of [c, singularPhrase(c)]) {
+  for (const key of [whole, singularPhrase(whole), c, singularPhrase(c)]) {
     if (key && index.written.has(key)) return index.written.get(key)
   }
   for (const key of [st, singularPhrase(st)]) {
@@ -187,12 +192,25 @@ function parseIngredientLine (text, index) {
   if (base === 'pc' && ing.baseUnit !== 'pc' && ing.pieceWeight) {
     return { ingredientId: ing.id, amount: Math.round(amount * factor * ing.pieceWeight * 100) / 100, note: raw }
   }
-  // A mass for a liquid counted in ml ("150 g Kochsahne") is taken as 1 g = 1 ml.
-  if (base === 'g' && ing.baseUnit === 'ml') {
+  // A mass for a liquid counted in ml ("150 g Kochsahne") is taken as 1 g = 1 ml,
+  // and so is a spoon of something counted in g ("2 EL Butter" is 30 g).
+  if ((base === 'g' && ing.baseUnit === 'ml') || (SPOONS.includes(unit) && ing.baseUnit === 'g')) {
     return { ingredientId: ing.id, amount: Math.round(amount * factor * 100) / 100, note: raw }
   }
   if (base !== ing.baseUnit) return { unresolved: raw, reason: `${unit} does not convert to ${ing.baseUnit} for ${ing.name}` }
   return { ingredientId: ing.id, amount: Math.round(amount * factor * 100) / 100, note: raw }
+}
+
+// "13 g Dill/Petersilie" -> ["6.5 g Dill", "6.5 g Petersilie"], with the
+// amount shared equally. A line without "/" between two words comes back as is.
+function splitCombined (text) {
+  const { amount, unit, rest } = splitLine(text)
+  const head = rest.split(',')[0]
+  if (!/[a-zA-Zäöüß]\s*\/\s*[a-zA-Zäöüß]/.test(head)) return [text]
+  const parts = head.split('/').map(x => x.trim()).filter(Boolean)
+  if (parts.length < 2) return [text]
+  const share = amount === null ? '' : String(Math.round(amount / parts.length * 100) / 100) + ' '
+  return parts.map(p => share + (unit ? unit + ' ' : '') + p)
 }
 
 // Resolves a list of lines into recipe lines and unresolved texts.
@@ -203,14 +221,24 @@ function resolveLines (texts, ingredients) {
   for (const t of texts) {
     // Plain water ("400 ml Wasser") is not stock; the step text covers it.
     if (WATER.includes(normalizeName(splitLine(String(t || '')).rest))) continue
-    const r = parseIngredientLine(t, index)
-    if (r.unresolved !== undefined) {
-      if (r.unresolved) unresolvedLines.push(r.unresolved)
-    } else {
-      lines.push({ ingredientId: r.ingredientId, amount: r.amount, note: r.note })
+    const parts = splitCombined(String(t || ''))
+    if (parts.length === 1) {
+      const whole = parseIngredientLine(t, index)
+      if (whole.unresolved !== undefined) {
+        if (whole.unresolved) unresolvedLines.push(whole.unresolved)
+      } else {
+        lines.push({ ingredientId: whole.ingredientId, amount: whole.amount, note: whole.note })
+      }
+      continue
+    }
+    // Each part is matched on its own; the note keeps the line as written.
+    for (const p of parts) {
+      const r = parseIngredientLine(p, index)
+      if (r.unresolved !== undefined) unresolvedLines.push(r.unresolved)
+      else lines.push({ ingredientId: r.ingredientId, amount: r.amount, note: t })
     }
   }
   return { lines, unresolvedLines }
 }
 
-module.exports = { parseIngredientLine, resolveLines, buildIndex, matchName, splitLine, parseNumber, normalizeName, cleanName }
+module.exports = { parseIngredientLine, resolveLines, splitCombined, buildIndex, matchName, splitLine, parseNumber, normalizeName, cleanName }

@@ -43,12 +43,13 @@ function jsonLdBlocks (html) {
 
 // HelloFresh steps give "2 EL [3 EL | 4 EL] Butter\*" for 2, 3 and 4 servings.
 // pick 'last' keeps the largest serving count's value, otherwise the first
-// value, which matches the recipe's yield of 2. "\*" marks items not in the box.
+// value, which matches the recipe's yield of 2. "*" or "\*" right after a word
+// ("Öl*", "Salz\*") marks items not in the box.
 function cleanStep (s, pick) {
   const t = pick === 'last'
     ? s.replace(/\d+(?:[.,]\d+)?(?:\s+[^\s[\]\d|]+)?\s*\[[^\]|]*\|\s*([^\]|]*?)\s*\]/g, '$1')
     : s
-  return t.replace(/\s*\[[^\]|]*\|[^\]]*\]/g, '').replace(/\\\*/g, '')
+  return t.replace(/\s*\[[^\]|]*\|[^\]]*\]/g, '').replace(/\\\*/g, '').replace(/(\S)\*/g, '$1')
 }
 
 function instructions (value, pick) {

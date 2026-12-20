@@ -32,9 +32,16 @@ function median (values) {
   return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2
 }
 
-function fmt (n) {
-  return String(Math.round(n * 100) / 100)
+// Pieces round to the nearest half (1.33 Stück Zitrone -> 1.5), other
+// amounts from 10 up to whole numbers (13.33 g -> 13), smaller ones to one decimal.
+function fmt (n, unit) {
+  if (/^st(ü|ue)ck$/i.test(unit)) return String(Math.max(0.5, Math.round(n * 2) / 2))
+  if (n >= 10) return String(Math.round(n))
+  return String(Math.round(n * 10) / 10)
 }
+
+// Units that measure something; without an amount ("g Salz") they say nothing.
+const MEASURES = /^(g|kg|ml|l|st(ü|ue)ck|el|tl|esslöffel|teelöffel)$/i
 
 // -> { yield, ingredientTexts } or null when the page has no yields data.
 function scaledIngredients (html) {
@@ -51,8 +58,10 @@ function scaledIngredients (html) {
   for (const line of target.ingredients) {
     const name = names.get(line.id)
     if (!name) return null
-    if (!(line.amount > 0)) {
-      out.push(`${line.unit} ${name}`)
+    const unit = String(line.unit || '').trim()
+    // "nach Geschmack" has no amount even when the page gives one.
+    if (!(line.amount > 0) || /geschmack/i.test(unit)) {
+      out.push(!unit || MEASURES.test(unit) ? name : `${unit} ${name}`)
       continue
     }
     const perServing = []
@@ -60,7 +69,7 @@ function scaledIngredients (html) {
       const l = y.ingredients.find(i => i.id === line.id)
       if (l && l.amount > 0) perServing.push(l.amount / y.yields)
     }
-    out.push(`${fmt(median(perServing) * target.yields)} ${line.unit} ${name}`)
+    out.push(`${fmt(median(perServing) * target.yields, unit)} ${unit} ${name}`)
   }
   return { yield: target.yields, ingredientTexts: out }
 }

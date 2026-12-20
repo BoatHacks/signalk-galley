@@ -40,6 +40,31 @@
       }
     },
     {
+      "id": "off:en:cooked-rice",
+      "name": "cooked rice",
+      "aliases": [
+        "precooked rice",
+        "cooked white rice",
+        "kochreis",
+        "vorgekochter reis",
+        "reis vorgekocht",
+        "weißer reis vorgekocht",
+        "gegarter weißer reis"
+      ],
+      "category": "dry goods",
+      "untracked": false,
+      "baseUnit": "g",
+      "storageClass": "ambient",
+      "openedShelfLifeDays": 1,
+      "openedStorageClass": "chilled",
+      "allergens": [],
+      "foodClasses": [],
+      "off": {
+        "vegan": "yes",
+        "vegetarian": "yes"
+      }
+    },
+    {
       "id": "off:en:pasta",
       "name": "pasta",
       "aliases": [
@@ -658,7 +683,13 @@
         "paprikaschote",
         "rote paprika",
         "gelbe paprika",
-        "grüne paprika"
+        "grüne paprika",
+        "paprika multicolor",
+        "paprika rot",
+        "paprika gelb",
+        "paprika grün",
+        "spitzpaprika",
+        "rote spitzpaprika"
       ],
       "category": "fresh produce",
       "untracked": false,

@@ -203,8 +203,8 @@ test('a page with JSON-LD: every ingredient row and step on the page is imported
   assert.strictEqual(r.yield, 2)
   assert.strictEqual(r.cookMinutes, 30)
   const res = resolveLines(r.ingredientTexts, catalog)
-  assert.deepStrictEqual(res.unresolvedLines, ['2 Esslöffel Butter'])
-  assert.strictEqual(res.lines.length, 11)
+  assert.deepStrictEqual(res.unresolvedLines, [])
+  assert.strictEqual(res.lines.length, 12)
 })
 
 test('HelloFresh yields: amounts per serving scale the recipe to the largest serving count', () => {
@@ -219,8 +219,8 @@ test('HelloFresh yields: amounts per serving scale the recipe to the largest ser
   const got = r.ingredientTexts
   assert.strictEqual(got.length, page4.length)
   const differs = got.filter((g, i) => g !== page4[i])
-  // Petersilie is 10 g for 2, 3 and 4 servings: median 3.33 g per serving
-  assert.deepStrictEqual(differs, ['13.33 g Petersilie'])
+  // Petersilie is 10 g for 2, 3 and 4 servings: median 3.33 g per serving, 13 g for 4
+  assert.deepStrictEqual(differs, ['13 g Petersilie'])
   // per serving, the result matches the page at 2 servings wherever the page scales evenly
   const perServing = got.map(g => Number(g.split(' ')[0]) / 4)
   assert.strictEqual(perServing[0] * 2, 250)
@@ -231,7 +231,8 @@ test('HelloFresh yields: amounts per serving scale the recipe to the largest ser
   assert.ok(r.steps.includes('200 ml Wasser und die Sahne'))
   assert.ok(!r.steps.includes('['))
   const res = resolveLines(got, catalog)
-  assert.deepStrictEqual(res.unresolvedLines, ['4 Esslöffel Butter'])
+  assert.deepStrictEqual(res.unresolvedLines, [])
+  assert.strictEqual(res.lines.find(l => l.ingredientId === 'off:en:butter').amount, 60)
 })
 
 test('a step with several paragraphs stays one step', () => {
@@ -242,4 +243,42 @@ test('a step with several paragraphs stays one step', () => {
   assert.strictEqual(r.steps, 'Heize den Backofen vor. Hähnchen schneiden.\nAnrichten. Guten Appetit!')
   const plain = parseHtml('<script type="application/ld+json">' + JSON.stringify({ '@type': 'Recipe', name: 'y', recipeInstructions: 'Eins.\nZwei.' }) + '</script>', 'u')
   assert.strictEqual(plain.steps, 'Eins.\nZwei.')
+})
+
+test('HelloFresh lines: spoons of solids, combined herbs, Paprika multicolor, text after a comma', () => {
+  const { resolveLines, splitCombined } = require('../../plugin/importers/ingredientLine')
+  // a spoon of something counted in g is read as 1 ml = 1 g
+  assert.deepStrictEqual(parseIngredientLine('2 Esslöffel Butter', index), { ingredientId: 'off:en:butter', amount: 30, note: '2 Esslöffel Butter' })
+  assert.strictEqual(parseIngredientLine('2 TL Zucker', index).amount, 10)
+  // "Paprika multicolor" is the vegetable, "Paprikapulver" the spice
+  assert.strictEqual(parseIngredientLine('4 Stück Paprika multicolor', index).ingredientId, 'off:en:bell-pepper')
+  assert.strictEqual(parseIngredientLine('2 Stück rote Spitzpaprika', index).ingredientId, 'off:en:bell-pepper')
+  // the whole name wins over the part in front of the comma
+  assert.strictEqual(parseIngredientLine('900 g Weißer Reis, vorgekocht', index).ingredientId, 'off:en:cooked-rice')
+  assert.strictEqual(parseIngredientLine('300 g tomatoes, diced', index).ingredientId, 'off:en:tomato')
+  // two herbs in one line share the amount
+  assert.deepStrictEqual(splitCombined('13 g Petersilie glatt/Thymian'), ['6.5 g Petersilie glatt', '6.5 g Thymian'])
+  assert.deepStrictEqual(splitCombined('1/2 cup rice'), ['1/2 cup rice'])
+  const r = resolveLines(['20 g Petersilie/Thymian'], catalog)
+  assert.deepStrictEqual(r.lines, [
+    { ingredientId: 'off:en:parsley', amount: 10, note: '20 g Petersilie/Thymian' },
+    { ingredientId: 'off:en:thyme', amount: null, note: '20 g Petersilie/Thymian' }])
+})
+
+test('HelloFresh steps: a "*" after a word is removed, a lone "*" stays', () => {
+  const ld = { '@type': 'Recipe', name: 'x', recipeInstructions: [{ '@type': 'HowToStep', text: '<p>2 EL Öl* erhitzen, Salz* und Pfeffer*.</p>' }, { '@type': 'HowToStep', text: 'Fußnote: * nicht in der Box' }] }
+  const r = parseHtml('<script type="application/ld+json">' + JSON.stringify(ld) + '</script>', 'u')
+  assert.strictEqual(r.steps, '2 EL Öl erhitzen, Salz und Pfeffer.\nFußnote: * nicht in der Box')
+})
+
+test('HelloFresh yields: pieces round to halves, "nach Geschmack" and amountless measures drop the number', () => {
+  const nd = { props: { pageProps: { recipe: { name: 'x', ingredients: [{ id: 'a', name: 'Zitrone' }, { id: 'b', name: 'Öl' }, { id: 'c', name: 'Salz' }],
+    yields: [
+      { yields: 2, ingredients: [{ id: 'a', amount: 1, unit: 'Stück' }, { id: 'b', amount: 1, unit: 'nach Geschmack' }, { id: 'c', amount: 0, unit: 'g' }] },
+      { yields: 3, ingredients: [{ id: 'a', amount: 1, unit: 'Stück' }, { id: 'b', amount: 1, unit: 'nach Geschmack' }, { id: 'c', amount: 0, unit: 'g' }] },
+      { yields: 4, ingredients: [{ id: 'a', amount: 1, unit: 'Stück' }, { id: 'b', amount: 2, unit: 'nach Geschmack' }, { id: 'c', amount: 0, unit: 'g' }] }] } } } }
+  const html = '<script type="application/ld+json">' + JSON.stringify({ '@type': 'Recipe', name: 'x' }) + '</script>' +
+    '<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify(nd) + '</script>'
+  // Zitrone: median 1/3 per serving, 1.33 for 4, rounded to 1.5
+  assert.deepStrictEqual(parseHtml(html, 'u').ingredientTexts, ['1.5 Stück Zitrone', 'nach Geschmack Öl', 'Salz'])
 })
