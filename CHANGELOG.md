@@ -21,7 +21,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
-- HelloFresh import: scaled amounts are rounded (13 g instead of 13.33 g, 1.5 Stück instead of 1.33), "nach Geschmack" lines carry no number and amountless lines lose a bare unit ("g Salz" is "Salz"). A "*" after a word is removed from the steps, not only "\\*".
+- HelloFresh import: scaled amounts are rounded (13 g instead of 13.33 g, 1.5 Stück instead of 1.33), "nach Geschmack" lines carry no number and amountless lines lose a bare unit ("g Salz" is "Salz"). A "*" after a word is removed from the steps, not only `\*`.
 - Import line parser: a spoon of an ingredient counted in g converts at 1 ml = 1 g ("2 EL Butter" is 30 g); "Dill/Petersilie" becomes two lines sharing the amount; a name is matched in full before the part in front of a comma, so "Weißer Reis, vorgekocht" no longer matches dry rice.
 - Bundled ingredients: cooked rice (`off:en:cooked-rice`), and "Paprika multicolor", "Paprika rot/gelb/grün" and "Spitzpaprika" as aliases of bell pepper instead of matching the paprika spice.
 - URL import keeps a recipe step with several paragraphs as one step; HelloFresh recipes came in with about 20 step fragments instead of 6.
