@@ -6,5 +6,6 @@ module.exports = [
   require('./003-base-prep'),
   require('./004-slot-items'),
   require('./005-cook-now'),
-  require('./006-piece-weight')
+  require('./006-piece-weight'),
+  require('./007-recipe-favourites')
 ]

@@ -14,7 +14,7 @@ export function RecipesView ({ route }) {
     const r = recipesById.value[id]
     return r ? html`<${RecipeEditor} key=${id} recipe=${r} />` : html`<${Empty}>Recipe not found.<//>`
   }
-  if (id && route.path[2] === 'steps') return html`<${RecipeSteps} key=${id} id=${id} page=${route.query.s} />`
+  if (id && route.path[2] === 'steps') return html`<${RecipeSteps} key=${id} id=${id} page=${route.query.s} servings=${route.query.n} />`
   if (id) return html`<${RecipeDetail} id=${id} />`
   return html`<${RecipeList} query=${route.query} />`
 }
@@ -24,8 +24,9 @@ function RecipeList ({ query }) {
   const tag = query.tag || ''
   const heavy = query.heavy === '1'
   const noFridge = query.nofridge === '1'
+  const favOnly = query.fav === '1'
   const inStock = query.instock === '1' && stowageAvailable.value
-  const set = patch => { window.location.hash = buildHash(['recipes'], Object.assign({ q, tag, heavy: heavy ? '1' : '', nofridge: noFridge ? '1' : '', instock: query.instock === '1' ? '1' : '' }, patch)) }
+  const set = patch => { window.location.hash = buildHash(['recipes'], Object.assign({ q, tag, heavy: heavy ? '1' : '', nofridge: noFridge ? '1' : '', fav: favOnly ? '1' : '', instock: query.instock === '1' ? '1' : '' }, patch)) }
   const [makeable, setMakeable] = useState(null)
   useEffect(() => {
     if (!inStock) { setMakeable(null); return undefined }
@@ -40,6 +41,7 @@ function RecipeList ({ query }) {
     (!tag || r.tags.indexOf(tag) >= 0) &&
     (!heavy || r.heavyWeather) &&
     (!noFridge || !r.needsFridge) &&
+    (!favOnly || r.favourite) &&
     (!inStock || (makeable && makeable.has(r.id)))
   ).sort(byName)
 
@@ -52,14 +54,15 @@ function RecipeList ({ query }) {
     </div>
     <div class="filters row">
       <button type="button" class="chip" aria-pressed=${heavy ? 'true' : 'false'} onClick=${() => set({ heavy: heavy ? '' : '1' })}><i class="bi bi-tsunami"></i> heavy weather</button>
+      <button type="button" class="chip" aria-pressed=${favOnly ? 'true' : 'false'} onClick=${() => set({ fav: favOnly ? '' : '1' })}><i class="bi bi-star-fill"></i> favourites</button>
       <button type="button" class="chip" aria-pressed=${noFridge ? 'true' : 'false'} onClick=${() => set({ nofridge: noFridge ? '' : '1' })}><i class="bi bi-snow"></i> no fridge</button>
       ${stowageAvailable.value ? html`<button type="button" class="chip" aria-pressed=${inStock ? 'true' : 'false'} onClick=${() => set({ instock: inStock ? '' : '1' })}><i class="bi bi-box-seam"></i> in stock</button>` : null}
       ${Object.keys(tags).sort().map(t => html`<button type="button" class="chip" key=${t} aria-pressed=${tag === t ? 'true' : 'false'} onClick=${() => set({ tag: tag === t ? '' : t })}>${t}</button>`)}
     </div>
     ${list.length ? html`<ul class="list">${list.map(r => html`<li key=${r.id}>
       <a href=${'#/recipes/' + enc(r.id)} class=${'list-row sk-card theme-' + (r.unresolvedLines.length ? 'orange' : 'teal')}>
-        <span class="list-title">${r.name}</span>
-        <span class="sub mono">${r.yield} serv${r.prepMinutes || r.cookMinutes ? ' / ' + ((r.prepMinutes || 0) + (r.cookMinutes || 0)) + ' min' : ''}</span>
+        <span class="list-title">${r.favourite ? html`<i class="bi bi-star-fill" title="favourite"></i> ` : null}${r.name}</span>
+        <span class="sub mono">${r.yield} serv${r.prepMinutes || r.cookMinutes ? ' / ' + ((r.prepMinutes || 0) + (r.cookMinutes || 0)) + ' min' : ''}${r.rating ? ' / ' + r.rating + '/5' : ''}</span>
         <span class="tags">
           ${r.heavyWeather ? html`<${Tag} theme="teal">heavy weather<//>` : null}
           ${r.needsFridge ? html`<${Tag} theme="offline">fridge<//>` : null}
@@ -148,6 +151,7 @@ function RecipeDetail ({ id }) {
     </div>
     <h2 class="page-title">${r.name}</h2>
     ${cooking ? html`<${CookNowPanel} recipe=${r} onDone=${() => setCooking(false)} />` : null}
+    <${Marks} recipe=${r} />
     <div class="tags">
       ${r.heavyWeather ? html`<${Tag} theme="teal">heavy weather<//>` : null}
       ${r.needsFridge ? html`<${Tag} theme="offline">needs fridge<//>` : null}
@@ -183,6 +187,25 @@ function RecipeDetail ({ id }) {
         ${r.sourceUrl ? html`<p class="sub">${r.sourceUrl}</p>` : null}
       <//>
     </div>
+  </div>`
+}
+
+// Favourite flag, rating and the last cook date. Anyone with write access can
+// change the flag and the rating.
+function Marks ({ recipe }) {
+  const save = patch => async () => {
+    try {
+      await api.put('/recipes/' + enc(recipe.id), patch)
+      await refreshRecipes()
+    } catch (err) { reportError(err) }
+  }
+  return html`<div class="row marks">
+    <button type="button" class="chip" aria-pressed=${recipe.favourite ? 'true' : 'false'} disabled=${!canWrite.value}
+      onClick=${save({ favourite: !recipe.favourite })}><i class=${'bi bi-star' + (recipe.favourite ? '-fill' : '')}></i> favourite</button>
+    <span class="rating" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => html`<button type="button" key=${n} class="chip"
+      aria-label=${n + ' of 5'} aria-pressed=${recipe.rating === n ? 'true' : 'false'} disabled=${!canWrite.value}
+      onClick=${save({ rating: recipe.rating === n ? null : n })}><i class=${'bi bi-star' + (recipe.rating >= n ? '-fill' : '')}></i></button>`)}</span>
+    <span class="sub mono">${recipe.lastCookedAt ? 'cooked last ' + recipe.lastCookedAt : 'not cooked yet'}</span>
   </div>`
 }
 

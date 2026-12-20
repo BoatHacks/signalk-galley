@@ -210,3 +210,36 @@ export function splitSteps (text) {
     .map(l => l.trim().replace(/^(?:\d+\s*[.)]|[-*])\s+/, ''))
     .filter(Boolean)
 }
+
+// Durations in a step ("10 Min.", "1,5 Std.", "20-25 minutes", "30 sec"):
+// returns a list of { text } and { text, seconds } parts that joins back to
+// the input. A range yields its lower bound. Bare "s" is not a unit.
+const DURATION = /(\d+(?:[.,]\d+)?)(?:\s*(?:-|\u2013|bis|to)\s*\d+(?:[.,]\d+)?)?\s*(Minuten|Minute|Min\.?|minutes?|mins?\.?|Stunden|Stunde|Std\.?|hours?|hrs?|h|Sekunden|Sekunde|Sek\.?|seconds?|secs?\.?)(?![A-Za-z\u00c0-\u024f])/gi
+export function splitDurations (text) {
+  const out = []
+  let last = 0
+  String(text).replace(DURATION, (m, num, unit, at) => {
+    const n = parseFloat(num.replace(',', '.'))
+    const u = unit.toLowerCase()
+    const mult = u.charAt(0) === 'm' ? 60 : u.slice(0, 2) === 'se' ? 1 : 3600
+    const seconds = Math.round(n * mult)
+    if (seconds > 0) {
+      if (at > last) out.push({ text: text.slice(last, at) })
+      out.push({ text: m, seconds })
+      last = at + m.length
+    }
+    return m
+  })
+  if (last < text.length) out.push({ text: text.slice(last) })
+  return out
+}
+
+// "m:ss" or "h:mm:ss".
+export function clockText (seconds) {
+  const s = Math.max(0, Math.ceil(seconds))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const ss = s % 60
+  const two = n => (n < 10 ? '0' : '') + n
+  return h ? h + ':' + two(m) + ':' + two(ss) : m + ':' + two(ss)
+}

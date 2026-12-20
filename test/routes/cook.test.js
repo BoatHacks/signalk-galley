@@ -135,3 +135,17 @@ test('a failed cook now can be resumed without deducting twice', async (t) => {
   assert.deepStrictEqual((await s.get('/portions')).body.portions.map(p => p.servingsLeft), [1])
   assert.strictEqual((await s.post(`/cook-now/${pending[0].id}/resume`)).status, 404)
 })
+
+test('cooking sets the recipe last cooked date; favourite and rating are kept across edits', async (t) => {
+  const { s } = await setup(t)
+  let r = await s.get('/recipes/starter:chili')
+  assert.deepStrictEqual([r.body.favourite, r.body.rating, r.body.lastCookedAt], [false, null, null])
+  r = await s.put('/recipes/starter:chili', { favourite: true, rating: 4 })
+  assert.strictEqual(r.status, 200, r.text)
+  assert.strictEqual((await s.put('/recipes/starter:chili', { rating: 6 })).status, 400)
+  await s.post('/recipes/starter:chili/cook', { servings: 4, eaten: 4 })
+  r = await s.put('/recipes/starter:chili', { name: 'Chili con carne' })
+  assert.deepStrictEqual([r.body.favourite, r.body.rating, typeof r.body.lastCookedAt], [true, 4, 'string'])
+  r = await s.put('/recipes/starter:chili', { rating: null })
+  assert.strictEqual(r.body.rating, null)
+})

@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- Touch drag in planning mode: a long press on a planned meal picks it up, dropping it on an empty slot moves it and on another meal swaps them.
+- Step view keeps the screen awake (Wake Lock API, where the browser supports it).
+- Tapping a time in a step ("10 Min.", "1,5 Std.", "30 Sek.") starts a countdown timer with a beep and vibration at zero; timers can be extended by a minute.
+- Servings control in the step view; ingredient amounts scale and the count stays in the URL.
+- Recipe favourite flag, 1 to 5 rating and last cooked date (migration 007; `favourite` and `rating` on `PUT /api/recipes/:id`, `lastCookedAt` set by cooking). The recipe list can show favourites only; the planner's recipe chips list favourites first and show the days since the last cook.
 - Recipe set `data/recipe-sets/mediterranean-boat.json`: 60 Catalan, Provençal, Spanish and German recipes for a boat galley without an oven (hob, pan, charcoal grill, Cecotec Mambo), with 40 extra ingredients. Import it as a galley JSON file. A test checks that every recipe set imports without unresolved lines.
 - Importing a recipe from a URL opens the imported recipe.
 - HelloFresh URL import reads the amounts for 2, 3 and 4 servings from the page data and imports the recipe at the largest count with the median amount per serving, so it scales to any number of people. Steps use the amounts of that count.

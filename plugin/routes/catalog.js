@@ -85,6 +85,9 @@ function recipeBody (body, repos, creating) {
   }
   v.str(body, 'steps', { max: 100000 })
   v.bool(body, 'heavyWeather')
+  v.bool(body, 'favourite')
+  v.num(body, 'rating', { integer: true, min: 1 })
+  if (body.rating !== undefined && body.rating !== null && body.rating > 5) v.fail('rating must be between 1 and 5')
   v.str(body, 'sourceUrl', { max: 2000 })
   v.strList(body, 'tags')
   v.strList(body, 'unresolvedLines')
@@ -109,7 +112,7 @@ function recipeBody (body, repos, creating) {
   }
   const out = {}
   for (const k of ['name', 'yield', 'prepMinutes', 'cookMinutes', 'reheatMinutes', 'chilledShelfLifeDays',
-    'frozenShelfLifeDays', 'steps', 'heavyWeather', 'sourceUrl', 'tags', 'unresolvedLines', 'provenance']) {
+    'frozenShelfLifeDays', 'steps', 'heavyWeather', 'favourite', 'rating', 'sourceUrl', 'tags', 'unresolvedLines', 'provenance']) {
     if (body[k] !== undefined) out[k] = body[k]
   }
   if (body.lines !== undefined) {

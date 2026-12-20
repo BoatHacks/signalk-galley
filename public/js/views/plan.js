@@ -7,6 +7,7 @@ import {
   plans, currentPlan, planView, recipes, recipesById, ingredients, ingredientsById, crew, config, names, today, lastUpdated,
   selectPlan, refreshPlans, refreshPlan, reportError, showToast, stowageAvailable
 } from '../store.js'
+import { touchDragHandlers } from '../touchDrag.js'
 import { addDays, weekday, daysBetween, parseInteger, parseDecimal, slotTheme, warningText, byName, formatAmount } from '../helpers.js'
 import { Panel, Field, TextInput, Select, Btn, WriteBtn, Toggle, Choice, Tag, Empty } from '../components.js'
 
@@ -356,6 +357,7 @@ function Grid ({ view, selected, onSelect, planning, focusDay, setFocusDay, preD
       draggable: movable ? 'true' : undefined,
       onDragStart: movable ? e => { dragChip = { move: { day: d, meal: meal.id } }; e.dataTransfer.setData('text/plain', 'slot'); e.dataTransfer.effectAllowed = 'move' } : undefined,
       onDragEnd: movable ? () => { dragChip = null } : undefined,
+      ...(movable ? touchDragHandlers({ day: d, meal: meal.id }, (from, to) => moveSlot(view.plan.id, from, to)) : {}),
       onDragOver: e => { if (dragChip && !(dragChip.move && dragChip.move.day === d && dragChip.move.meal === meal.id) && (isEmpty || dragChip.move)) { e.preventDefault(); e.currentTarget.classList.add('drop-over') } },
       onDragLeave: e => e.currentTarget.classList.remove('drop-over'),
       onDrop: e => {
@@ -368,7 +370,7 @@ function Grid ({ view, selected, onSelect, planning, focusDay, setFocusDay, preD
         else if (isEmpty) placeChip(view.plan.id, d, meal.id, chip)
       }
     } : {}
-    return html`<button type="button" ...${drop} class=${'cell slot sk-card theme-' + theme + (isSel('slot', d, meal.id) ? ' sel' : '') + (slot && slot.state === 'cooking' ? ' pulse' : '') + (isEmpty ? ' empty' : '') + (canDrop && isEmpty ? ' droppable' : '') + (movable ? ' movable' : '')}
+    return html`<button type="button" ...${drop} data-drop-day=${canDrop && (isEmpty || movable) ? d : undefined} data-drop-meal=${canDrop && (isEmpty || movable) ? meal.id : undefined} class=${'cell slot sk-card theme-' + theme + (isSel('slot', d, meal.id) ? ' sel' : '') + (slot && slot.state === 'cooking' ? ' pulse' : '') + (isEmpty ? ' empty' : '') + (canDrop && isEmpty ? ' droppable' : '') + (movable ? ' movable' : '')}
       onClick=${() => onSelect({ kind: 'slot', day: d, mealId: meal.id })}>
       <span class="slot-name">${slotLabel(slot, view) || html`<span class="sub">-</span>`}</span>
       ${slot && slot.state !== 'planned' && slot.state !== 'empty' ? html`<span class="sub">${slot.state === 'cooking' ? 'cook failed, retry' : slot.state}</span>` : null}
@@ -410,8 +412,9 @@ function moveSlot (planId, from, to) {
   return act(() => api.post('/plans/' + enc(planId) + '/slots/move', { from, to }), 'Moved')
 }
 
-// Planning mode: recipe chips to drag onto empty slots. Drag and drop needs a
-// mouse; tapping a chip fills the selected empty slot for touch screens.
+// Planning mode: recipe chips to drag onto empty slots. Mouse drag works
+// directly; on touch screens a planned slot is picked up with a long press,
+// and tapping a chip fills the selected empty slot.
 function RecipePalette ({ view, selected }) {
   const [filter, setFilter] = useState('')
   const [stockPortions, setStockPortions] = useState([])
@@ -422,9 +425,13 @@ function RecipePalette ({ view, selected }) {
   }, [view.plan.id])
   const plan = view.plan
   const dayOf = d => ' (day ' + (d + 1) + ')'
-  const chips = recipes.value.slice().sort(byName)
+  // Favourites first, then by name; the hint shows days since the last cook.
+  const chips = recipes.value.slice().sort((a, b) => (b.favourite ? 1 : 0) - (a.favourite ? 1 : 0) || byName(a, b))
     .filter(r => !q || r.name.toLowerCase().indexOf(q) >= 0 || (r.tags || []).some(t => String(t).toLowerCase().indexOf(q) >= 0))
-    .map(r => ({ key: 'r' + r.id, label: r.name, recipeId: r.id }))
+    .map(r => {
+      const ago = r.lastCookedAt ? daysBetween(r.lastCookedAt, today.value) : null
+      return { key: 'r' + r.id, label: r.name, recipeId: r.id, favourite: r.favourite, hint: ago === null ? null : ago <= 0 ? 'today' : ago + ' d ago', recent: ago !== null && ago <= 7 }
+    })
   const leftovers = []
   view.slots.filter(s => s.recipeId && s.state !== 'skipped' && s.cookedServings > s.eatenServings).forEach(s => {
     leftovers.push({ key: 's' + s.id, label: 'Leftover: ' + recipeName(s.recipeId) + dayOf(s.day), search: recipeName(s.recipeId), portionSource: { slotId: s.id } })
@@ -443,10 +450,10 @@ function RecipePalette ({ view, selected }) {
     <${TextInput} value=${filter} onInput=${setFilter} placeholder="Filter by name or tag" />
     <p class="sub">${targetEmpty ? 'Drag a recipe or leftover onto an empty slot, or tap one to fill ' + (meal ? meal.name : '') + ' on day ' + (selected.day + 1) + '.' : 'Drag a recipe or leftover onto an empty slot, or select an empty slot and tap a chip.'}</p>
     <div class="chips recipe-chips">
-      ${list.map(c => html`<button type="button" key=${c.key} class=${'chip' + (c.portionSource ? ' portion-chip' : '')} draggable="true"
+      ${list.map(c => html`<button type="button" key=${c.key} class=${'chip' + (c.portionSource ? ' portion-chip' : '') + (c.recent ? ' recent' : '')} draggable="true" title=${c.hint ? 'cooked ' + c.hint : undefined}
         onDragStart=${e => { dragChip = c; e.dataTransfer.setData('text/plain', c.label); e.dataTransfer.effectAllowed = 'copy' }}
         onDragEnd=${() => { dragChip = null }}
-        onClick=${() => { if (targetEmpty) placeChip(plan.id, selected.day, selected.mealId, c) }}>${c.label}</button>`)}
+        onClick=${() => { if (targetEmpty) placeChip(plan.id, selected.day, selected.mealId, c) }}>${c.favourite ? html`<i class="bi bi-star-fill"></i> ` : null}${c.label}${c.hint ? html` <span class="sub">${c.hint}</span>` : null}</button>`)}
       ${list.length ? null : html`<span class="sub">No recipe matches.</span>`}
     </div>
   <//>`

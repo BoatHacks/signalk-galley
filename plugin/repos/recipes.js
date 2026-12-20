@@ -32,6 +32,9 @@ function createRecipesRepo (db) {
       frozenShelfLifeDays: row.frozen_shelf_life_days,
       steps: row.steps,
       heavyWeather: row.heavy_weather === 1,
+      favourite: row.favourite === 1,
+      rating: row.rating,
+      lastCookedAt: row.last_cooked_at,
       tags: tags(row.id),
       sourceUrl: row.source_url,
       provenance: {
@@ -110,6 +113,7 @@ function createRecipesRepo (db) {
          steps, heavy_weather, source_url, provenance_source, license, attribution, ai_generated, id)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(...columns(data), id)
       writeLines(id, data)
+      setMarks(id, data)
     })
     return get(id)
   }
@@ -124,8 +128,20 @@ function createRecipesRepo (db) {
         provenance_source = ?, license = ?, attribution = ?, ai_generated = ?, updated_at = datetime('now')
         WHERE id = ?`).run(...columns(merged), id)
       writeLines(id, data)
+      setMarks(id, data)
     })
     return get(id)
+  }
+
+  // Favourite flag and rating (null clears it). Both are kept out of columns()
+  // so a recipe import or edit that omits them leaves them alone.
+  function setMarks (id, data) {
+    if (data.favourite !== undefined) db.prepare('UPDATE recipes SET favourite = ? WHERE id = ?').run(bool(data.favourite), id)
+    if (data.rating !== undefined) db.prepare('UPDATE recipes SET rating = ? WHERE id = ?').run(numOrNull(data.rating), id)
+  }
+
+  function markCooked (id, date) {
+    db.prepare('UPDATE recipes SET last_cooked_at = ? WHERE id = ?').run(date, id)
   }
 
   // Throws a SQLite constraint error if a slot or prep session uses it.
@@ -133,7 +149,7 @@ function createRecipesRepo (db) {
     return db.prepare('DELETE FROM recipes WHERE id = ?').run(id).changes > 0
   }
 
-  return { list, get, create, update, remove }
+  return { list, get, create, update, remove, markCooked }
 }
 
 module.exports = { createRecipesRepo }

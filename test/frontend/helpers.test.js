@@ -112,3 +112,20 @@ test('splitSteps gives one step per non-empty line and drops list markers', asyn
   assert.deepStrictEqual(h.splitSteps(''), [])
   assert.deepStrictEqual(h.splitSteps(null), [])
 })
+
+test('splitDurations finds minutes, hours and seconds in English and German', async () => {
+  const h = await load()
+  const times = t => h.splitDurations(t).filter(p => p.seconds).map(p => [p.text, p.seconds])
+  assert.deepStrictEqual(times('Braten, 10 Min. lang.'), [['10 Min.', 600]])
+  assert.deepStrictEqual(times('1,5 Std. garen, 20-25 minutes ruhen'), [['1,5 Std.', 5400], ['20-25 minutes', 1200]])
+  assert.deepStrictEqual(times('45 Sek. und 2 h'), [['45 Sek.', 45], ['2 h', 7200]])
+  assert.deepStrictEqual(times('Minze, 200 °C, 3 Minzblätter, 5 s'), [])
+  assert.strictEqual(h.splitDurations('a 5 min b').map(p => p.text).join(''), 'a 5 min b')
+})
+
+test('clockText formats countdowns', async () => {
+  const h = await load()
+  assert.strictEqual(h.clockText(65), '1:05')
+  assert.strictEqual(h.clockText(3725), '1:02:05')
+  assert.strictEqual(h.clockText(-3), '0:00')
+})

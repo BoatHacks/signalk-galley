@@ -265,6 +265,10 @@ function createCookExecutor (ctx) {
     }
     runInTransaction(db(), () => {
       setTargetState(kind, id, 'cooked', cookDate)
+      const rid = kind === 'recipe' ? id
+        : kind === 'slot' ? (db().prepare('SELECT recipe_id FROM slots WHERE id = ?').get(id) || {}).recipe_id
+          : kind === 'prep' ? (db().prepare('SELECT recipe_id FROM prep_sessions WHERE id = ?').get(id) || {}).recipe_id : null
+      if (rid) repos().recipes.markCooked(rid, cookDate)
       db().prepare("UPDATE cook_journal SET status = 'complete' WHERE id = ?").run(journalId)
     })
   }
