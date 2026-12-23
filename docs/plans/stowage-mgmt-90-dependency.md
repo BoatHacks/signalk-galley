@@ -11,7 +11,7 @@ Galley reads and writes stock only through the in-process API that BoatHacks/sig
 
 ## What #90 delivers and what galley uses it for
 
-State of #90 as read on 2026-12-18: open, no PR, stowage-mgmt at 1.4.2 (d789313).
+#90 is released in stowage-mgmt 1.4.3.
 
 | #90 change | Galley code that depends on it | Without it |
 |---|---|---|
@@ -47,12 +47,12 @@ The fake (`test-helpers/fakeStowage.js`) implements this shape. If the merged #9
 
 ## Implementation Steps
 
-- [ ] PropertyValues spike in signalk-server 2.38.0; record the result in AGENTS.md under "Facts checked during design"
+- [x] PropertyValues spike in signalk-server 2.38.0; record the result in AGENTS.md under "Facts checked during design"
 - [ ] `test-helpers/fakeStowage.js` implementing the contract above
 - [ ] `plugin/stowageClient.js` and its tests (Phase 7)
 - [ ] Cook executor against the fake (Phase 8)
-- [ ] After #90 merges: compare its API with the contract, update fake and table
-- [ ] `test/integration/stowage.test.js` and one manual run
+- [x] After #90 merges: compare its API with the contract, update fake and table
+- [x] `test/integration/stowage.test.js` and one manual run
 - [ ] After the stowage-mgmt release: set the minimum version in README, then release galley
 
 ## Files to Create/Modify

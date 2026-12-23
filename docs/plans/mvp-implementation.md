@@ -126,7 +126,7 @@ SPEC 2 (all rules), 2.1; ARCHITECTURE.md 2.4. Pure functions, one test file per 
 
 SPEC 1.4, 5; ARCHITECTURE.md 2.3, 5. Detail in `stowage-mgmt-90-dependency.md`.
 
-- [ ] PropertyValues spike (can run before this phase) (not run against a real server; covered by the fake in `test-helpers/fakeStowage.js`)
+- [x] PropertyValues spike (can run before this phase)
 - [x] `test-helpers/fakeStowage.js`
 - [x] `plugin/stowageClient.js`: subscription, last value wins, `StowageUnavailableError`, `StowageRequestError`, version check, `caller: 'signalk-galley'` and a note on every write
 - [x] Route error mapping 503/502; `stowageAvailable` in `/webapp-config`; plugin status message

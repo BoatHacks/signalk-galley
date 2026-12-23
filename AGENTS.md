@@ -54,10 +54,11 @@ Everything up to step 7 works without stowage-mgmt; use a fake StowageClient in 
 - signalk-server 2.38.0 hands each plugin `_.assign({}, app, ...)` (`src/interfaces/plugins.ts`), so objects set on one plugin's `app` are invisible to others. PropertyValues (`packages/server-api/src/propertyvalues.ts`) is shared, accepts functions as values, has no start-order guarantee, and caps the server at 1000 values in total.
 - stowage-mgmt 1.4.2: `POST /items` stores `actual_quantity: 0` as 1; quantity writes are absolute; `expires_at` is per item, not per placement; `plugin/stockAlerts.js` line 103 raises `alarm` for any item at quantity 0; `DELETE /items/:id` is admin-only.
 - The light palette colours in ARCHITECTURE.md 2.8 have at least 4.51:1 contrast on `#ffffff` and `#f2f3f0` (computed, not viewed on a screen).
+- signalk-server 2.38.0 with galley and stowage-mgmt 1.4.3 loaded: galley reads `stowageState: available` and a mapping's item check through the API succeeds (run 2026-12-23).
+- `test/integration/stowage.test.js` runs galley against a stowage-mgmt checkout given by `STOWAGE_MGMT_PATH` (skipped without it). It passed against 1.4.3 and 1.5.0 on 2026-12-23.
 
 ## Not tested
 
-- Passing an object of functions through PropertyValues between two real plugins in one server (tested only with the fake in `test-helpers/fakeStowage.js`).
 - The webapp on a real Chromium 69 engine; checked headless on current Chromium at 1280 and 412 px wide.
 - Whether the registry harness activates a plugin whose recommended companion is absent without a penalty.
 
